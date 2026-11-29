@@ -15,6 +15,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.io.File
@@ -53,6 +55,11 @@ class FolderListViewModel(
   private val _isScanning = MutableStateFlow(false)
   val isScanning: StateFlow<Boolean> = _isScanning.asStateFlow()
 
+  // True while a user-requested rescan (the Rescan button) is in progress, held for at least
+  // MIN_RESCAN_VISIBLE_MS so a very fast scan doesn't flash the scanning screen.
+  private val _isRescanning = MutableStateFlow(false)
+  val isRescanning: StateFlow<Boolean> = _isRescanning.asStateFlow()
+
   private val _hasCompletedInitialLoad = MutableStateFlow(false)
   val hasCompletedInitialLoad: StateFlow<Boolean> = _hasCompletedInitialLoad.asStateFlow()
 
@@ -68,6 +75,8 @@ class FolderListViewModel(
 
   companion object {
     private const val TAG = "FolderListViewModel"
+    private const val MIN_RESCAN_VISIBLE_MS = 700L
+    private const val MEDIA_SCAN_TIMEOUT_MS = 15_000L
 
     fun factory(application: Application) =
       object : ViewModelProvider.Factory {
@@ -171,6 +180,21 @@ class FolderListViewModel(
     performFullSystemScan()
   }
 
+  /** Rescan button: a full scan that also drives [isRescanning] for the scanning screen. */
+  fun rescan() {
+    if (_isRescanning.value) return
+    _isRescanning.value = true
+    val scan = performFullSystemScan()
+    viewModelScope.launch {
+      try {
+        delay(MIN_RESCAN_VISIBLE_MS)
+        scan.join()
+      } finally {
+        _isRescanning.value = false
+      }
+    }
+  }
+
   /** Pull-to-refresh: suspends until the scan finishes so the pull spinner tracks it. */
   suspend fun refreshAndAwait() {
     performFullSystemScan().join()
@@ -196,7 +220,8 @@ class FolderListViewModel(
       _isScanning.value = true
       try {
         withContext(Dispatchers.IO) {
-          triggerMediaScanAwait()
+          // Never wait forever for the media scanner callback.
+          withTimeoutOrNull(MEDIA_SCAN_TIMEOUT_MS) { triggerMediaScanAwait() }
           folderIndex.reconcileAll()
         }
         _hasCompletedInitialLoad.value = true

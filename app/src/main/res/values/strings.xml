@@ -887,8 +887,10 @@
   <string name="no_videos_in_folder_message">Videos you add to this folder will appear here</string>
   <string name="scanning_for_videos">Scanning for videos...</string>
   <string name="please_wait">Please wait</string>
-  <string name="no_video_folders">No video folders found</string>
-  <string name="no_video_folders_message">Your library is empty or folders are being filtered.</string>
+  <string name="no_video_folders">No videos yet</string>
+  <string name="no_video_folders_message">Videos on your device will show up here. Pull down or tap Rescan to look again.</string>
+  <string name="empty_folders_rescan">Rescan</string>
+  <string name="empty_folders_settings">Hidden folders</string>
   <string name="loading_search_device">Please wait while we search your device</string>
   <string name="storage_access_required_title">Storage Access\nRequired</string>
   <string name="storage_access_required_message">MpvFlux needs \"All file access\" to discover media and subtitles across your device.</string>

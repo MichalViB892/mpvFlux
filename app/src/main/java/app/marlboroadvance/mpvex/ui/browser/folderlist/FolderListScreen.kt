@@ -1,9 +1,18 @@
 package app.marlboroadvance.mpvex.ui.browser.folderlist
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,14 +26,16 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
-import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -90,7 +101,9 @@ import app.marlboroadvance.mpvex.ui.browser.states.EmptyState
 import app.marlboroadvance.mpvex.ui.browser.states.LoadingState
 import app.marlboroadvance.mpvex.ui.browser.states.PermissionDeniedState
 import app.marlboroadvance.mpvex.ui.browser.videolist.VideoListScreen
+import app.marlboroadvance.mpvex.ui.preferences.FoldersPreferencesScreen
 import app.marlboroadvance.mpvex.ui.preferences.PreferencesScreen
+import app.marlboroadvance.mpvex.ui.preferences.openSetting
 import app.marlboroadvance.mpvex.ui.utils.LocalBackStack
 import app.marlboroadvance.mpvex.ui.utils.readableContentWidth
 import app.marlboroadvance.mpvex.utils.permission.PermissionUtils
@@ -132,7 +145,7 @@ object FolderListScreen : Screen {
 
     val videoFolders by viewModel.videoFolders.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
-    val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
+    val isRescanning by viewModel.isRescanning.collectAsStateWithLifecycle()
     val hasCompletedInitialLoad by viewModel.hasCompletedInitialLoad.collectAsStateWithLifecycle()
     val hasCheckedIndex by viewModel.hasCheckedIndex.collectAsStateWithLifecycle()
     val deleteProgress by viewModel.deleteProgress.collectAsStateWithLifecycle()
@@ -315,7 +328,7 @@ object FolderListScreen : Screen {
               folders = sortedFolders,
               noSearchResults = noSearchResults,
               isLoading = isLoading,
-              isScanning = isScanning,
+              isRescanning = isRescanning,
               hasCompletedInitialLoad = hasCompletedInitialLoad,
               hasCheckedIndex = hasCheckedIndex,
               tapThumbnailToSelect = { currentTapThumbnailToSelect },
@@ -331,6 +344,11 @@ object FolderListScreen : Screen {
               selectionManager = selectionManager,
               folderCardSettings = folderCardSettings,
               onRefresh = onRefresh,
+              onRescan = { viewModel.rescan() },
+              onOpenFolderSettings = {
+                backstack.add(PreferencesScreen)
+                backstack.openSetting(FoldersPreferencesScreen)
+              },
               onFolderClick = { folder ->
                 if (selectionManager.isInSelectionMode) selectionManager.toggle(folder)
                 else backstack.add(VideoListScreen(folder.bucketId, folder.name))
@@ -482,7 +500,7 @@ private fun FolderListContent(
   folders: List<VideoFolder>,
   noSearchResults: Boolean,
   isLoading: Boolean,
-  isScanning: Boolean,
+  isRescanning: Boolean,
   hasCompletedInitialLoad: Boolean,
   hasCheckedIndex: Boolean,
   tapThumbnailToSelect: () -> Boolean,
@@ -493,6 +511,8 @@ private fun FolderListContent(
   selectionManager: SelectionManager<VideoFolder, String>,
   folderCardSettings: FolderCardSettings,
   onRefresh: suspend () -> Unit,
+  onRescan: () -> Unit,
+  onOpenFolderSettings: () -> Unit,
   onFolderClick: (VideoFolder) -> Unit,
   onFolderLongClick: (VideoFolder) -> Unit,
 ) {
@@ -500,11 +520,13 @@ private fun FolderListContent(
   // a spinner that would vanish a frame later. A real first scan still shows the full screen.
   val showFullScreenLoading =
     hasCheckedIndex && ((isLoading && folders.isEmpty()) || (!hasCompletedInitialLoad && folders.isEmpty()))
-  val showEmpty = folders.isEmpty() && !isLoading && !isScanning && hasCompletedInitialLoad
+  // A background scan or pull-to-refresh leaves the empty state in place (the pull spinner is
+  // enough); only the Rescan button swaps it for the scanning screen.
+  val showEmpty = folders.isEmpty() && !isLoading && hasCompletedInitialLoad
 
-  // The scanning screen only appears when there is nothing cached to show (first launch), and
-  // only if it lasts long enough to matter, so a quick scan never flashes it. Scans on startup
-  // and pull-to-refresh scans show no "scanning" UI of their own (the pull spinner is enough).
+  // The first-launch scanning screen (nothing cached to show) only appears if it lasts long
+  // enough to matter, so a quick scan never flashes it. A user-requested rescan skips that delay
+  // and is held on screen briefly by the view model.
   var showScanningScreen by remember { mutableStateOf(false) }
   LaunchedEffect(showFullScreenLoading) {
     if (showFullScreenLoading) {
@@ -514,6 +536,15 @@ private fun FolderListContent(
       showScanningScreen = false
     }
   }
+
+  val pane =
+    when {
+      noSearchResults -> FolderListPane.NoResults
+      (isRescanning && folders.isEmpty()) || (showFullScreenLoading && showScanningScreen) -> FolderListPane.Scanning
+      showFullScreenLoading -> FolderListPane.Pending
+      showEmpty -> FolderListPane.Empty
+      else -> FolderListPane.List
+    }
 
   val scrollbarAlpha by remember(folders.size) {
     val hasEnoughItems = folders.size > 20
@@ -528,72 +559,105 @@ private fun FolderListContent(
     listState = listState,
     modifier = Modifier.fillMaxSize(),
   ) {
-    if (noSearchResults) {
-      EmptyState(
-        icon = Icons.Rounded.Search,
-        title = stringResource(R.string.no_results_found),
-        message = stringResource(R.string.no_results_found_message),
-        modifier = Modifier.fillMaxSize(),
-      )
-    } else if (showFullScreenLoading || showEmpty) {
-      if (showFullScreenLoading) {
-        if (showScanningScreen) LoadingState(
+    // Content swaps with the M3 fade-through: the old content fades out quickly, then the new
+    // content fades in with a slight scale-up.
+    AnimatedContent(
+      targetState = pane,
+      modifier = Modifier.fillMaxSize(),
+      transitionSpec = {
+        (
+          fadeIn(tween(210, delayMillis = 90, easing = LinearOutSlowInEasing)) +
+            scaleIn(tween(210, delayMillis = 90, easing = LinearOutSlowInEasing), initialScale = 0.92f)
+        ).togetherWith(fadeOut(tween(90, easing = FastOutLinearInEasing)))
+      },
+      label = "folderListPane",
+    ) { target ->
+      when (target) {
+        FolderListPane.NoResults -> EmptyState(
+          icon = Icons.Rounded.Search,
+          title = stringResource(R.string.no_results_found),
+          message = stringResource(R.string.no_results_found_message),
+          bottomPadding = navigationBarHeight,
+          modifier = Modifier.fillMaxSize(),
+        )
+
+        FolderListPane.Scanning -> LoadingState(
           title = stringResource(R.string.scanning_for_videos),
           message = stringResource(R.string.please_wait),
           modifier = Modifier.fillMaxSize(),
         )
-      } else {
-        EmptyState(
-          icon = Icons.Rounded.Folder,
+
+        // Waiting out the short delay before the scanning screen: show nothing, not a spinner flash.
+        FolderListPane.Pending -> Box(modifier = Modifier.fillMaxSize())
+
+        FolderListPane.Empty -> EmptyState(
+          icon = Icons.Rounded.VideoLibrary,
           title = stringResource(R.string.no_video_folders),
           message = stringResource(R.string.no_video_folders_message),
+          bottomPadding = navigationBarHeight,
           modifier = Modifier.fillMaxSize(),
-        )
-      }
-    } else {
-      Box(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-          state = listState,
-          modifier = Modifier.fillMaxSize().readableContentWidth(),
-          contentPadding = PaddingValues(
-            start = 8.dp,
-            end = 8.dp,
-            top = 12.dp,
-            bottom = bottomPadding,
-          ),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          items(folders, key = { it.bucketId }) { folder ->
-            val isSelected by remember(selectionManager, folder.bucketId) {
-              derivedStateOf { selectionManager.isSelected(folder) }
+          action = {
+            Column(
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              FilledTonalButton(onClick = onRescan) {
+                Text(stringResource(R.string.empty_folders_rescan))
+              }
+              TextButton(onClick = onOpenFolderSettings) {
+                Text(stringResource(R.string.empty_folders_settings))
+              }
             }
-            FolderCard(
-              folder = folder,
-              settings = folderCardSettings,
-              isSelected = isSelected,
-              onClick = { onFolderClick(folder) },
-              onLongClick = { onFolderLongClick(folder) },
-              onThumbClick = {
-                if (tapThumbnailToSelect()) onFolderLongClick(folder)
-                else onFolderClick(folder)
-              },
-            )
-          }
-        }
+          },
+        )
 
-        Box(modifier = Modifier.fillMaxSize().padding(bottom = navigationBarHeight)) {
-          LazyColumnScrollbar(
+        FolderListPane.List -> Box(modifier = Modifier.fillMaxSize()) {
+          LazyColumn(
             state = listState,
-            settings = ScrollbarSettings(
-              thumbUnselectedColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f * scrollbarAlpha),
-              thumbSelectedColor = MaterialTheme.colorScheme.primary.copy(alpha = scrollbarAlpha),
+            modifier = Modifier.fillMaxSize().readableContentWidth(),
+            contentPadding = PaddingValues(
+              start = 8.dp,
+              end = 8.dp,
+              top = 12.dp,
+              bottom = bottomPadding,
             ),
-          ) {}
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            items(folders, key = { it.bucketId }) { folder ->
+              val isSelected by remember(selectionManager, folder.bucketId) {
+                derivedStateOf { selectionManager.isSelected(folder) }
+              }
+              FolderCard(
+                folder = folder,
+                settings = folderCardSettings,
+                isSelected = isSelected,
+                onClick = { onFolderClick(folder) },
+                onLongClick = { onFolderLongClick(folder) },
+                onThumbClick = {
+                  if (tapThumbnailToSelect()) onFolderLongClick(folder)
+                  else onFolderClick(folder)
+                },
+              )
+            }
+          }
+
+          Box(modifier = Modifier.fillMaxSize().padding(bottom = navigationBarHeight)) {
+            LazyColumnScrollbar(
+              state = listState,
+              settings = ScrollbarSettings(
+                thumbUnselectedColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f * scrollbarAlpha),
+                thumbSelectedColor = MaterialTheme.colorScheme.primary.copy(alpha = scrollbarAlpha),
+              ),
+            ) {}
+          }
         }
       }
     }
   }
 }
+
+/** What the folder list area currently shows; changes animate with a fade-through. */
+private enum class FolderListPane { NoResults, Scanning, Pending, Empty, List }
 
 @Composable
 private fun FolderSortDialog(

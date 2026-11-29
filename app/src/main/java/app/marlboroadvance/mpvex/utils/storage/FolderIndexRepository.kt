@@ -1,13 +1,18 @@
 package app.marlboroadvance.mpvex.utils.storage
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
 import android.util.Log
+import androidx.core.content.ContextCompat
 import app.marlboroadvance.mpvex.database.dao.FolderIndexDao
 import app.marlboroadvance.mpvex.database.entities.FolderIndexEntity
 import app.marlboroadvance.mpvex.database.entities.FolderVideoEntity
 import app.marlboroadvance.mpvex.domain.media.model.Video
 import app.marlboroadvance.mpvex.domain.media.model.VideoFolder
+import app.marlboroadvance.mpvex.utils.permission.PermissionUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -113,6 +118,20 @@ class FolderIndexRepository(
         return@withContext
       }
 
+      // A successful but empty scan means "no videos" only when storage access is granted (without
+      // it MediaStore also returns nothing). In that case verify each stored folder directly, so a
+      // folder whose last video was just deleted is dropped instead of lingering with stale data.
+      val emptiedFolders: Set<String> =
+        if (scanned.isEmpty() && hasStorageAccess()) {
+          dao
+            .getAllFolders()
+            .map { it.path }
+            .filter { path -> !File(path).exists() || VideoScanUtils.getVideosInFolder(context, path).isEmpty() }
+            .toSet()
+        } else {
+          emptySet()
+        }
+
       writeMutex.withLock {
         val existing = dao.getAllFolders().associateBy { it.path }
         val now = System.currentTimeMillis()
@@ -148,10 +167,10 @@ class FolderIndexRepository(
         }
 
         // An empty scan can also mean "permission missing / MediaStore not ready": in that case
-        // only drop folders whose directory is really gone.
+        // only drop folders whose directory is really gone, or that were verified empty above.
         val removed =
           existing.keys.filter { path ->
-            path !in scanned && (scanned.isNotEmpty() || !File(path).exists())
+            path !in scanned && (scanned.isNotEmpty() || !File(path).exists() || path in emptiedFolders)
           }
 
         if (upserts.isNotEmpty() || removed.isNotEmpty()) {
@@ -160,6 +179,15 @@ class FolderIndexRepository(
         }
         Log.d(TAG, "Reconciled index: ${upserts.size} upserted, ${removed.size} removed, ${scanned.size} scanned")
       }
+    }
+
+  /** Same notion of "storage access" the browser uses: all-files access on Android 11+, else the runtime permission. */
+  private fun hasStorageAccess(): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      Environment.isExternalStorageManager()
+    } else {
+      ContextCompat.checkSelfPermission(context, PermissionUtils.getStoragePermission()) ==
+        PackageManager.PERMISSION_GRANTED
     }
 
   // ---------------------------------------------------------------------------------------
