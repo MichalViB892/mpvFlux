@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.preferences.PreferenceCard
 import app.marlboroadvance.mpvex.ui.preferences.PreferenceIcon
@@ -83,12 +84,12 @@ fun DeviceCodecSupportRow(onClick: () -> Unit) {
 fun DeviceCodecSummaryCard(entries: List<DeviceCodecReport.Entry>) {
   PreferenceCard {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.medium),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
       ) {
         TonalIcon(R.drawable.ic_sym_memory)
         Column(modifier = Modifier.weight(1f)) {
@@ -103,7 +104,7 @@ fun DeviceCodecSummaryCard(entries: List<DeviceCodecReport.Entry>) {
           )
         }
       }
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)) {
         Text(
           text = stringResource(R.string.codec_support_summary, entries.count { it.hardware }, entries.size),
           style = MaterialTheme.typography.headlineSmallEmphasized,
@@ -190,7 +191,7 @@ private fun CodecRow(entry: DeviceCodecReport.Entry) {
       .fillMaxWidth()
       .clickable(role = Role.Button) { expanded = !expanded }
       .semantics { stateDescription = stateText }
-      .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+      .padding(start = 20.dp, end = MaterialTheme.spacing.small, top = MaterialTheme.spacing.small, bottom = MaterialTheme.spacing.small),
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Column(modifier = Modifier.weight(1f)) {
@@ -206,7 +207,7 @@ private fun CodecRow(entry: DeviceCodecReport.Entry) {
         imageVector = ImageVector.vectorResource(R.drawable.ic_sym_expand_more),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp).size(24.dp).rotate(arrowRotation),
+        modifier = Modifier.padding(start = MaterialTheme.spacing.extraSmall).size(24.dp).rotate(arrowRotation),
       )
     }
 
@@ -219,7 +220,7 @@ private fun CodecRow(entry: DeviceCodecReport.Entry) {
         text = entry.decoders.joinToString("\n").ifEmpty { stringResource(R.string.codec_support_no_android_decoder) },
         style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp),
+        modifier = Modifier.padding(top = MaterialTheme.spacing.smaller),
       )
     }
   }
@@ -236,7 +237,7 @@ private fun StatusChip(hardware: Boolean) {
     Text(
       text = stringResource(if (hardware) R.string.codec_support_hardware else R.string.codec_support_software),
       style = MaterialTheme.typography.labelLarge,
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+      modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.extraSmall),
     )
   }
 }

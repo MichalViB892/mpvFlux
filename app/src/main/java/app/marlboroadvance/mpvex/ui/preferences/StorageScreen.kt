@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.Image
@@ -14,12 +13,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.domain.thumbnail.ThumbnailRepository
 import app.marlboroadvance.mpvex.preferences.AdvancedPreferences
@@ -96,41 +94,13 @@ object StorageScreen : Screen {
       if (parts.any { it == null }) null else parts.filterNotNull().sum()
     }
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
-    Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-      containerColor = MaterialTheme.colorScheme.surface,
-      topBar = {
-        PreferenceTopBar(
-          title = {
-            Text(
-              text = stringResource(R.string.pref_storage_title),
-              color = MaterialTheme.colorScheme.primary,
-            )
-          },
-          navigationIcon = {
-            IconButton(onClick = backstack::removeLastOrNull) {
-              Icon(
-                Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = stringResource(R.string.back),
-                tint = MaterialTheme.colorScheme.onSurface,
-              )
-            }
-          },
-          scrollBehavior = scrollBehavior,
-          containerColor = MaterialTheme.colorScheme.surface,
-        )
-      },
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.pref_storage_title)) },
+      onBack = backstack::removeLastOrNull,
     ) { padding ->
       LazyColumn(
         modifier = Modifier.fillMaxSize().readableContentWidth(),
-        contentPadding = PaddingValues(
-          top = padding.calculateTopPadding(),
-          bottom = padding.calculateBottomPadding() + 24.dp,
-          start = 0.dp,
-          end = 0.dp,
-        ),
+        contentPadding = preferenceListContentPadding(padding),
       ) {
         // Hero gauge — the one cache with a real budget.
         item {
@@ -141,61 +111,60 @@ object StorageScreen : Screen {
           )
         }
 
-        item { PreferenceSectionHeader(title = stringResource(R.string.pref_storage_section_other)) }
         item {
-          PreferenceCard {
-            CacheSizeRow(
-              title = stringResource(R.string.pref_storage_fonts_title),
-              summary = stringResource(R.string.pref_storage_fonts_summary),
-              icon = Icons.Outlined.FontDownload,
-              bytes = fontsBytes,
-              onClick = { confirmClearFonts = true },
-            )
-            CacheSizeRow(
-              title = stringResource(R.string.pref_storage_config_title),
-              summary = stringResource(R.string.pref_storage_config_summary),
-              icon = Icons.Outlined.Settings,
-              bytes = configBytes,
-              onClick = { confirmClearConfig = true },
-            )
-            CacheSizeRow(
-              title = stringResource(R.string.pref_storage_temp_title),
-              summary = stringResource(R.string.pref_storage_temp_summary),
-              icon = Icons.Outlined.DeleteSweep,
-              bytes = tempBytes,
-              onClick = { confirmClearTemp = true },
-            )
-          }
-        }
-
-        item {
-          PreferenceCard {
-            Row(
-              modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Text(
-                text = stringResource(R.string.pref_storage_total_title),
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                modifier = Modifier.weight(1f),
+          PreferenceSection(title = stringResource(R.string.pref_storage_section_other)) {
+            PreferenceCard {
+              CacheSizeRow(
+                title = stringResource(R.string.pref_storage_fonts_title),
+                summary = stringResource(R.string.pref_storage_fonts_summary),
+                icon = Icons.Outlined.FontDownload,
+                bytes = fontsBytes,
+                onClick = { confirmClearFonts = true },
               )
-              Text(
-                text = totalBytes?.let { CacheSizeUtils.formatBytes(it) }
-                  ?: stringResource(R.string.pref_storage_size_unknown),
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                color = MaterialTheme.colorScheme.primary,
+              CacheSizeRow(
+                title = stringResource(R.string.pref_storage_config_title),
+                summary = stringResource(R.string.pref_storage_config_summary),
+                icon = Icons.Outlined.Settings,
+                bytes = configBytes,
+                onClick = { confirmClearConfig = true },
+              )
+              CacheSizeRow(
+                title = stringResource(R.string.pref_storage_temp_title),
+                summary = stringResource(R.string.pref_storage_temp_summary),
+                icon = Icons.Outlined.DeleteSweep,
+                bytes = tempBytes,
+                onClick = { confirmClearTemp = true },
               )
             }
-            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-              TextButton(
-                onClick = { confirmClearAll = true },
-                colors = ButtonDefaults.textButtonColors(
-                  contentColor = MaterialTheme.colorScheme.error,
-                ),
+
+            PreferenceCard {
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
+                verticalAlignment = Alignment.CenterVertically,
               ) {
-                Text(stringResource(R.string.pref_storage_clear_all), fontWeight = FontWeight.Bold)
+                Text(
+                  text = stringResource(R.string.pref_storage_total_title),
+                  style = MaterialTheme.typography.titleMediumEmphasized,
+                  modifier = Modifier.weight(1f),
+                )
+                Text(
+                  text = totalBytes?.let { CacheSizeUtils.formatBytes(it) }
+                    ?: stringResource(R.string.pref_storage_size_unknown),
+                  style = MaterialTheme.typography.titleMediumEmphasized,
+                  color = MaterialTheme.colorScheme.primary,
+                )
+              }
+              Box(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall)) {
+                TextButton(
+                  onClick = { confirmClearAll = true },
+                  colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                  ),
+                ) {
+                  Text(stringResource(R.string.pref_storage_clear_all))
+                }
               }
             }
           }
@@ -321,16 +290,15 @@ private fun ThumbnailStorageCard(
 
   PreferenceCard {
     Column(
-      modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
+      modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         PreferenceIcon(
           imageVector = Icons.Outlined.Image,
-          containerColor = MaterialTheme.colorScheme.primaryContainer,
           iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
         )
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(MaterialTheme.spacing.medium))
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = stringResource(R.string.pref_storage_thumbnails_title),
@@ -373,7 +341,7 @@ private fun ThumbnailStorageCard(
           modifier = Modifier.weight(1f),
         )
         TextButton(onClick = onClear) {
-          Text(stringResource(R.string.pref_storage_clear), fontWeight = FontWeight.Bold)
+          Text(stringResource(R.string.pref_storage_clear))
         }
       }
     }

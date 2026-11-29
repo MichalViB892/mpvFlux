@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -34,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -63,8 +61,6 @@ object PreferencesScreen : Screen {
     @Composable
     override fun Content() {
         val backstack = LocalBackStack.current
-
-        val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
         val context = LocalContext.current
         val keyboardController = LocalSoftwareKeyboardController.current
@@ -108,40 +104,14 @@ object PreferencesScreen : Screen {
             else -> stringResource(R.string.update_card_up_to_date, updateManager.currentVersion)
         }
 
-        Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-            containerColor = MaterialTheme.colorScheme.surface,
-            topBar = {
-                PreferenceTopBar(
-                    title = {
-                        Text(
-                            text = stringResource(R.string.pref_settings_title),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = backstack::removeLastOrNull) {
-                            Icon(
-                                Icons.AutoMirrored.Outlined.ArrowBack, 
-                                contentDescription = stringResource(R.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    },
-                    large = true,
-                    scrollBehavior = scrollBehavior,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                )
-            }
+        PreferenceScreenScaffold(
+          title = { Text(text = stringResource(R.string.pref_settings_title)) },
+          onBack = backstack::removeLastOrNull,
+          large = true,
         ) { padding ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize().readableContentWidth(),
-                contentPadding = PaddingValues(
-                    top = padding.calculateTopPadding(),
-                    bottom = padding.calculateBottomPadding() + 24.dp,
-                    start = 0.dp,
-                    end = 0.dp
-                )
+                contentPadding = preferenceListContentPadding(padding)
             ) {
                 item {
                     SearchField(
@@ -152,121 +122,125 @@ object PreferencesScreen : Screen {
                 }
 
                 if (searchQuery.isBlank()) {
-                    item { PreferenceSectionHeader(title = stringResource(R.string.pref_section_interface)) }
                     item {
-                        PreferenceCard {
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_appearance_title),
-                                summary = stringResource(R.string.pref_appearance_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.Palette) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(AppearancePreferencesScreen) }
-                            )
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_layout_title),
-                                summary = stringResource(R.string.pref_layout_summary),
-                                icon = { PreferenceIcon(Icons.AutoMirrored.Outlined.ViewQuilt) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(PlayerControlsPreferencesScreen) }
-                            )
-                        }
+                      PreferenceSection(title = stringResource(R.string.pref_section_interface)) {
+                          PreferenceCard {
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_appearance_title),
+                                  summary = stringResource(R.string.pref_appearance_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.Palette) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(AppearancePreferencesScreen) }
+                              )
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_layout_title),
+                                  summary = stringResource(R.string.pref_layout_summary),
+                                  icon = { PreferenceIcon(Icons.AutoMirrored.Outlined.ViewQuilt) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(PlayerControlsPreferencesScreen) }
+                              )
+                          }
+                      }
                     }
 
-                    item { PreferenceSectionHeader(title = stringResource(R.string.pref_section_playback)) }
                     item {
-                        PreferenceCard {
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_player),
-                                summary = stringResource(R.string.pref_player_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.PlayCircle) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(PlayerPreferencesScreen) }
-                            )
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_gesture),
-                                summary = stringResource(R.string.pref_gesture_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.Gesture) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(GesturePreferencesScreen) }
-                            )
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_decoder),
-                                summary = stringResource(R.string.pref_decoder_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.Memory) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(DecoderPreferencesScreen) }
-                            )
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_audio),
-                                summary = stringResource(R.string.pref_audio_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.Audiotrack) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(AudioPreferencesScreen) }
-                            )
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_subtitles),
-                                summary = stringResource(R.string.pref_subtitles_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.Subtitles) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(SubtitlesPreferencesScreen) }
-                            )
-                        }
+                      PreferenceSection(title = stringResource(R.string.pref_section_playback)) {
+                          PreferenceCard {
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_player),
+                                  summary = stringResource(R.string.pref_player_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.PlayCircle) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(PlayerPreferencesScreen) }
+                              )
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_gesture),
+                                  summary = stringResource(R.string.pref_gesture_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.Gesture) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(GesturePreferencesScreen) }
+                              )
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_decoder),
+                                  summary = stringResource(R.string.pref_decoder_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.Memory) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(DecoderPreferencesScreen) }
+                              )
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_audio),
+                                  summary = stringResource(R.string.pref_audio_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.Audiotrack) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(AudioPreferencesScreen) }
+                              )
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_subtitles),
+                                  summary = stringResource(R.string.pref_subtitles_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.Subtitles) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(SubtitlesPreferencesScreen) }
+                              )
+                          }
+                      }
                     }
 
-                    item { PreferenceSectionHeader(title = stringResource(R.string.pref_section_library)) }
                     item {
-                        PreferenceCard {
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_folders_title),
-                                summary = stringResource(R.string.pref_folders_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.Folder) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(FoldersPreferencesScreen) }
-                            )
-                        }
+                      PreferenceSection(title = stringResource(R.string.pref_section_library)) {
+                          PreferenceCard {
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_folders_title),
+                                  summary = stringResource(R.string.pref_folders_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.Folder) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(FoldersPreferencesScreen) }
+                              )
+                          }
+                      }
                     }
 
-                    item { PreferenceSectionHeader(title = stringResource(R.string.pref_section_system)) }
                     item {
-                        PreferenceCard {
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_storage_title),
-                                summary = stringResource(R.string.pref_storage_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.Storage) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(StorageScreen) }
-                            )
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_advanced),
-                                summary = stringResource(R.string.pref_advanced_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.Code) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(AdvancedPreferencesScreen) }
-                            )
-                            PreferenceItem(
-                                title = stringResource(R.string.update_title),
-                                summary = updateSummary,
-                                icon = {
-                                    PreferenceIcon(
-                                        Icons.Outlined.SystemUpdate,
-                                        iconColor = if (updateAvailable) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            Color.Unspecified
-                                        },
-                                    )
-                                },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(UpdatesScreen) }
-                            )
-                            PreferenceItem(
-                                title = stringResource(R.string.pref_about_title),
-                                summary = stringResource(R.string.pref_about_summary),
-                                icon = { PreferenceIcon(Icons.Outlined.Info) },
-                                showChevron = true,
-                                onClick = { backstack.openSetting(AboutScreen) }
-                            )
-                        }
+                      PreferenceSection(title = stringResource(R.string.pref_section_system)) {
+                          PreferenceCard {
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_storage_title),
+                                  summary = stringResource(R.string.pref_storage_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.Storage) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(StorageScreen) }
+                              )
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_advanced),
+                                  summary = stringResource(R.string.pref_advanced_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.Code) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(AdvancedPreferencesScreen) }
+                              )
+                              PreferenceItem(
+                                  title = stringResource(R.string.update_title),
+                                  summary = updateSummary,
+                                  icon = {
+                                      PreferenceIcon(
+                                          Icons.Outlined.SystemUpdate,
+                                          iconColor = if (updateAvailable) {
+                                              MaterialTheme.colorScheme.primary
+                                          } else {
+                                              Color.Unspecified
+                                          },
+                                      )
+                                  },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(UpdatesScreen) }
+                              )
+                              PreferenceItem(
+                                  title = stringResource(R.string.pref_about_title),
+                                  summary = stringResource(R.string.pref_about_summary),
+                                  icon = { PreferenceIcon(Icons.Outlined.Info) },
+                                  showChevron = true,
+                                  onClick = { backstack.openSetting(AboutScreen) }
+                              )
+                          }
+                      }
                     }
                 } else if (debouncedSearchQuery.isNotEmpty() && searchResults.isEmpty()) {
                     item { SearchEmptyState() }

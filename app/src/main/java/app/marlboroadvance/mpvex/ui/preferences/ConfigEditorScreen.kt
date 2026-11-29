@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.*
 import androidx.compose.material3.SnackbarHost
@@ -19,15 +18,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
@@ -79,9 +77,6 @@ data class ConfigEditorScreen(
     var configText by remember { mutableStateOf(initialValue) }
     var hasUnsavedChanges by remember { mutableStateOf(false) }
     val mpvConfStorageLocation by preferences.mpvConfStorageUri.collectAsState()
-
-    val backgroundColor = rememberPreferenceBackgroundColor()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     LaunchedEffect(mpvConfStorageLocation) {
       if (mpvConfStorageLocation.isBlank()) return@LaunchedEffect
@@ -136,95 +131,72 @@ data class ConfigEditorScreen(
       }
     }
 
-    Surface(
-      modifier = Modifier.fillMaxSize(),
-      color = backgroundColor
-    ) {
-      Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-          PreferenceTopBar(
-            scrollBehavior = scrollBehavior,
-            containerColor = backgroundColor,
-            title = {
-              Column {
-                Text(
-                  text = screenTitle,
-                  color = MaterialTheme.colorScheme.primary,
-                )
-                if (hasUnsavedChanges) {
-                  Text(
-                    text = stringResource(R.string.unsaved_changes),
-                    style = MaterialTheme.typography.labelSmallEmphasized,
-                    color = MaterialTheme.colorScheme.error,
-                  )
-                }
-              }
-            },
-            navigationIcon = {
-              IconButton(onClick = { backStack.removeLastOrNull() }) {
-                Icon(
-                  Icons.AutoMirrored.Outlined.ArrowBack,
-                  contentDescription = stringResource(R.string.back),
-                  tint = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-            },
-            actions = {
-              if (hasUnsavedChanges) {
-                  val saveScale by animateFloatAsState(
-                      targetValue = 1.1f,
-                      animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                      label = "save_scale"
-                  )
-                  IconButton(
-                    onClick = { saveConfig() },
-                    modifier = Modifier.scale(saveScale).padding(end = 8.dp)
-                  ) {
-                    Icon(
-                        Icons.Outlined.Check, 
-                        contentDescription = stringResource(R.string.save),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp)
-                    )
-                  }
-              }
-            },
-          )
-        },
-      ) { padding ->
-        val scrollState = rememberScrollState()
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .imePadding()
-        ) {
-          Surface(
-              modifier = Modifier
-                  .fillMaxSize()
-                  .padding(12.dp),
-              shape = MaterialTheme.shapes.extraLarge,
-              color = MaterialTheme.colorScheme.surfaceContainerLow,
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-          ) {
-              BasicTextField(
-                value = configText,
-                onValueChange = { configText = it; hasUnsavedChanges = true },
-                modifier = Modifier
-                  .fillMaxSize()
-                  .verticalScroll(scrollState)
-                  .padding(16.dp),
-                textStyle = TextStyle(
-                  fontSize = 14.sp,
-                  fontFamily = FontFamily.Monospace,
-                  color = MaterialTheme.colorScheme.onSurface,
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-              )
+    PreferenceScreenScaffold(
+      onBack = { backStack.removeLastOrNull() },
+      large = false,
+      snackbarHost = { SnackbarHost(snackbarHostState) },
+      title = {
+        Column {
+          Text(text = screenTitle)
+          if (hasUnsavedChanges) {
+            Text(
+              text = stringResource(R.string.unsaved_changes),
+              style = MaterialTheme.typography.labelSmallEmphasized,
+              color = MaterialTheme.colorScheme.error,
+            )
           }
+        }
+      },
+      actions = {
+        if (hasUnsavedChanges) {
+          val saveScale by animateFloatAsState(
+            targetValue = 1.1f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+            label = "save_scale",
+          )
+          IconButton(
+            onClick = { saveConfig() },
+            modifier = Modifier.scale(saveScale).padding(end = MaterialTheme.spacing.smaller),
+          ) {
+            Icon(
+              Icons.Outlined.Check,
+              contentDescription = stringResource(R.string.save),
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(28.dp),
+            )
+          }
+        }
+      },
+    ) { padding ->
+      val scrollState = rememberScrollState()
+      Box(
+        modifier = Modifier
+          .fillMaxSize()
+          .padding(padding)
+          .imePadding()
+      ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = preferenceCardColor(),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+        ) {
+            BasicTextField(
+              value = configText,
+              onValueChange = { configText = it; hasUnsavedChanges = true },
+              modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(16.dp),
+              textStyle = TextStyle(
+                fontSize = 14.sp,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurface,
+              ),
+              cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            )
         }
       }
     }

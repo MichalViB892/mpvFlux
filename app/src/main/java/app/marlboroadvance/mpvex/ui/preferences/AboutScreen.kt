@@ -12,9 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
@@ -42,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.core.net.toUri
 import app.marlboroadvance.mpvex.BuildConfig
 import app.marlboroadvance.mpvex.R
@@ -71,8 +69,6 @@ object AboutScreen : Screen {
   private const val LATEST_RELEASE_URL = "$GITHUB_URL/releases/latest"
   private const val FEATURE_REQUEST_URL = "$GITHUB_URL/issues/new?template=feature_request.md"
 
-  private val CardShape = RoundedCornerShape(28.dp)
-  private val TileShape = RoundedCornerShape(24.dp)
 
   /** New bug report with the template and the app version already in the title. */
   private fun bugReportUrl(): String {
@@ -112,9 +108,6 @@ object AboutScreen : Screen {
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-
-    val backgroundColor = rememberPreferenceBackgroundColor()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     val noBrowserMessage = stringResource(R.string.about_no_browser)
     val debugCopiedMessage = stringResource(R.string.about_debug_info_copied)
@@ -197,95 +190,69 @@ object AboutScreen : Screen {
       )
     }
 
-    Surface(
-      modifier = Modifier.fillMaxSize(),
-      color = backgroundColor,
-    ) {
-      Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-          PreferenceTopBar(
-            title = {
-              Text(
-                text = stringResource(R.string.pref_about_title),
-                color = MaterialTheme.colorScheme.primary,
-              )
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.pref_about_title)) },
+      onBack = backstack::removeLastOrNull,
+      snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+    ) { paddingValues ->
+      LazyColumn(
+        modifier = Modifier
+          .fillMaxSize()
+          .navigationBarsPadding()
+          .readableContentWidth(),
+        contentPadding = PaddingValues(
+          start = MaterialTheme.spacing.medium,
+          end = MaterialTheme.spacing.medium,
+          top = paddingValues.calculateTopPadding() + MaterialTheme.spacing.extraSmall,
+          bottom = MaterialTheme.spacing.large,
+        ),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+      ) {
+        item { HeroSection() }
+
+        item { SectionHeader(text = stringResource(R.string.about_core_highlights)) }
+        item { HighlightsGrid() }
+
+        item { SectionHeader(text = stringResource(R.string.about_community)) }
+        item { LinksCard(links = links) }
+
+        item { SectionHeader(text = stringResource(R.string.about_system_info)) }
+        item { SystemGrid(metrics = metrics, onCopy = onCopyMetric) }
+        item { MetricTile(metric = libPlacebo, onCopy = onCopyMetric, modifier = Modifier.fillMaxWidth()) }
+
+        item {
+          Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
+          FilledTonalButton(
+            onClick = {
+              copyText("Debug Info", { collectDeviceInfo() }, debugCopiedMessage)
             },
-            navigationIcon = {
-              IconButton(onClick = backstack::removeLastOrNull) {
-                Icon(
-                  imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                  contentDescription = stringResource(R.string.back),
-                  tint = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-            },
-            scrollBehavior = scrollBehavior,
-            containerColor = backgroundColor,
-          )
-        },
-      ) { paddingValues ->
-        LazyColumn(
-          modifier = Modifier
-            .fillMaxSize()
-            .navigationBarsPadding()
-            .readableContentWidth(),
-          contentPadding = PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
-            top = paddingValues.calculateTopPadding() + 4.dp,
-            bottom = 24.dp,
-          ),
-          verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          item { HeroSection() }
-
-          item { SectionHeader(text = stringResource(R.string.about_core_highlights)) }
-          item { HighlightsGrid() }
-
-          item { SectionHeader(text = stringResource(R.string.about_community)) }
-          item { LinksCard(links = links) }
-
-          item { SectionHeader(text = stringResource(R.string.about_system_info)) }
-          item { SystemGrid(metrics = metrics, onCopy = onCopyMetric) }
-          item { MetricTile(metric = libPlacebo, onCopy = onCopyMetric, modifier = Modifier.fillMaxWidth()) }
-
-          item {
-            Spacer(modifier = Modifier.height(4.dp))
-            FilledTonalButton(
-              onClick = {
-                copyText("Debug Info", { collectDeviceInfo() }, debugCopiedMessage)
-              },
-              modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-              shape = CircleShape,
-            ) {
-              Icon(
-                imageVector = Icons.Outlined.ContentCopy,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-              )
-              Spacer(modifier = Modifier.width(10.dp))
-              Text(
-                text = stringResource(R.string.about_copy_debug_info),
-                style = MaterialTheme.typography.titleMedium,
-              )
-            }
-          }
-          item {
+            modifier = Modifier
+              .fillMaxWidth()
+              .height(56.dp),
+            shape = CircleShape,
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.ContentCopy,
+              contentDescription = null,
+              modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
             Text(
-              text = stringResource(R.string.about_forked_from),
-              style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-              textAlign = TextAlign.Center,
-              modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
+              text = stringResource(R.string.about_copy_debug_info),
+              style = MaterialTheme.typography.titleMedium,
             )
           }
+        }
+        item {
+          Text(
+            text = stringResource(R.string.about_forked_from),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(top = MaterialTheme.spacing.smaller),
+          )
         }
       }
     }
@@ -302,7 +269,7 @@ object AboutScreen : Screen {
     Box(
       modifier = Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(36.dp))
+        .clip(MaterialTheme.shapes.extraLarge)
         .background(
           Brush.verticalGradient(
             colors = listOf(
@@ -311,7 +278,7 @@ object AboutScreen : Screen {
             ),
           ),
         )
-        .padding(horizontal = 24.dp, vertical = 28.dp),
+        .padding(horizontal = MaterialTheme.spacing.large, vertical = MaterialTheme.spacing.large),
     ) {
       Column(
         modifier = Modifier.fillMaxWidth(),
@@ -328,8 +295,8 @@ object AboutScreen : Screen {
           style = MaterialTheme.typography.headlineLargeEmphasized,
           color = colors.onPrimaryContainer,
         )
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+        Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
           InfoChip(
             text = "v$cleanVersion",
             containerColor = colors.primary,
@@ -366,7 +333,7 @@ object AboutScreen : Screen {
       Text(
         text = text,
         style = MaterialTheme.typography.labelLargeEmphasized,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium, vertical = 6.dp),
       )
     }
   }
@@ -377,19 +344,19 @@ object AboutScreen : Screen {
       text = text,
       style = MaterialTheme.typography.titleMediumEmphasized,
       color = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.padding(start = 8.dp, top = 12.dp),
+      modifier = Modifier.padding(start = MaterialTheme.spacing.smaller, top = MaterialTheme.spacing.small),
     )
   }
 
   @Composable
   private fun HighlightsGrid() {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
       Row(
         modifier = Modifier
           .fillMaxWidth()
           .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
       ) {
         HighlightCard(
           modifier = Modifier.weight(1f),
@@ -412,7 +379,7 @@ object AboutScreen : Screen {
         modifier = Modifier
           .fillMaxWidth()
           .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
       ) {
         HighlightCard(
           modifier = Modifier.weight(1f),
@@ -427,7 +394,7 @@ object AboutScreen : Screen {
           icon = Icons.Outlined.Palette,
           title = "Material You",
           subtitle = stringResource(R.string.about_highlight_material_you),
-          containerColor = colors.surfaceContainerHigh,
+          containerColor = preferenceCardColor(),
           contentColor = colors.onSurface,
         )
       }
@@ -445,15 +412,15 @@ object AboutScreen : Screen {
   ) {
     Surface(
       modifier = modifier.fillMaxHeight(),
-      shape = CardShape,
+      shape = MaterialTheme.shapes.extraLarge,
       color = containerColor,
       contentColor = contentColor,
     ) {
       Column(
         modifier = Modifier
           .fillMaxSize()
-          .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+          .padding(MaterialTheme.spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
       ) {
         Box(
           modifier = Modifier
@@ -485,15 +452,15 @@ object AboutScreen : Screen {
   private fun LinksCard(links: List<LinkItem>) {
     Surface(
       modifier = Modifier.fillMaxWidth(),
-      shape = CardShape,
-      color = MaterialTheme.colorScheme.surfaceContainerLow,
+      shape = MaterialTheme.shapes.extraLarge,
+      color = preferenceCardColor(),
     ) {
       Column {
         links.forEachIndexed { index, link ->
           LinkRow(link = link)
           if (index != links.lastIndex) {
             HorizontalDivider(
-              modifier = Modifier.padding(start = 72.dp, end = 16.dp),
+              modifier = Modifier.padding(start = 72.dp, end = MaterialTheme.spacing.medium),
               color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
             )
           }
@@ -508,16 +475,16 @@ object AboutScreen : Screen {
       modifier = Modifier
         .fillMaxWidth()
         .clickable(onClick = link.onClick)
-        .padding(horizontal = 16.dp, vertical = 12.dp),
+        .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(16.dp),
+      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       Box(
         modifier = Modifier
           .size(40.dp)
           .background(
             color = MaterialTheme.colorScheme.secondaryContainer,
-            shape = RoundedCornerShape(14.dp),
+            shape = MaterialTheme.shapes.medium,
           ),
         contentAlignment = Alignment.Center,
       ) {
@@ -548,13 +515,13 @@ object AboutScreen : Screen {
     metrics: List<MetricItem>,
     onCopy: (MetricItem) -> Unit,
   ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
       metrics.chunked(2).forEach { pair ->
         Row(
           modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         ) {
           pair.forEach { metric ->
             MetricTile(
@@ -580,13 +547,13 @@ object AboutScreen : Screen {
     Surface(
       onClick = { onCopy(metric) },
       modifier = modifier,
-      shape = TileShape,
-      color = MaterialTheme.colorScheme.surfaceContainerHigh,
+      shape = MaterialTheme.shapes.extraLarge,
+      color = preferenceCardColor(),
     ) {
       Row(
         modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
       ) {
         Box(
           modifier = Modifier

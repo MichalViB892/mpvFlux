@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AddCircle
 import androidx.compose.material.icons.outlined.RemoveCircle
 import androidx.compose.material.icons.outlined.Restore
@@ -34,10 +33,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -49,11 +46,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.AppearancePreferences
@@ -145,10 +141,6 @@ data class ControlLayoutEditorScreen(
         }
       }
 
-    // Settings follow the theme surface; the AMOLED option already makes it pure black.
-    val backgroundColor = MaterialTheme.colorScheme.surface
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
     var showResetDialog by remember { mutableStateOf(false) }
 
     if (showResetDialog) {
@@ -166,202 +158,184 @@ data class ControlLayoutEditorScreen(
       )
     }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = backgroundColor
-    ) {
-        Scaffold(
-          modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-          containerColor = Color.Transparent,
-          topBar = {
-            PreferenceTopBar(
-              title = { 
+    PreferenceScreenScaffold(
+      title = { Text(text = title) },
+      onBack = backstack::removeLastOrNull,
+      large = false,
+      actions = {
+        IconButton(onClick = { showResetDialog = true }) {
+          Icon(
+            Icons.Outlined.Restore,
+            contentDescription = stringResource(R.string.pref_layout_reset_default),
+            tint = MaterialTheme.colorScheme.primary,
+          )
+        }
+      },
+    ) { padding ->
+        ProvidePreferenceLocals {
+          val gridState = rememberLazyGridState()
+          val reorderableState = rememberReorderableLazyGridState(gridState) { from, to ->
+              val fromKey = from.key as? PlayerButton
+              val toKey = to.key as? PlayerButton
+              val fromIndex = selectedButtons.indexOf(fromKey)
+              val toIndex = selectedButtons.indexOf(toKey)
+              if (fromIndex in selectedButtons.indices && toIndex in selectedButtons.indices && fromIndex != toIndex) {
+                  selectedButtons = selectedButtons.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+              }
+          }
+
+          LazyVerticalGrid(
+              state = gridState,
+              columns = GridCells.Adaptive(minSize = 80.dp),
+              contentPadding = PaddingValues(
+                  top = padding.calculateTopPadding() + MaterialTheme.spacing.medium,
+                  bottom = padding.calculateBottomPadding() + MaterialTheme.spacing.larger,
+                  start = MaterialTheme.spacing.medium,
+                  end = MaterialTheme.spacing.medium
+              ),
+              verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+              modifier = Modifier.fillMaxSize()
+          ) {
+              item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    text = title,
-                    color = MaterialTheme.colorScheme.primary
-                ) 
-              },
-              navigationIcon = {
-                IconButton(onClick = backstack::removeLastOrNull) {
-                  Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), tint = MaterialTheme.colorScheme.onSurface)
-                }
-              },
-              actions = {
-                IconButton(onClick = { showResetDialog = true }) {
-                  Icon(Icons.Outlined.Restore, contentDescription = stringResource(R.string.pref_layout_reset_default), tint = MaterialTheme.colorScheme.primary)
-                }
-              },
-              scrollBehavior = scrollBehavior,
-              containerColor = backgroundColor,
-            )
-          },
-        ) { padding ->
-          ProvidePreferenceLocals {
-            val gridState = rememberLazyGridState()
-            val reorderableState = rememberReorderableLazyGridState(gridState) { from, to ->
-                val fromKey = from.key as? PlayerButton
-                val toKey = to.key as? PlayerButton
-                val fromIndex = selectedButtons.indexOf(fromKey)
-                val toIndex = selectedButtons.indexOf(toKey)
-                if (fromIndex in selectedButtons.indices && toIndex in selectedButtons.indices && fromIndex != toIndex) {
-                    selectedButtons = selectedButtons.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-                }
-            }
+                        text = stringResource(R.string.control_layout_reorder_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(bottom = MaterialTheme.spacing.medium, start = MaterialTheme.spacing.extraSmall)
+                    )
+              }
 
-            LazyVerticalGrid(
-                state = gridState,
-                columns = GridCells.Adaptive(minSize = 80.dp),
-                contentPadding = PaddingValues(
-                    top = padding.calculateTopPadding() + 16.dp,
-                    bottom = padding.calculateBottomPadding() + 32.dp,
-                    start = 16.dp,
-                    end = 16.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                  Text(
-                          text = stringResource(R.string.control_layout_reorder_hint),
-                          style = MaterialTheme.typography.bodyMedium,
-                          color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                          modifier = Modifier.padding(bottom = 16.dp, start = 4.dp)
-                      )
-                }
-
-                if (selectedButtons.isEmpty()) {
-                     item(span = { GridItemSpan(maxLineSpan) }) {
-                         Surface(
-                             modifier = Modifier.fillMaxWidth().height(160.dp),
-                             shape = MaterialTheme.shapes.extraLarge,
-                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                         ) {
-                             Column(
-                                 modifier = Modifier.fillMaxSize(),
-                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                 verticalArrangement = Arrangement.Center
-                             ) {
-                                 Icon(
-                                     imageVector = Icons.Outlined.AddCircle,
-                                     contentDescription = null,
-                                     modifier = Modifier.size(48.dp).padding(bottom = 12.dp),
-                                     tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                                 )
-                                 Text(
-                                      text = stringResource(R.string.region_empty),
-                                      style = MaterialTheme.typography.titleMediumEmphasized,
-                                      color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                 )
-                                 Text(
-                                      text = stringResource(R.string.region_empty_hint),
-                                      style = MaterialTheme.typography.bodySmall,
-                                      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                 )
-                             }
-                         }
-                     }
-                } else {
-                    items(
-                        count = selectedButtons.size,
-                        key = { selectedButtons[it] },
-                        span = { index ->
-                            val button = selectedButtons[index]
-                            if (button == PlayerButton.CURRENT_CHAPTER || button == PlayerButton.VIDEO_TITLE) GridItemSpan(maxLineSpan) else GridItemSpan(1)
-                        }
-                    ) { index ->
-                        val button = selectedButtons[index]
-                        ReorderableItem(reorderableState, key = button) { isDragging ->
-                           val elevation by animateFloatAsState(
-                               targetValue = if (isDragging) 12f else 0f,
-                               animationSpec = spring(stiffness = Spring.StiffnessLow),
-                               label = "drag_elevation"
-                           )
-                           
-                           // No clipping wrapper here: a rounded clip around the tile used to cut off
-                           // its corners and the red remove badge. The drag shadow is drawn by the
-                           // tile itself, in its own shape.
-                           Box(
-                               modifier = Modifier
-                                   .draggableHandle()
-                                   .then(if (button == PlayerButton.CURRENT_CHAPTER || button == PlayerButton.VIDEO_TITLE) Modifier.wrapContentWidth(Alignment.Start) else Modifier),
+              if (selectedButtons.isEmpty()) {
+                   item(span = { GridItemSpan(maxLineSpan) }) {
+                       Surface(
+                           modifier = Modifier.fillMaxWidth().height(160.dp),
+                           shape = MaterialTheme.shapes.extraLarge,
+                           color = preferenceCardColor(),
+                           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                       ) {
+                           Column(
+                               modifier = Modifier.fillMaxSize(),
+                               horizontalAlignment = Alignment.CenterHorizontally,
+                               verticalArrangement = Arrangement.Center
                            ) {
-                                PlayerButtonChip(
-                                    button = button,
-                                    enabled = true,
-                                    onClick = { selectedButtons = selectedButtons - button },
-                                    badgeIcon = Icons.Outlined.RemoveCircle,
-                                    badgeColor = MaterialTheme.colorScheme.error,
-                                    elevation = elevation.dp,
-                                )
+                               Icon(
+                                   imageVector = Icons.Outlined.AddCircle,
+                                   contentDescription = null,
+                                   modifier = Modifier.size(48.dp).padding(bottom = MaterialTheme.spacing.small),
+                                   tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                               )
+                               Text(
+                                    text = stringResource(R.string.region_empty),
+                                    style = MaterialTheme.typography.titleMediumEmphasized,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                               )
+                               Text(
+                                    text = stringResource(R.string.region_empty_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                               )
                            }
-                        }
-                    }
-                }
+                       }
+                   }
+              } else {
+                  items(
+                      count = selectedButtons.size,
+                      key = { selectedButtons[it] },
+                      span = { index ->
+                          val button = selectedButtons[index]
+                          if (button == PlayerButton.CURRENT_CHAPTER || button == PlayerButton.VIDEO_TITLE) GridItemSpan(maxLineSpan) else GridItemSpan(1)
+                      }
+                  ) { index ->
+                      val button = selectedButtons[index]
+                      ReorderableItem(reorderableState, key = button) { isDragging ->
+                         val elevation by animateFloatAsState(
+                             targetValue = if (isDragging) 12f else 0f,
+                             animationSpec = spring(stiffness = Spring.StiffnessLow),
+                             label = "drag_elevation"
+                         )
+                         
+                         // No clipping wrapper here: a rounded clip around the tile used to cut off
+                         // its corners and the red remove badge. The drag shadow is drawn by the
+                         // tile itself, in its own shape.
+                         Box(
+                             modifier = Modifier
+                                 .draggableHandle()
+                                 .then(if (button == PlayerButton.CURRENT_CHAPTER || button == PlayerButton.VIDEO_TITLE) Modifier.wrapContentWidth(Alignment.Start) else Modifier),
+                         ) {
+                              PlayerButtonChip(
+                                  button = button,
+                                  enabled = true,
+                                  onClick = { selectedButtons = selectedButtons - button },
+                                  badgeIcon = Icons.Outlined.RemoveCircle,
+                                  badgeColor = MaterialTheme.colorScheme.error,
+                                  elevation = elevation.dp,
+                              )
+                         }
+                      }
+                  }
+              }
 
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Spacer(modifier = Modifier.height(48.dp)) 
-                }
+              item(span = { GridItemSpan(maxLineSpan) }) {
+                  Spacer(modifier = Modifier.height(48.dp)) 
+              }
 
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    PreferenceSectionHeader(title = stringResource(R.string.available_palette), modifier = Modifier.padding(start = 4.dp))
-                }
+              item(span = { GridItemSpan(maxLineSpan) }) {
+                  PreferenceSectionHeader(title = stringResource(R.string.available_palette), modifier = Modifier.padding(start = MaterialTheme.spacing.extraSmall))
+              }
 
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                     Card(
-                         modifier = Modifier.fillMaxWidth(),
-                         shape = MaterialTheme.shapes.extraLarge,
-                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                     ) {
-                         FlowRow(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp), 
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            val availableButtons = allPlayerButtons.filter { it !in selectedButtons }
-                            availableButtons.forEach { button ->
-                                val isEnabled = button !in disabledButtons
-                                PlayerButtonChip(
-                                    button = button,
-                                    enabled = isEnabled,
-                                    onClick = { selectedButtons = selectedButtons + button },
-                                    badgeIcon = Icons.Outlined.AddCircle,
-                                    badgeColor = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                                )
-                            }
-                            
-                            if (availableButtons.isEmpty()) {
-                                Box(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
-                                    Text(text = stringResource(R.string.all_buttons_in_use), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                        }
-                     }
-                }
-                
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    IconsLegend()
-                    Spacer(Modifier.height(32.dp))
-                }
-            }
+              item(span = { GridItemSpan(maxLineSpan) }) {
+                   Card(
+                       modifier = Modifier.fillMaxWidth(),
+                       shape = MaterialTheme.shapes.extraLarge,
+                       colors = CardDefaults.cardColors(containerColor = preferenceCardColor()),
+                   ) {
+                       FlowRow(
+                          modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.medium), 
+                          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+                          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+                      ) {
+                          val availableButtons = allPlayerButtons.filter { it !in selectedButtons }
+                          availableButtons.forEach { button ->
+                              val isEnabled = button !in disabledButtons
+                              PlayerButtonChip(
+                                  button = button,
+                                  enabled = isEnabled,
+                                  onClick = { selectedButtons = selectedButtons + button },
+                                  badgeIcon = Icons.Outlined.AddCircle,
+                                  badgeColor = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                              )
+                          }
+                          
+                          if (availableButtons.isEmpty()) {
+                              Box(modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.large), contentAlignment = Alignment.Center) {
+                                  Text(text = stringResource(R.string.all_buttons_in_use), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                              }
+                          }
+                      }
+                   }
+              }
+              
+              item(span = { GridItemSpan(maxLineSpan) }) {
+                  IconsLegend()
+                  Spacer(Modifier.height(MaterialTheme.spacing.larger))
+              }
           }
         }
-    }
+      }
   }
 }
 
 @Composable
 private fun IconsLegend() {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.larger),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = preferenceCardColor()),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Text(
@@ -372,8 +346,8 @@ private fun IconsLegend() {
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
             ) {
                 allPlayerButtons.forEach { button ->
                     Row(

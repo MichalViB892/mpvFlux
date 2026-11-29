@@ -8,26 +8,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -65,53 +57,18 @@ object GesturePreferencesScreen : Screen {
     
     val gestureNames = SingleActionGesture.entries.associateWith { stringResource(it.titleRes) }
 
-    val backgroundColor = rememberPreferenceBackgroundColor()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.pref_gesture)) },
+      onBack = backstack::removeLastOrNull,
+    ) { padding ->
+      ProvidePreferenceLocals {
+        LazyColumn(
+          modifier = Modifier.fillMaxSize().readableContentWidth(),
+          contentPadding = preferenceListContentPadding(padding)
+        ) {
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_gesture_double_tap_title)) {
 
-    Surface(
-      modifier = Modifier.fillMaxSize(),
-      color = backgroundColor
-    ) {
-      Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        topBar = {
-          PreferenceTopBar(
-            title = { 
-              Text(
-                text = stringResource(R.string.pref_gesture),
-                color = MaterialTheme.colorScheme.primary,
-              ) 
-            },
-            navigationIcon = {
-              IconButton(onClick = backstack::removeLastOrNull) {
-                Icon(
-                  Icons.AutoMirrored.Outlined.ArrowBack,
-                  contentDescription = stringResource(R.string.back),
-                  tint = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-            },
-            scrollBehavior = scrollBehavior,
-            containerColor = backgroundColor,
-          )
-        },
-      ) { padding ->
-        ProvidePreferenceLocals {
-          LazyColumn(
-            modifier = Modifier.fillMaxSize().readableContentWidth(),
-            contentPadding = PaddingValues(
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 24.dp,
-                start = 0.dp,
-                end = 0.dp
-            )
-          ) {
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_gesture_double_tap_title))
-            }
-            
-            item {
               PreferenceCard {
                 val customLabel = stringResource(R.string.pref_gesture_double_tap_custom)
                 val doubleTapSeekDuration by preferences.doubleTapToSeekDuration.collectAsState()
@@ -147,7 +104,7 @@ object GesturePreferencesScreen : Screen {
                     )
                   },
                 )
-                
+
 
                 val doubleTapSeekAreaWidth by preferences.doubleTapSeekAreaWidth.collectAsState()
                 val seekAreaValues = listOf(20, 25, 30, 35, 40, 45)
@@ -168,7 +125,7 @@ object GesturePreferencesScreen : Screen {
                     )
                   },
                 )
-                
+
 
                 val leftDoubleTap by preferences.leftSingleActionGesture.collectAsState()
                 ListPreference(
@@ -187,7 +144,7 @@ object GesturePreferencesScreen : Screen {
                     ) 
                   },
                 )
-                
+
 
                 val centerDoubleTap by preferences.centerSingleActionGesture.collectAsState()
                 val centerValues = listOf(
@@ -213,7 +170,7 @@ object GesturePreferencesScreen : Screen {
                     ) 
                   },
                 )
-                
+
 
                 val rightDoubleTap by preferences.rightSingleActionGesture.collectAsState()
                 ListPreference(
@@ -232,7 +189,7 @@ object GesturePreferencesScreen : Screen {
                     ) 
                   },
                 )
-                
+
 
                 val useSingleTapForCenterVal by preferences.useSingleTapForCenter.collectAsState()
                 SwitchPreference(
@@ -255,7 +212,7 @@ object GesturePreferencesScreen : Screen {
                     CustomKeyCodes.DoubleTapCenter,
                     CustomKeyCodes.DoubleTapRight,
                   ).map { it.keyCode }.toImmutableList()
-                
+
                 FooterPreference(
                   summary = {
                     var annotatedString = buildAnnotatedString {
@@ -287,12 +244,11 @@ object GesturePreferencesScreen : Screen {
                 )
               }
             }
-            
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_gesture_media_title))
-            }
-            
-            item {
+          }
+          
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_gesture_media_title)) {
+
               PreferenceCard {
                 val mediaButtonsEnabled by preferences.mediaButtonsEnabled.collectAsState()
                 SwitchPreference(
@@ -413,7 +369,7 @@ object GesturePreferencesScreen : Screen {
     if (showCustomSeekDialog) {
       AlertDialog(
         onDismissRequest = { showCustomSeekDialog = false },
-        title = { Text(text = stringResource(id = R.string.pref_player_double_tap_seek_duration), style = MaterialTheme.typography.headlineSmallEmphasized) },
+        title = { Text(text = stringResource(id = R.string.pref_player_double_tap_seek_duration)) },
         text = {
           Column {
             Text(text = stringResource(R.string.dialog_custom_seek_duration),
@@ -441,7 +397,7 @@ object GesturePreferencesScreen : Screen {
               }
             },
           ) {
-            Text(stringResource(R.string.generic_ok), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.generic_ok))
           }
         },
         dismissButton = {

@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
@@ -24,13 +23,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.util.fastJoinToString
@@ -78,9 +74,6 @@ object AdvancedPreferencesScreen : Screen {
     
     val clearedHistoryMsg = stringResource(R.string.pref_advanced_cleared_playback_history)
 
-    val backgroundColor = rememberPreferenceBackgroundColor()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/xml")) { uri ->
         uri?.let {
           scope.launch {
@@ -106,9 +99,9 @@ object AdvancedPreferencesScreen : Screen {
     if (showExportDialog && exportStats != null) {
       AlertDialog(
         onDismissRequest = { showExportDialog = false },
-        title = { Text(stringResource(R.string.dialog_export_complete), style = MaterialTheme.typography.headlineSmallEmphasized) },
+        title = { Text(stringResource(R.string.dialog_export_complete)) },
         text = { Text(stringResource(R.string.dialog_export_success, exportStats?.totalExported ?: 0), style = MaterialTheme.typography.bodyMedium) },
-        confirmButton = { TextButton(onClick = { showExportDialog = false }) { Text(stringResource(R.string.generic_ok), fontWeight = FontWeight.Bold) } },
+        confirmButton = { TextButton(onClick = { showExportDialog = false }) { Text(stringResource(R.string.generic_ok)) } },
         shape = MaterialTheme.shapes.extraLarge
       )
     }
@@ -118,7 +111,7 @@ object AdvancedPreferencesScreen : Screen {
         // Non-dismissible: the user must restart so imported settings take effect.
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(R.string.dialog_import_complete), style = MaterialTheme.typography.headlineSmallEmphasized) },
+        title = { Text(stringResource(R.string.dialog_import_complete)) },
         text = {
           Text(
             stringResource(
@@ -130,102 +123,73 @@ object AdvancedPreferencesScreen : Screen {
             style = MaterialTheme.typography.bodyMedium
           )
         },
-        confirmButton = { TextButton(onClick = { restartApp(context) }) { Text(stringResource(R.string.generic_restart), fontWeight = FontWeight.Bold) } },
+        confirmButton = { TextButton(onClick = { restartApp(context) }) { Text(stringResource(R.string.generic_restart)) } },
         shape = MaterialTheme.shapes.extraLarge
       )
     }
 
-    Surface(
-      modifier = Modifier.fillMaxSize(),
-      color = backgroundColor
-    ) {
-      Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-          PreferenceTopBar(
-            title = { 
-              Text(
-                text = stringResource(R.string.pref_advanced),
-                color = MaterialTheme.colorScheme.primary,
-              )
-            },
-            navigationIcon = {
-              IconButton(onClick = backStack::removeLastOrNull) {
-                Icon(
-                  Icons.AutoMirrored.Outlined.ArrowBack, 
-                  contentDescription = stringResource(R.string.back),
-                  tint = MaterialTheme.colorScheme.onSurface
-                )
-              }
-            },
-            scrollBehavior = scrollBehavior,
-            containerColor = backgroundColor,
-          )
-        },
-      ) { padding ->
-        ProvidePreferenceLocals {
-          val locationPicker = rememberLauncherForActivityResult(OpenDocumentTreeContract()) { uri ->
-              if (uri == null) return@rememberLauncherForActivityResult
-              val flags = Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
-              context.contentResolver.takePersistableUriPermission(uri, flags)
-              preferences.mpvConfStorageUri.set(uri.toString())
-              subtitlesPreferences.subtitleSaveFolder.set("")
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.pref_advanced)) },
+      onBack = backStack::removeLastOrNull,
+      snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { padding ->
+      ProvidePreferenceLocals {
+        val locationPicker = rememberLauncherForActivityResult(OpenDocumentTreeContract()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            val flags = Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+            context.contentResolver.takePersistableUriPermission(uri, flags)
+            preferences.mpvConfStorageUri.set(uri.toString())
+            subtitlesPreferences.subtitleSaveFolder.set("")
 
-              scope.launch(Dispatchers.IO) {
-                runCatching {
-                  val tree = DocumentFile.fromTreeUri(context, uri)
-                  if (tree != null && tree.exists() && tree.canWrite()) {
-                    listOf("fonts", "subtitles", "script-opts", "scripts", "shaders").forEach { name ->
-                      if (tree.listFiles().none { it.isDirectory && it.name?.equals(name, ignoreCase = true) == true }) {
-                        tree.createDirectory(name)
-                      }
+            scope.launch(Dispatchers.IO) {
+              runCatching {
+                val tree = DocumentFile.fromTreeUri(context, uri)
+                if (tree != null && tree.exists() && tree.canWrite()) {
+                  listOf("fonts", "subtitles", "script-opts", "scripts", "shaders").forEach { name ->
+                    if (tree.listFiles().none { it.isDirectory && it.name?.equals(name, ignoreCase = true) == true }) {
+                      tree.createDirectory(name)
                     }
-                    if (tree.listFiles().none { it.isFile && it.name?.equals("mpv.conf", ignoreCase = true) == true }) {
-                      tree.createFile("application/octet-stream", "mpv.conf")
-                    }
-                    withContext(Dispatchers.Main) { Toast.makeText(context, context.getString(R.string.mpv_directory_ready), Toast.LENGTH_SHORT).show() }
                   }
+                  if (tree.listFiles().none { it.isFile && it.name?.equals("mpv.conf", ignoreCase = true) == true }) {
+                    tree.createFile("application/octet-stream", "mpv.conf")
+                  }
+                  withContext(Dispatchers.Main) { Toast.makeText(context, context.getString(R.string.mpv_directory_ready), Toast.LENGTH_SHORT).show() }
                 }
               }
             }
-          val mpvConfStorageLocation by preferences.mpvConfStorageUri.collectAsState()
-          LazyColumn(
-            modifier = Modifier.fillMaxSize().readableContentWidth(),
-            contentPadding = PaddingValues(
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 24.dp,
-                start = 0.dp,
-                end = 0.dp
-            )
-          ) {
-            item { PreferenceSectionHeader(title = stringResource(R.string.pref_section_backup_restore)) }
-            item {
+          }
+        val mpvConfStorageLocation by preferences.mpvConfStorageUri.collectAsState()
+        LazyColumn(
+          modifier = Modifier.fillMaxSize().readableContentWidth(),
+          contentPadding = preferenceListContentPadding(padding)
+        ) {
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_backup_restore)) {
               PreferenceCard {
                 PreferenceItem(
                   title = stringResource(R.string.pref_export_settings_title),
                   summary = stringResource(R.string.pref_export_settings_summary),
-                  icon = { PreferenceIcon(Icons.Outlined.FileUpload, containerColor = MaterialTheme.colorScheme.tertiaryContainer) },
+                  icon = { PreferenceIcon(Icons.Outlined.FileUpload) },
                   onClick = { exportLauncher.launch(settingsManager.getDefaultExportFilename()) },
                 )
                 PreferenceItem(
                   title = stringResource(R.string.pref_import_settings_title),
                   summary = stringResource(R.string.pref_import_settings_summary),
-                  icon = { PreferenceIcon(Icons.Outlined.FileDownload, containerColor = MaterialTheme.colorScheme.tertiaryContainer) },
+                  icon = { PreferenceIcon(Icons.Outlined.FileDownload) },
                   onClick = { importLauncher.launch(arrayOf("text/xml", "application/xml", "*/*")) },
                 )
               }
             }
-            
-            item { PreferenceSectionHeader(title = stringResource(R.string.pref_section_mpv_configuration)) }
-            item {
+          }
+          
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_mpv_configuration)) {
               PreferenceCard {
                 var mpvConf by remember { mutableStateOf(preferences.mpvConf.get()) }
                 var inputConf by remember { mutableStateOf(preferences.inputConf.get()) }
-                
+
                 TwoTargetIconButtonPreference(
-                  title = { Text(text = stringResource(R.string.pref_advanced_mpv_conf_storage_location), style = MaterialTheme.typography.titleMediumEmphasized) },
+                  title = { PreferenceTitle { Text(text = stringResource(R.string.pref_advanced_mpv_conf_storage_location)) } },
                   summary = {
                     if (mpvConfStorageLocation.isNotBlank()) {
                       Text(text = getSimplifiedPathFromUri(mpvConfStorageLocation), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -236,15 +200,15 @@ object AdvancedPreferencesScreen : Screen {
                   onIconButtonClick = { preferences.mpvConfStorageUri.delete() },
                   iconButtonEnabled = mpvConfStorageLocation.isNotBlank(),
                 )
-                
-                
+
+
                 PreferenceItem(
                   title = stringResource(R.string.pref_advanced_mpv_conf),
                   summary = mpvConf.lines().firstOrNull()?.ifBlank { stringResource(R.string.tap_to_edit_configuration) } ?: stringResource(R.string.tap_to_edit_configuration),
                   onClick = { backStack.add(ConfigEditorScreen(ConfigEditorScreen.ConfigType.MPV_CONF)) },
                 )
-                
-                
+
+
                 PreferenceItem(
                   title = stringResource(R.string.pref_advanced_input_conf),
                   summary = inputConf.lines().firstOrNull()?.ifBlank { stringResource(R.string.tap_to_edit_configuration) } ?: stringResource(R.string.tap_to_edit_configuration),
@@ -252,28 +216,29 @@ object AdvancedPreferencesScreen : Screen {
                 )
               }
             }
-            
-            item { PreferenceSectionHeader(title = stringResource(R.string.pref_section_history)) }
-            item {
+          }
+          
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_history)) {
               PreferenceCard {
                 val mpvexDatabase = koinInject<MpvExDatabase>()
                 val enableRecentlyPlayed by preferences.enableRecentlyPlayed.collectAsState()
                 var isConfirmDialogShown by remember { mutableStateOf(false) }
-                
+
                 SwitchPreference(
                   value = enableRecentlyPlayed,
                   onValueChange = preferences.enableRecentlyPlayed::set,
                   title = { Text(text = stringResource(R.string.pref_advanced_enable_recently_played_title)) },
                   summary = { Text(text = stringResource(R.string.pref_advanced_enable_recently_played_summary)) },
                 )
-                
-                
+
+
                 PreferenceItem(
                   title = stringResource(R.string.pref_advanced_clear_playback_history),
                   summary = stringResource(R.string.pref_clear_history_summary),
                   onClick = { isConfirmDialogShown = true },
                 )
-                
+
                 if (isConfirmDialogShown) {
                   ConfirmDialog(
                     stringResource(R.string.pref_advanced_clear_playback_history_confirm_title),
@@ -296,22 +261,23 @@ object AdvancedPreferencesScreen : Screen {
                 }
               }
             }
-            
-            item { PreferenceSectionHeader(title = stringResource(R.string.pref_section_logging)) }
-            item {
+          }
+          
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_logging)) {
               PreferenceCard {
                 val activity = LocalActivity.current!!
                 val clipboard = LocalClipboard.current
                 val verboseLogging by preferences.verboseLogging.collectAsState()
-                
+
                 SwitchPreference(
                   value = verboseLogging,
                   onValueChange = preferences.verboseLogging::set,
                   title = { Text(text = stringResource(R.string.pref_advanced_verbose_logging_title)) },
                   summary = { Text(text = stringResource(R.string.pref_advanced_verbose_logging_summary)) },
                 )
-                
-                
+
+
                 PreferenceItem(
                   title = stringResource(R.string.pref_advanced_dump_logs_title),
                   summary = stringResource(R.string.pref_advanced_dump_logs_summary),

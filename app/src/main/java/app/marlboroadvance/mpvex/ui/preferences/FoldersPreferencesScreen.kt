@@ -7,19 +7,12 @@ import app.marlboroadvance.mpvex.ui.browser.components.ActionFeedbackHost
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +31,8 @@ import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.RemoveCircle
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -45,14 +40,13 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,15 +56,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.domain.media.model.VideoFolder
 import app.marlboroadvance.mpvex.preferences.FoldersPreferences
@@ -80,6 +70,7 @@ import app.marlboroadvance.mpvex.ui.browser.components.BrowserTopBar
 import app.marlboroadvance.mpvex.ui.browser.selection.SelectionState
 import app.marlboroadvance.mpvex.ui.browser.states.EmptyState
 import app.marlboroadvance.mpvex.ui.utils.LocalBackStack
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.ui.utils.readableContentWidth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -122,12 +113,8 @@ object FoldersPreferencesScreen : Screen {
 
     ActionFeedbackHost(feedback)
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
-    Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-      containerColor = MaterialTheme.colorScheme.surface,
-      topBar = {
+    PreferenceScreenScaffold(
+      topBar = { scrollBehavior ->
         BrowserTopBar(
             title = stringResource(R.string.pref_folders_title),
             isInSelectionMode = selectionState.isInSelectionMode,
@@ -144,7 +131,7 @@ object FoldersPreferencesScreen : Screen {
             onInvertSelection = { selectionState = selectionState.invertSelection(blacklistedFoldersList) },
             onDeselectAll = { selectionState = selectionState.clear() },
             useRemoveIcon = true,
-            mediumTitle = true,
+            largeTitle = true,
             navigationIconColor = MaterialTheme.colorScheme.onSurface,
             scrollBehavior = scrollBehavior,
             additionalActions = {
@@ -164,18 +151,19 @@ object FoldersPreferencesScreen : Screen {
       Column(
         modifier = Modifier
           .fillMaxSize()
-          .padding(padding)
-          .padding(16.dp),
+          .padding(padding),
       ) {
         if (!selectionState.isInSelectionMode) {
           Text(
             text = stringResource(R.string.pref_folders_summary),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 8.dp)
+            modifier = Modifier.padding(
+              start = PreferenceHeaderStartInsetNoIcon,
+              end = PreferenceHeaderStartInsetNoIcon,
+              bottom = MaterialTheme.spacing.smaller,
+            ),
           )
-
-          Spacer(modifier = Modifier.height(24.dp))
         }
 
         if (blacklistedFolders.isEmpty()) {
@@ -190,67 +178,56 @@ object FoldersPreferencesScreen : Screen {
         } else {
           LazyColumn(
             modifier = Modifier.weight(1f).readableContentWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
-            items(blacklistedFoldersList) { folderPath ->
-              BlacklistedFolderItem(
-                folderPath = folderPath,
-                isSelected = selectionState.isSelected(folderPath),
-                isInSelectionMode = selectionState.isInSelectionMode,
-                onRemove = {
-                  updateHidden(blacklistedFolders - folderPath, R.plurals.selection_folders_unhidden, 1, Icons.Outlined.Visibility)
-                },
-                onLongClick = {
-                  selectionState = selectionState.toggle(folderPath)
-                },
-                onClick = {
-                  if (selectionState.isInSelectionMode) {
-                    selectionState = selectionState.toggle(folderPath)
-                  }
-                },
-              )
+            item {
+              PreferenceCard {
+                blacklistedFoldersList.forEach { folderPath ->
+                  BlacklistedFolderItem(
+                    folderPath = folderPath,
+                    isSelected = selectionState.isSelected(folderPath),
+                    isInSelectionMode = selectionState.isInSelectionMode,
+                    onRemove = {
+                      updateHidden(blacklistedFolders - folderPath, R.plurals.selection_folders_unhidden, 1, Icons.Outlined.Visibility)
+                    },
+                    onLongClick = {
+                      selectionState = selectionState.toggle(folderPath)
+                    },
+                    onClick = {
+                      if (selectionState.isInSelectionMode) {
+                        selectionState = selectionState.toggle(folderPath)
+                      }
+                    },
+                  )
+                }
+              }
             }
           }
         }
 
         if (!selectionState.isInSelectionMode) {
-          Spacer(modifier = Modifier.height(16.dp))
-
-          Surface(
+          Button(
+            onClick = {
+              showAddSheet = true
+              isLoading = true
+              coroutineScope.launch(Dispatchers.IO) {
+                try {
+                  availableFolders = scanAllVideoFolders(context.applicationContext as Application)
+                } finally {
+                  isLoading = false
+                }
+              }
+            },
             modifier = Modifier
               .fillMaxWidth()
-              .height(64.dp),
-            onClick = {
-                showAddSheet = true
-                isLoading = true
-                coroutineScope.launch(Dispatchers.IO) {
-                  try {
-                    availableFolders = scanAllVideoFolders(context.applicationContext as Application)
-                  } finally {
-                    isLoading = false
-                  }
-                }
-            },
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shape = MaterialTheme.shapes.extraLarge,
+              .padding(MaterialTheme.spacing.medium),
           ) {
-            Row(
-              modifier = Modifier.fillMaxSize(),
-              horizontalArrangement = Arrangement.Center,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Icon(
-                imageVector = Icons.Outlined.Folder,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-              )
-              Spacer(modifier = Modifier.padding(8.dp))
-              Text(
-                text = stringResource(R.string.pref_folders_add_folder),
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-              )
-            }
+            Icon(
+              imageVector = Icons.Outlined.Folder,
+              contentDescription = null,
+              modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
+            Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
+            Text(text = stringResource(R.string.pref_folders_add_folder))
           }
         }
       }
@@ -276,7 +253,7 @@ object FoldersPreferencesScreen : Screen {
     if (showClearAllDialog) {
       AlertDialog(
         onDismissRequest = { showClearAllDialog = false },
-        title = { Text(stringResource(R.string.pref_folders_clear_all_confirm_title), style = MaterialTheme.typography.headlineSmallEmphasized) },
+        title = { Text(stringResource(R.string.pref_folders_clear_all_confirm_title)) },
         text = { Text(stringResource(R.string.pref_folders_clear_all_confirm_message), style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
           TextButton(
@@ -285,7 +262,7 @@ object FoldersPreferencesScreen : Screen {
               showClearAllDialog = false
             },
           ) {
-            Text(stringResource(R.string.generic_confirm), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.generic_confirm))
           }
         },
         dismissButton = {
@@ -309,61 +286,22 @@ private fun BlacklistedFolderItem(
   onLongClick: () -> Unit,
   onClick: () -> Unit,
 ) {
-  val interactionSource = remember { MutableInteractionSource() }
-  val isPressed by interactionSource.collectIsPressedAsState()
-
-  val scale by animateFloatAsState(
-    targetValue = if (isPressed) 0.97f else 1f,
-    animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy),
-    label = "folder_item_scale"
-  )
-
-  Surface(
-    modifier = Modifier
-        .fillMaxWidth()
-        .scale(scale),
-    shape = MaterialTheme.shapes.large,
-    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-  ) {
-    Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .combinedClickable(
-          interactionSource = interactionSource,
-          indication = null,
-          onClick = onClick,
-          onLongClick = onLongClick,
-        )
-        .padding(16.dp),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Row(
-        modifier = Modifier.weight(1f),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        if (isInSelectionMode) {
-          Checkbox(
-            checked = isSelected,
-            onCheckedChange = null,
-            modifier = Modifier.padding(end = 12.dp),
-          )
-        }
-        Column {
-          Text(
-            text = folderPath.substringAfterLast('/'),
-            style = MaterialTheme.typography.titleMediumEmphasized,
-          )
-          Text(
-            text = rememberDisplayPath(folderPath),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-          )
-        }
-      }
-      if (!isInSelectionMode) {
+  ListItem(
+    headlineContent = { PreferenceTitle { Text(text = folderPath.substringAfterLast('/')) } },
+    supportingContent = {
+      Text(
+        text = rememberDisplayPath(folderPath),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    },
+    leadingContent = if (isInSelectionMode) {
+      { Checkbox(checked = isSelected, onCheckedChange = null) }
+    } else {
+      null
+    },
+    trailingContent = if (!isInSelectionMode) {
+      {
         IconButton(onClick = onRemove) {
           Icon(
             imageVector = Icons.Outlined.RemoveCircle,
@@ -372,8 +310,14 @@ private fun BlacklistedFolderItem(
           )
         }
       }
-    }
-  }
+    } else {
+      null
+    },
+    colors = ListItemDefaults.colors(
+      containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+    ),
+    modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick),
+  )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

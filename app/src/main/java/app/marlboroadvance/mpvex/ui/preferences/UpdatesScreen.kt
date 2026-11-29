@@ -32,16 +32,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -51,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -61,6 +57,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.UpdatePreferences
 import app.marlboroadvance.mpvex.preferences.preference.collectAsState
@@ -97,41 +94,15 @@ object UpdatesScreen : Screen {
     val state by manager.state.collectAsState()
     val lastCheck by preferences.lastCheckTime.collectAsState()
 
-    val backgroundColor = rememberPreferenceBackgroundColor()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
-    Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-      containerColor = backgroundColor,
-      topBar = {
-        PreferenceTopBar(
-          title = {
-            Text(
-              text = stringResource(R.string.update_title),
-              color = MaterialTheme.colorScheme.primary,
-            )
-          },
-          navigationIcon = {
-            IconButton(onClick = backstack::removeLastOrNull) {
-              Icon(
-                ImageVector.vectorResource(R.drawable.ic_sym_arrow_back),
-                contentDescription = stringResource(R.string.back),
-                tint = MaterialTheme.colorScheme.onSurface,
-              )
-            }
-          },
-          scrollBehavior = scrollBehavior,
-          containerColor = backgroundColor,
-        )
-      },
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.update_title)) },
+      onBack = backstack::removeLastOrNull,
     ) { padding ->
       Box(modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
         LazyColumn(
           modifier = Modifier.fillMaxSize().readableContentWidth(),
           contentPadding = PaddingValues(
-            bottom = padding.calculateBottomPadding() + 24.dp,
-            start = 0.dp,
-            end = 0.dp,
+            bottom = padding.calculateBottomPadding() + MaterialTheme.spacing.large,
           ),
         ) {
           item { StatusCard(state = state, manager = manager, lastCheck = lastCheck) }
@@ -140,17 +111,18 @@ object UpdatesScreen : Screen {
             item { ReleaseNotesCard(release = release) }
           }
 
-          item { PreferenceSectionHeader(title = stringResource(R.string.update_settings_header)) }
           item {
-            val autoCheck by preferences.autoCheck.collectAsState()
-            PreferenceCard {
-              SwitchRow(
-                icon = R.drawable.ic_sym_sync,
-                title = stringResource(R.string.update_auto_check),
-                summary = stringResource(R.string.update_auto_check_summary),
-                checked = autoCheck,
-                onCheckedChange = { preferences.autoCheck.set(it) },
-              )
+            PreferenceSection(title = stringResource(R.string.update_settings_header)) {
+              val autoCheck by preferences.autoCheck.collectAsState()
+              PreferenceCard {
+                SwitchRow(
+                  icon = R.drawable.ic_sym_sync,
+                  title = stringResource(R.string.update_auto_check),
+                  summary = stringResource(R.string.update_auto_check_summary),
+                  checked = autoCheck,
+                  onCheckedChange = { preferences.autoCheck.set(it) },
+                )
+              }
             }
           }
         }
@@ -225,7 +197,7 @@ private fun StatusCard(state: UpdateState, manager: UpdateManager, lastCheck: Lo
   Surface(
     modifier = Modifier
       .fillMaxWidth()
-      .padding(horizontal = 12.dp, vertical = 8.dp)
+      .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.smaller)
       // Screen readers announce the new state when it changes.
       .semantics { liveRegion = LiveRegionMode.Polite },
     shape = MaterialTheme.shapes.extraLarge,
@@ -262,14 +234,14 @@ private fun StatusBody(
   val actionColors = ButtonDefaults.buttonColors(containerColor = badgeColor, contentColor = onBadgeColor)
 
   Column(
-    modifier = Modifier.fillMaxWidth().padding(24.dp),
-    verticalArrangement = Arrangement.spacedBy(16.dp),
+    modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
   ) {
     // Badge (or spinner) next to the title and supporting text, left-aligned.
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(16.dp),
+      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       if (kind == StatusKind.Checking) {
         Box(modifier = Modifier.size(56.dp), contentAlignment = Alignment.Center) {
@@ -373,19 +345,19 @@ private fun StatusBody(
 @Composable
 private fun ReleaseNotesCard(release: ReleaseInfo) {
   Surface(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.smaller),
     shape = MaterialTheme.shapes.extraLarge,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    color = preferenceCardColor(),
     contentColor = MaterialTheme.colorScheme.onSurface,
   ) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(20.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
       ) {
         TonalBadge(
           icon = Icons.Outlined.AutoAwesome,

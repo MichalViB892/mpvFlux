@@ -13,18 +13,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,11 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.DecoderPreferences
@@ -63,53 +55,18 @@ object DecoderPreferencesScreen : Screen {
     val isVulkanSupported = remember { VulkanUtils.isVulkanSupported(context) }
     var showGpuNextWarning by remember { mutableStateOf(false) }
 
-    val backgroundColor = rememberPreferenceBackgroundColor()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.pref_decoder)) },
+      onBack = backstack::removeLastOrNull,
+    ) { padding ->
+      ProvidePreferenceLocals {
+        LazyColumn(
+          modifier = Modifier.fillMaxSize().readableContentWidth(),
+          contentPadding = preferenceListContentPadding(padding)
+        ) {
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_decoder_section_decoding)) {
 
-    Surface(
-      modifier = Modifier.fillMaxSize(),
-      color = backgroundColor
-    ) {
-      Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        topBar = {
-          PreferenceTopBar(
-            title = {
-              Text(
-                text = stringResource(R.string.pref_decoder),
-                color = MaterialTheme.colorScheme.primary,
-              )
-            },
-            navigationIcon = {
-              IconButton(onClick = backstack::removeLastOrNull) {
-                Icon(
-                  Icons.AutoMirrored.Outlined.ArrowBack,
-                  contentDescription = stringResource(R.string.back),
-                  tint = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-            },
-            scrollBehavior = scrollBehavior,
-            containerColor = backgroundColor,
-          )
-        },
-      ) { padding ->
-        ProvidePreferenceLocals {
-          LazyColumn(
-            modifier = Modifier.fillMaxSize().readableContentWidth(),
-            contentPadding = PaddingValues(
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 24.dp,
-                start = 0.dp,
-                end = 0.dp
-            )
-          ) {
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_decoder_section_decoding))
-            }
-
-            item {
               PreferenceCard {
                 val profile by preferences.profile.collectAsState()
                 val currentProfile = MPVProfile.fromValue(profile)
@@ -143,12 +100,11 @@ object DecoderPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_decoder_section_rendering))
-            }
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_decoder_section_rendering)) {
 
-            item {
               PreferenceCard {
                 val gpuNext by preferences.gpuNext.collectAsState()
                 val useVulkan by preferences.useVulkan.collectAsState()
@@ -234,12 +190,11 @@ object DecoderPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            // Which formats this phone decodes in hardware: opens its own screen.
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.codec_support_section))
-            }
-            item {
+          // Which formats this phone decodes in hardware: opens its own screen.
+          item {
+            PreferenceSection(title = stringResource(R.string.codec_support_section)) {
               PreferenceCard {
                 app.marlboroadvance.mpvex.ui.preferences.components.DeviceCodecSupportRow(
                   onClick = { backstack.add(DeviceCodecSupportScreen) },
@@ -248,35 +203,35 @@ object DecoderPreferencesScreen : Screen {
             }
           }
         }
+      }
 
-        // Kept outside the preference cards: a dialog inside PreferenceCard would be
-        // counted as an extra (empty) segment and change the card's corner shapes.
-        if (showGpuNextWarning) {
-          AlertDialog(
-            onDismissRequest = { showGpuNextWarning = false },
-            title = { Text(stringResource(R.string.pref_decoder_gpu_next_enable_title), style = MaterialTheme.typography.headlineSmallEmphasized) },
-            text = {
-              Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.pref_decoder_gpu_next_warning), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.pref_decoder_gpu_next_purple_screen_fix), style = MaterialTheme.typography.bodyMedium)
-              }
-            },
-            confirmButton = {
-              Button(onClick = {
-                preferences.gpuNext.set(true)
-                showGpuNextWarning = false
-              }) {
-                Text(stringResource(R.string.pref_decoder_gpu_next_enable_anyway), fontWeight = FontWeight.Bold)
-              }
-            },
-            dismissButton = {
-              TextButton(onClick = { showGpuNextWarning = false }) {
-                Text(stringResource(R.string.generic_cancel))
-              }
-            },
-            shape = MaterialTheme.shapes.extraLarge
-          )
-        }
+      // Kept outside the preference cards: a dialog inside PreferenceCard would be
+      // counted as an extra (empty) segment and change the card's corner shapes.
+      if (showGpuNextWarning) {
+        AlertDialog(
+          onDismissRequest = { showGpuNextWarning = false },
+          title = { Text(stringResource(R.string.pref_decoder_gpu_next_enable_title)) },
+          text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+              Text(stringResource(R.string.pref_decoder_gpu_next_warning), style = MaterialTheme.typography.bodyMedium)
+              Text(stringResource(R.string.pref_decoder_gpu_next_purple_screen_fix), style = MaterialTheme.typography.bodyMedium)
+            }
+          },
+          confirmButton = {
+            Button(onClick = {
+              preferences.gpuNext.set(true)
+              showGpuNextWarning = false
+            }) {
+              Text(stringResource(R.string.pref_decoder_gpu_next_enable_anyway))
+            }
+          },
+          dismissButton = {
+            TextButton(onClick = { showGpuNextWarning = false }) {
+              Text(stringResource(R.string.generic_cancel))
+            }
+          },
+          shape = MaterialTheme.shapes.extraLarge
+        )
       }
     }
   }

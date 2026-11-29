@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -48,7 +47,6 @@ import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -56,8 +54,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -116,35 +112,10 @@ object SubtitlesPreferencesScreen : Screen {
     val screenScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
-    Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-      containerColor = MaterialTheme.colorScheme.surface,
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.pref_subtitles)) },
+      onBack = backstack::removeLastOrNull,
       snackbarHost = { SnackbarHost(snackbarHostState) },
-      topBar = {
-        PreferenceTopBar(
-          title = {
-            Text(
-              text = stringResource(R.string.pref_subtitles),
-              color = MaterialTheme.colorScheme.primary,
-            )
-          },
-          navigationIcon = {
-            IconButton(
-              onClick = backstack::removeLastOrNull,
-            ) {
-              Icon(
-                Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = stringResource(R.string.back),
-                tint = MaterialTheme.colorScheme.onSurface,
-              )
-            }
-          },
-          scrollBehavior = scrollBehavior,
-          containerColor = MaterialTheme.colorScheme.surface,
-        )
-      },
     ) { padding ->
       ProvidePreferenceLocals {
         var customFontEntries by remember { mutableStateOf<List<CustomFontEntry>>(emptyList()) }
@@ -250,381 +221,375 @@ object SubtitlesPreferencesScreen : Screen {
         ) {
           // === LANGUAGE & LOADING ===
           item {
-            PreferenceSectionHeader(title = stringResource(R.string.pref_subtitles_section_language_loading))
-          }
+            PreferenceSection(title = stringResource(R.string.pref_subtitles_section_language_loading)) {
 
-          item {
-            PreferenceCard {
-              val preferredLanguages by preferences.preferredLanguages.collectAsState()
-              LanguagePickerPreference(
-                title = stringResource(R.string.pref_preferred_language),
-                value = preferredLanguages,
-                onValueChange = { code ->
-                  preferences.preferredLanguages.set(code)
-                  // Online subtitle search follows the preferred language until the user
-                  // picks search languages themselves.
-                  if (code.isNotEmpty() && code != PreferredLanguage.OFF && !preferences.subdlLanguages.isSet()) {
-                    preferences.subdlLanguages.set(setOf(code))
-                  }
-                },
-                showOffOption = true,
-              )
+              PreferenceCard {
+                val preferredLanguages by preferences.preferredLanguages.collectAsState()
+                LanguagePickerPreference(
+                  title = stringResource(R.string.pref_preferred_language),
+                  value = preferredLanguages,
+                  onValueChange = { code ->
+                    preferences.preferredLanguages.set(code)
+                    // Online subtitle search follows the preferred language until the user
+                    // picks search languages themselves.
+                    if (code.isNotEmpty() && code != PreferredLanguage.OFF && !preferences.subdlLanguages.isSet()) {
+                      preferences.subdlLanguages.set(setOf(code))
+                    }
+                  },
+                  showOffOption = true,
+                )
 
 
-              val autoload by preferences.autoloadMatchingSubtitles.collectAsState()
-              SwitchPreference(
-                value = autoload,
-                onValueChange = { preferences.autoloadMatchingSubtitles.set(it) },
-                title = { Text(stringResource(R.string.pref_subtitles_autoload_title)) },
-                summary = {
-                  Text(
-                    stringResource(R.string.pref_subtitles_autoload_summary),
-                    color = MaterialTheme.colorScheme.outline,
-                  )
-                },
-              )
+                val autoload by preferences.autoloadMatchingSubtitles.collectAsState()
+                SwitchPreference(
+                  value = autoload,
+                  onValueChange = { preferences.autoloadMatchingSubtitles.set(it) },
+                  title = { Text(stringResource(R.string.pref_subtitles_autoload_title)) },
+                  summary = {
+                    Text(
+                      stringResource(R.string.pref_subtitles_autoload_summary),
+                      color = MaterialTheme.colorScheme.outline,
+                    )
+                  },
+                )
+              }
             }
           }
 
           // === RENDERING & FONTS ===
           item {
-            PreferenceSectionHeader(title = stringResource(R.string.pref_subtitles_section_rendering_fonts))
-          }
+            PreferenceSection(title = stringResource(R.string.pref_subtitles_section_rendering_fonts)) {
 
-          item {
-            PreferenceCard {
-              val usePhoneFont by preferences.usePhoneFontForTextSubs.collectAsState()
-              SwitchPreference(
-                value = usePhoneFont,
-                onValueChange = { preferences.usePhoneFontForTextSubs.set(it) },
-                title = { Text(stringResource(R.string.pref_sub_phone_font_title)) },
-                summary = {
-                  Text(
-                    stringResource(R.string.pref_sub_phone_font_summary),
-                    color = MaterialTheme.colorScheme.outline,
-                  )
-                },
-              )
+              PreferenceCard {
+                val usePhoneFont by preferences.usePhoneFontForTextSubs.collectAsState()
+                SwitchPreference(
+                  value = usePhoneFont,
+                  onValueChange = { preferences.usePhoneFontForTextSubs.set(it) },
+                  title = { Text(stringResource(R.string.pref_sub_phone_font_title)) },
+                  summary = {
+                    Text(
+                      stringResource(R.string.pref_sub_phone_font_summary),
+                      color = MaterialTheme.colorScheme.outline,
+                    )
+                  },
+                )
 
 
-              val overrideAss by preferences.overrideAssSubs.collectAsState()
-              SwitchPreference(
-                value = overrideAss,
-                onValueChange = { preferences.overrideAssSubs.set(it) },
-                title = { Text(stringResource(R.string.player_sheets_sub_override_ass)) },
-                summary = {
-                  Text(
-                    stringResource(R.string.player_sheets_sub_override_ass_subtitle),
-                    color = MaterialTheme.colorScheme.outline,
-                  )
-                },
-              )
+                val overrideAss by preferences.overrideAssSubs.collectAsState()
+                SwitchPreference(
+                  value = overrideAss,
+                  onValueChange = { preferences.overrideAssSubs.set(it) },
+                  title = { Text(stringResource(R.string.player_sheets_sub_override_ass)) },
+                  summary = {
+                    Text(
+                      stringResource(R.string.player_sheets_sub_override_ass_subtitle),
+                      color = MaterialTheme.colorScheme.outline,
+                    )
+                  },
+                )
 
 
-              val scaleByWindow by preferences.scaleByWindow.collectAsState()
-              SwitchPreference(
-                value = scaleByWindow,
-                onValueChange = { preferences.scaleByWindow.set(it) },
-                title = { Text(stringResource(R.string.player_sheets_sub_scale_by_window)) },
-                summary = {
-                  Text(
-                    stringResource(R.string.player_sheets_sub_scale_by_window_summary),
-                    color = MaterialTheme.colorScheme.outline,
-                  )
-                },
-              )
+                val scaleByWindow by preferences.scaleByWindow.collectAsState()
+                SwitchPreference(
+                  value = scaleByWindow,
+                  onValueChange = { preferences.scaleByWindow.set(it) },
+                  title = { Text(stringResource(R.string.player_sheets_sub_scale_by_window)) },
+                  summary = {
+                    Text(
+                      stringResource(R.string.player_sheets_sub_scale_by_window_summary),
+                      color = MaterialTheme.colorScheme.outline,
+                    )
+                  },
+                )
 
 
-              Preference(
-                title = {
-                  Text(
-                    stringResource(R.string.pref_subtitles_fonts_dir),
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                  )
-                },
-                summary = {
-                  Text(
-                    text =
-                      if (customFontEntries.isEmpty()) {
-                        stringResource(R.string.not_set_system_fonts)
-                      } else {
-                        stringResource(R.string.fonts_loaded, customFontEntries.size)
-                      },
-                    color = MaterialTheme.colorScheme.outline,
-                  )
-                },
-                onClick = { showFontViewerSheet = true },
-              )
+                Preference(
+                  title = {
+                    Text(
+                      stringResource(R.string.pref_subtitles_fonts_dir),
+                      style = MaterialTheme.typography.titleMediumEmphasized,
+                    )
+                  },
+                  summary = {
+                    Text(
+                      text =
+                        if (customFontEntries.isEmpty()) {
+                          stringResource(R.string.not_set_system_fonts)
+                        } else {
+                          stringResource(R.string.fonts_loaded, customFontEntries.size)
+                        },
+                      color = MaterialTheme.colorScheme.outline,
+                    )
+                  },
+                  onClick = { showFontViewerSheet = true },
+                )
+              }
             }
           }
 
           // === SUBTITLE SEARCH ===
           item {
-            PreferenceSectionHeader(title = stringResource(R.string.pref_subtitles_section_search))
-          }
+            PreferenceSection(title = stringResource(R.string.pref_subtitles_section_search)) {
 
-          item {
-            PreferenceCard {
-              val allLabel = stringResource(R.string.all)
+              PreferenceCard {
+                val allLabel = stringResource(R.string.all)
 
-              // Wyzie Sources
-              MultiChoicePreference(
-                title = { Text(stringResource(R.string.pref_subtitles_sources), style = MaterialTheme.typography.titleMediumEmphasized) },
-                summary = {
-                  Text(
-                    selectionSummary(wyzieSources, WyzieSources.ALL, allLabel),
-                    color = MaterialTheme.colorScheme.outline,
-                  )
-                },
-                values = WyzieSources.ALL,
-                selectedValues = wyzieSources,
-                onValuesChange = { preferences.wyzieSources.set(it) },
-                hasAllOption = true
-              )
-
-
-              // Languages
-              val subdlLanguages by preferences.subdlLanguages.collectAsState()
-              val allLanguagesLabel = stringResource(R.string.all_languages)
-              MultiChoicePreference(
-                title = { Text(stringResource(R.string.pref_subtitles_subdl_languages), style = MaterialTheme.typography.titleMediumEmphasized) },
-                summary = {
-                  Text(
-                    selectionSummary(subdlLanguages, WyzieLanguages.ALL, allLanguagesLabel),
-                    color = MaterialTheme.colorScheme.outline,
-                  )
-                },
-                values = WyzieLanguages.SORTED,
-                selectedValues = subdlLanguages,
-                onValuesChange = { preferences.subdlLanguages.set(it) },
-                hasAllOption = true
-              )
-
-
-              // Advanced Filters (Toggleable)
-              var showAdvanced by remember { mutableStateOf(false) }
-              val chevronRotation by animateFloatAsState(
-                targetValue = if (showAdvanced) 180f else 0f,
-                label = "advancedChevron",
-              )
-              Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                  modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(role = Role.Button) { showAdvanced = !showAdvanced }
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                  Text(
-                    text = stringResource(R.string.pref_subtitles_advanced_filters),
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                  )
-                  Icon(
-                    imageVector = Icons.Default.KeyboardArrowDown,
-                    contentDescription = stringResource(
-                      if (showAdvanced) R.string.cd_expanded else R.string.cd_collapsed,
-                    ),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.rotate(chevronRotation),
-                  )
-                }
-
-                AnimatedVisibility(visible = showAdvanced) {
-                  Column(modifier = Modifier.fillMaxWidth()) {
-                    SwitchPreference(
-                      value = wyzieHearingImpaired,
-                      onValueChange = { preferences.wyzieHearingImpaired.set(it) },
-                      title = { Text(stringResource(R.string.pref_subtitles_hearing_impaired)) },
-                      summary = {
-                        Text(
-                          stringResource(R.string.pref_subtitles_hearing_impaired_summary),
-                          color = MaterialTheme.colorScheme.outline,
-                        )
-                      }
+                // Wyzie Sources
+                MultiChoicePreference(
+                  title = { Text(stringResource(R.string.pref_subtitles_sources), style = MaterialTheme.typography.titleMediumEmphasized) },
+                  summary = {
+                    Text(
+                      selectionSummary(wyzieSources, WyzieSources.ALL, allLabel),
+                      color = MaterialTheme.colorScheme.outline,
                     )
+                  },
+                  values = WyzieSources.ALL,
+                  selectedValues = wyzieSources,
+                  onValuesChange = { preferences.wyzieSources.set(it) },
+                  hasAllOption = true
+                )
 
 
-                    MultiChoicePreference(
-                      title = { Text(stringResource(R.string.pref_subtitles_formats), style = MaterialTheme.typography.titleMediumEmphasized) },
-                      summary = {
-                        Text(
-                          selectionSummary(wyzieFormats, WyzieFormats.ALL, allLabel),
-                          color = MaterialTheme.colorScheme.outline,
-                        )
-                      },
-                      values = WyzieFormats.ALL,
-                      selectedValues = wyzieFormats,
-                      onValuesChange = { preferences.wyzieFormats.set(it) },
-                      hasAllOption = true
+                // Languages
+                val subdlLanguages by preferences.subdlLanguages.collectAsState()
+                val allLanguagesLabel = stringResource(R.string.all_languages)
+                MultiChoicePreference(
+                  title = { Text(stringResource(R.string.pref_subtitles_subdl_languages), style = MaterialTheme.typography.titleMediumEmphasized) },
+                  summary = {
+                    Text(
+                      selectionSummary(subdlLanguages, WyzieLanguages.ALL, allLanguagesLabel),
+                      color = MaterialTheme.colorScheme.outline,
                     )
+                  },
+                  values = WyzieLanguages.SORTED,
+                  selectedValues = subdlLanguages,
+                  onValuesChange = { preferences.subdlLanguages.set(it) },
+                  hasAllOption = true
+                )
 
 
-                    MultiChoicePreference(
-                      title = { Text(stringResource(R.string.pref_subtitles_encodings), style = MaterialTheme.typography.titleMediumEmphasized) },
-                      summary = {
-                        Text(
-                          selectionSummary(wyzieEncodings, WyzieEncodings.ALL, allLabel),
-                          color = MaterialTheme.colorScheme.outline,
-                        )
-                      },
-                      values = WyzieEncodings.ALL,
-                      selectedValues = wyzieEncodings,
-                      onValuesChange = { preferences.wyzieEncodings.set(it) },
-                      hasAllOption = true
+                // Advanced Filters (Toggleable)
+                var showAdvanced by remember { mutableStateOf(false) }
+                val chevronRotation by animateFloatAsState(
+                  targetValue = if (showAdvanced) 180f else 0f,
+                  label = "advancedChevron",
+                )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                  Row(
+                    modifier = Modifier
+                      .fillMaxWidth()
+                      .clickable(role = Role.Button) { showAdvanced = !showAdvanced }
+                      .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                  ) {
+                    Text(
+                      text = stringResource(R.string.pref_subtitles_advanced_filters),
+                      style = MaterialTheme.typography.titleMediumEmphasized,
                     )
+                    Icon(
+                      imageVector = Icons.Default.KeyboardArrowDown,
+                      contentDescription = stringResource(
+                        if (showAdvanced) R.string.cd_expanded else R.string.cd_collapsed,
+                      ),
+                      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                      modifier = Modifier.rotate(chevronRotation),
+                    )
+                  }
+
+                  AnimatedVisibility(visible = showAdvanced) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                      SwitchPreference(
+                        value = wyzieHearingImpaired,
+                        onValueChange = { preferences.wyzieHearingImpaired.set(it) },
+                        title = { Text(stringResource(R.string.pref_subtitles_hearing_impaired)) },
+                        summary = {
+                          Text(
+                            stringResource(R.string.pref_subtitles_hearing_impaired_summary),
+                            color = MaterialTheme.colorScheme.outline,
+                          )
+                        }
+                      )
+
+
+                      MultiChoicePreference(
+                        title = { Text(stringResource(R.string.pref_subtitles_formats), style = MaterialTheme.typography.titleMediumEmphasized) },
+                        summary = {
+                          Text(
+                            selectionSummary(wyzieFormats, WyzieFormats.ALL, allLabel),
+                            color = MaterialTheme.colorScheme.outline,
+                          )
+                        },
+                        values = WyzieFormats.ALL,
+                        selectedValues = wyzieFormats,
+                        onValuesChange = { preferences.wyzieFormats.set(it) },
+                        hasAllOption = true
+                      )
+
+
+                      MultiChoicePreference(
+                        title = { Text(stringResource(R.string.pref_subtitles_encodings), style = MaterialTheme.typography.titleMediumEmphasized) },
+                        summary = {
+                          Text(
+                            selectionSummary(wyzieEncodings, WyzieEncodings.ALL, allLabel),
+                            color = MaterialTheme.colorScheme.outline,
+                          )
+                        },
+                        values = WyzieEncodings.ALL,
+                        selectedValues = wyzieEncodings,
+                        onValuesChange = { preferences.wyzieEncodings.set(it) },
+                        hasAllOption = true
+                      )
+                    }
                   }
                 }
               }
-            }
-          }
 
-          // Wyzie attribution (footer, outside the card)
-          item {
-            Row(
-              modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-              horizontalArrangement = Arrangement.spacedBy(4.dp),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Text(
-                text = stringResource(R.string.subtitle_search_provided_by),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-              Text(
-                text = stringResource(R.string.wyzie_host),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.clickable(role = Role.Button) {
-                  val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.wyzie_url)))
-                  runCatching { context.startActivity(intent) }.onFailure {
-                    screenScope.launch {
-                      snackbarHostState.showSnackbar(context.getString(R.string.about_no_browser))
+            // Wyzie attribution (footer, outside the card)
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = PreferenceHeaderStartInsetNoIcon, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Text(
+                  text = stringResource(R.string.subtitle_search_provided_by),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                  text = stringResource(R.string.wyzie_host),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.primary,
+                  fontWeight = FontWeight.Bold,
+                  modifier = Modifier.clickable(role = Role.Button) {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.wyzie_url)))
+                    runCatching { context.startActivity(intent) }.onFailure {
+                      screenScope.launch {
+                        snackbarHostState.showSnackbar(context.getString(R.string.about_no_browser))
+                      }
                     }
-                  }
-                },
-              )
+                  },
+                )
+              }
             }
           }
 
           // === DOWNLOADS ===
           item {
-            PreferenceSectionHeader(title = stringResource(R.string.pref_subtitles_section_downloads))
-          }
+            PreferenceSection(title = stringResource(R.string.pref_subtitles_section_downloads)) {
 
-          item {
-            PreferenceCard {
-              var showClearDialog by remember { mutableStateOf(false) }
-              // Number of subtitle files in the save folder; -1 while counting.
-              var clearCount by remember { mutableIntStateOf(-1) }
+              PreferenceCard {
+                var showClearDialog by remember { mutableStateOf(false) }
+                // Number of subtitle files in the save folder; -1 while counting.
+                var clearCount by remember { mutableIntStateOf(-1) }
 
-              LaunchedEffect(showClearDialog) {
-                if (showClearDialog) {
-                  clearCount = -1
-                  clearCount = withContext(Dispatchers.IO) {
-                    runCatching { listSubtitleFiles(context, subtitleSaveFolder).size }.getOrDefault(0)
+                LaunchedEffect(showClearDialog) {
+                  if (showClearDialog) {
+                    clearCount = -1
+                    clearCount = withContext(Dispatchers.IO) {
+                      runCatching { listSubtitleFiles(context, subtitleSaveFolder).size }.getOrDefault(0)
+                    }
                   }
                 }
-              }
 
-              // Location display
-              val folderPath = if (subtitleSaveFolder.isBlank()) {
-                stringResource(R.string.not_set_video_default)
-              } else {
-                val raw = Uri.parse(subtitleSaveFolder).path ?: subtitleSaveFolder
-                if (raw.contains(":")) raw.substringAfterLast(":") else raw
-              }
-              Preference(
-                title = {
-                  Text(
-                    stringResource(R.string.pref_subtitles_save_location),
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                  )
-                },
-                summary = { Text(folderPath, color = MaterialTheme.colorScheme.outline) },
-                onClick = { saveLocationPicker.launch(null) },
-              )
-
-
-              Column(
-                modifier = Modifier
-                  .fillMaxWidth()
-                  .padding(horizontal = 16.dp, vertical = 16.dp),
-              ) {
-                Text(
-                  stringResource(R.string.pref_subtitles_clear_downloads),
-                  style = MaterialTheme.typography.titleMediumEmphasized,
-                )
-                Text(
-                  stringResource(R.string.pref_subtitles_clear_downloads_summary),
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = MaterialTheme.colorScheme.outline,
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                FilledTonalButton(
-                  onClick = { showClearDialog = true },
-                  enabled = subtitleSaveFolder.isNotBlank(),
-                  colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                  ),
-                ) {
-                  Text(stringResource(R.string.pref_storage_clear))
+                // Location display
+                val folderPath = if (subtitleSaveFolder.isBlank()) {
+                  stringResource(R.string.not_set_video_default)
+                } else {
+                  val raw = Uri.parse(subtitleSaveFolder).path ?: subtitleSaveFolder
+                  if (raw.contains(":")) raw.substringAfterLast(":") else raw
                 }
-              }
-
-              if (showClearDialog) {
-                AlertDialog(
-                  onDismissRequest = { showClearDialog = false },
-                  icon = { Icon(Icons.Default.Delete, contentDescription = null) },
-                  title = { Text(stringResource(R.string.pref_subtitles_clear_downloads)) },
-                  text = {
+                Preference(
+                  title = {
                     Text(
-                      when {
-                        clearCount < 0 -> stringResource(R.string.pref_subtitles_clear_downloads_confirmation)
-                        clearCount == 0 -> stringResource(R.string.pref_subtitles_clear_downloads_none)
-                        else -> pluralStringResource(
-                          R.plurals.pref_subtitles_clear_downloads_confirmation_count,
-                          clearCount,
-                          clearCount,
-                        )
-                      },
+                      stringResource(R.string.pref_subtitles_save_location),
+                      style = MaterialTheme.typography.titleMediumEmphasized,
                     )
                   },
-                  confirmButton = {
-                    TextButton(
-                      enabled = clearCount > 0,
-                      onClick = {
-                        showClearDialog = false
-                        screenScope.launch {
-                          val result = withContext(Dispatchers.IO) {
-                            runCatching { listSubtitleFiles(context, subtitleSaveFolder).forEach { it.delete() } }
-                          }
-                          val message = result.fold(
-                            onSuccess = { context.getString(R.string.toast_subtitles_cleared) },
-                            onFailure = {
-                              context.getString(
-                                R.string.pref_subtitles_clear_downloads_failed,
-                                it.localizedMessage ?: it.javaClass.simpleName,
-                              )
-                            },
-                          )
-                          snackbarHostState.showSnackbar(message)
-                        }
-                      }
-                    ) {
-                      Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-                    }
-                  },
-                  dismissButton = {
-                    TextButton(onClick = { showClearDialog = false }) {
-                      Text(stringResource(android.R.string.cancel))
-                    }
-                  }
+                  summary = { Text(folderPath, color = MaterialTheme.colorScheme.outline) },
+                  onClick = { saveLocationPicker.launch(null) },
                 )
+
+
+                Column(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                  Text(
+                    stringResource(R.string.pref_subtitles_clear_downloads),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                  )
+                  Text(
+                    stringResource(R.string.pref_subtitles_clear_downloads_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.outline,
+                  )
+                  Spacer(modifier = Modifier.height(12.dp))
+                  FilledTonalButton(
+                    onClick = { showClearDialog = true },
+                    enabled = subtitleSaveFolder.isNotBlank(),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                      containerColor = MaterialTheme.colorScheme.errorContainer,
+                      contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                  ) {
+                    Text(stringResource(R.string.pref_storage_clear))
+                  }
+                }
+
+                if (showClearDialog) {
+                  AlertDialog(
+                    onDismissRequest = { showClearDialog = false },
+                    icon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                    title = { Text(stringResource(R.string.pref_subtitles_clear_downloads)) },
+                    text = {
+                      Text(
+                        when {
+                          clearCount < 0 -> stringResource(R.string.pref_subtitles_clear_downloads_confirmation)
+                          clearCount == 0 -> stringResource(R.string.pref_subtitles_clear_downloads_none)
+                          else -> pluralStringResource(
+                            R.plurals.pref_subtitles_clear_downloads_confirmation_count,
+                            clearCount,
+                            clearCount,
+                          )
+                        },
+                      )
+                    },
+                    confirmButton = {
+                      TextButton(
+                        enabled = clearCount > 0,
+                        onClick = {
+                          showClearDialog = false
+                          screenScope.launch {
+                            val result = withContext(Dispatchers.IO) {
+                              runCatching { listSubtitleFiles(context, subtitleSaveFolder).forEach { it.delete() } }
+                            }
+                            val message = result.fold(
+                              onSuccess = { context.getString(R.string.toast_subtitles_cleared) },
+                              onFailure = {
+                                context.getString(
+                                  R.string.pref_subtitles_clear_downloads_failed,
+                                  it.localizedMessage ?: it.javaClass.simpleName,
+                                )
+                              },
+                            )
+                            snackbarHostState.showSnackbar(message)
+                          }
+                        }
+                      ) {
+                        Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                      }
+                    },
+                    dismissButton = {
+                      TextButton(onClick = { showClearDialog = false }) {
+                        Text(stringResource(android.R.string.cancel))
+                      }
+                    }
+                  )
+                }
               }
             }
           }

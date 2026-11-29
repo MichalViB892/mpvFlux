@@ -1,27 +1,21 @@
 package app.marlboroadvance.mpvex.ui.preferences
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.AudioChannels
 import app.marlboroadvance.mpvex.preferences.AudioPreferences
@@ -58,176 +52,141 @@ object AudioPreferencesScreen : Screen {
 
     val channelNames = AudioChannels.entries.associateWith { stringResource(it.title) }
 
-    val backgroundColor = rememberPreferenceBackgroundColor()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.pref_audio)) },
+      onBack = backstack::removeLastOrNull,
+    ) { padding ->
+      ProvidePreferenceLocals {
+        LazyColumn(
+          modifier = Modifier.fillMaxSize().readableContentWidth(),
+          contentPadding = preferenceListContentPadding(padding)
+        ) {
+          item { Spacer(Modifier.height(MaterialTheme.spacing.small)) }
 
-    Surface(
-      modifier = Modifier.fillMaxSize(),
-      color = backgroundColor
-    ) {
-      Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        topBar = {
-          PreferenceTopBar(
-            title = { 
-              Text(
-                text = stringResource(R.string.pref_audio),
-                color = MaterialTheme.colorScheme.primary,
+          item {
+            PreferenceCard {
+              val preferredLanguages by preferences.preferredLanguages.collectAsState()
+              LanguagePickerPreference(
+                title = stringResource(R.string.pref_preferred_language),
+                value = preferredLanguages,
+                onValueChange = { preferences.preferredLanguages.set(it) },
               )
-            },
-            navigationIcon = {
-              IconButton(onClick = backstack::removeLastOrNull) {
-                Icon(
-                  Icons.AutoMirrored.Outlined.ArrowBack,
-                  contentDescription = stringResource(R.string.back),
-                  tint = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-            },
-            scrollBehavior = scrollBehavior,
-            containerColor = backgroundColor,
-          )
-        },
-      ) { padding ->
-        ProvidePreferenceLocals {
-          LazyColumn(
-            modifier = Modifier.fillMaxSize().readableContentWidth(),
-            contentPadding = PaddingValues(
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 24.dp,
-                start = 0.dp,
-                end = 0.dp
-            )
-          ) {
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_audio))
+
+
+              val audioPitchCorrection by preferences.audioPitchCorrection.collectAsState()
+              SwitchPreference(
+                value = audioPitchCorrection,
+                onValueChange = { preferences.audioPitchCorrection.set(it) },
+                title = { 
+                  Text(
+                    text = stringResource(R.string.pref_audio_pitch_correction_title),
+                  ) 
+                },
+                summary = { 
+                  Text(
+                    text = stringResource(R.string.pref_audio_pitch_correction_summary),
+                  ) 
+                },
+              )
+              
+
+              val volumeNormalization by preferences.volumeNormalization.collectAsState()
+              SwitchPreference(
+                value = volumeNormalization,
+                onValueChange = { preferences.volumeNormalization.set(it) },
+                title = { 
+                  Text(
+                    text = stringResource(R.string.pref_audio_volume_normalization_title),
+                  ) 
+                },
+                summary = { 
+                  Text(
+                    text = stringResource(R.string.pref_audio_volume_normalization_summary),
+                  ) 
+                },
+              )
+              
+
+              val automaticBackgroundPlayback by preferences.automaticBackgroundPlayback.collectAsState()
+              SwitchPreference(
+                value = automaticBackgroundPlayback,
+                onValueChange = { preferences.automaticBackgroundPlayback.set(it) },
+                title = { 
+                  Text(
+                    text = stringResource(R.string.background_playback_title),
+                  ) 
+                },
+              )
+              
+
+              val audioChannel by preferences.audioChannels.collectAsState()
+              ListPreference(
+                value = audioChannel,
+                onValueChange = { preferences.audioChannels.set(it) },
+                values = AudioChannels.entries,
+                valueToText = { AnnotatedString(channelNames[it] ?: "") },
+                title = { 
+                  Text(
+                    text = stringResource(id = R.string.pref_audio_channels),
+                  ) 
+                },
+                summary = { 
+                  Text(
+                    text = channelNames[audioChannel] ?: "",
+                  ) 
+                },
+              )
+              
+
+              val volumeBoostCap by preferences.volumeBoostCap.collectAsState()
+              PreferenceSlider(
+                value = volumeBoostCap,
+                onValueChangeFinished = { preferences.volumeBoostCap.set(it) },
+                min = 0,
+                max = 200,
+                step = 5,
+                title = {
+                  Text(
+                    text = stringResource(R.string.pref_audio_volume_boost_cap),
+                  )
+                },
+                valueLabel = {
+                  if (it == 0) stringResource(R.string.generic_disabled) else it.toString()
+                },
+              )
             }
-            
-            item {
-              PreferenceCard {
-                val preferredLanguages by preferences.preferredLanguages.collectAsState()
-                LanguagePickerPreference(
-                  title = stringResource(R.string.pref_preferred_language),
-                  value = preferredLanguages,
-                  onValueChange = { preferences.preferredLanguages.set(it) },
-                )
+          }
 
-
-                val audioPitchCorrection by preferences.audioPitchCorrection.collectAsState()
-                SwitchPreference(
-                  value = audioPitchCorrection,
-                  onValueChange = { preferences.audioPitchCorrection.set(it) },
-                  title = { 
-                    Text(
-                      text = stringResource(R.string.pref_audio_pitch_correction_title),
-                    ) 
-                  },
-                  summary = { 
-                    Text(
-                      text = stringResource(R.string.pref_audio_pitch_correction_summary),
-                    ) 
-                  },
-                )
-                
-
-                val volumeNormalization by preferences.volumeNormalization.collectAsState()
-                SwitchPreference(
-                  value = volumeNormalization,
-                  onValueChange = { preferences.volumeNormalization.set(it) },
-                  title = { 
-                    Text(
-                      text = stringResource(R.string.pref_audio_volume_normalization_title),
-                    ) 
-                  },
-                  summary = { 
-                    Text(
-                      text = stringResource(R.string.pref_audio_volume_normalization_summary),
-                    ) 
-                  },
-                )
-                
-
-                val automaticBackgroundPlayback by preferences.automaticBackgroundPlayback.collectAsState()
-                SwitchPreference(
-                  value = automaticBackgroundPlayback,
-                  onValueChange = { preferences.automaticBackgroundPlayback.set(it) },
-                  title = { 
-                    Text(
-                      text = stringResource(R.string.background_playback_title),
-                    ) 
-                  },
-                )
-                
-
-                val audioChannel by preferences.audioChannels.collectAsState()
-                ListPreference(
-                  value = audioChannel,
-                  onValueChange = { preferences.audioChannels.set(it) },
-                  values = AudioChannels.entries,
-                  valueToText = { AnnotatedString(channelNames[it] ?: "") },
-                  title = { 
-                    Text(
-                      text = stringResource(id = R.string.pref_audio_channels),
-                    ) 
-                  },
-                  summary = { 
-                    Text(
-                      text = channelNames[audioChannel] ?: "",
-                    ) 
-                  },
-                )
-                
-
-                val volumeBoostCap by preferences.volumeBoostCap.collectAsState()
-                PreferenceSlider(
-                  value = volumeBoostCap,
-                  onValueChangeFinished = { preferences.volumeBoostCap.set(it) },
-                  min = 0,
-                  max = 200,
-                  step = 5,
-                  title = {
-                    Text(
-                      text = stringResource(R.string.pref_audio_volume_boost_cap),
-                    )
-                  },
-                  valueLabel = {
-                    if (it == 0) stringResource(R.string.generic_disabled) else it.toString()
-                  },
-                )
-              }
-            }
-
-            item {
-              PreferenceCard {
-                val context = LocalContext.current
-                val audioTreeValue by browserPreferences.audioOutputTreeUri.collectAsState()
-                var audioFolderName by remember { mutableStateOf<String?>(null) }
-                LaunchedEffect(audioTreeValue) {
-                  val treeUri = AudioFolderStore.parse(audioTreeValue)
-                  audioFolderName = withContext(Dispatchers.IO) {
-                    if (AudioFolderStore.hasAccess(context, treeUri)) {
-                      AudioFolderStore.displayName(context, treeUri!!)
-                    } else {
-                      null
-                    }
+          item { Spacer(Modifier.height(MaterialTheme.spacing.smaller)) }
+          item {
+            PreferenceCard {
+              val context = LocalContext.current
+              val audioTreeValue by browserPreferences.audioOutputTreeUri.collectAsState()
+              var audioFolderName by remember { mutableStateOf<String?>(null) }
+              LaunchedEffect(audioTreeValue) {
+                val treeUri = AudioFolderStore.parse(audioTreeValue)
+                audioFolderName = withContext(Dispatchers.IO) {
+                  if (AudioFolderStore.hasAccess(context, treeUri)) {
+                    AudioFolderStore.displayName(context, treeUri!!)
+                  } else {
+                    null
                   }
                 }
-                val pickAudioFolder = rememberAudioFolderPicker()
-                Preference(
-                  title = {
-                    Text(
-                      text = stringResource(R.string.pref_audio_folder_title),
-                    )
-                  },
-                  summary = {
-                    Text(
-                      text = audioFolderName ?: stringResource(R.string.extract_audio_no_folder),
-                    )
-                  },
-                  onClick = pickAudioFolder,
-                )
               }
+              val pickAudioFolder = rememberAudioFolderPicker()
+              Preference(
+                title = {
+                  Text(
+                    text = stringResource(R.string.pref_audio_folder_title),
+                  )
+                },
+                summary = {
+                  Text(
+                    text = audioFolderName ?: stringResource(R.string.extract_audio_no_folder),
+                  )
+                },
+                onClick = pickAudioFolder,
+              )
             }
           }
         }

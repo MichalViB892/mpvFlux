@@ -278,7 +278,8 @@ private fun NormalTopBar(
       } else {
         MaterialTheme.typography.titleLargeEmphasized
       },
-      color = MaterialTheme.colorScheme.primary,
+      // The medium and large bars are the settings bars: same onSurface title as PreferenceTopBar.
+      color = if (useMedium || useLarge) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
       // A plain tap on the title does nothing (it used to silently toggle dark mode).

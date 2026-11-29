@@ -5,20 +5,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -49,56 +41,21 @@ object PlayerPreferencesScreen : Screen {
 
     val orientationNames = PlayerOrientation.entries.associateWith { stringResource(it.titleRes) }
 
-    val backgroundColor = rememberPreferenceBackgroundColor()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.pref_player)) },
+      onBack = backstack::removeLastOrNull,
+    ) { padding ->
+      ProvidePreferenceLocals {
+        LazyColumn(
+          modifier = Modifier.fillMaxSize().readableContentWidth(),
+          contentPadding = preferenceListContentPadding(padding)
+        ) {
+          // ---------------------------------------------------------------
+          // Orientation & Display
+          // ---------------------------------------------------------------
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_orientation_display)) {
 
-    Surface(
-      modifier = Modifier.fillMaxSize(),
-      color = backgroundColor
-    ) {
-      Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        topBar = {
-          PreferenceTopBar(
-            title = {
-              Text(
-                text = stringResource(id = R.string.pref_player),
-                color = MaterialTheme.colorScheme.primary,
-              )
-            },
-            navigationIcon = {
-              IconButton(onClick = backstack::removeLastOrNull) {
-                Icon(
-                  Icons.AutoMirrored.Outlined.ArrowBack,
-                  contentDescription = stringResource(R.string.back),
-                  tint = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-            },
-            scrollBehavior = scrollBehavior,
-            containerColor = backgroundColor,
-          )
-        },
-      ) { padding ->
-        ProvidePreferenceLocals {
-          LazyColumn(
-            modifier = Modifier.fillMaxSize().readableContentWidth(),
-            contentPadding = PaddingValues(
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 24.dp,
-                start = 0.dp,
-                end = 0.dp
-            )
-          ) {
-            // ---------------------------------------------------------------
-            // Orientation & Display
-            // ---------------------------------------------------------------
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_section_orientation_display))
-            }
-
-            item {
               PreferenceCard {
                 val orientation by preferences.orientation.collectAsState()
                 ListPreference(
@@ -162,15 +119,14 @@ object PlayerPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            // ---------------------------------------------------------------
-            // Playback & Resume
-            // ---------------------------------------------------------------
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_section_playback_resume))
-            }
+          // ---------------------------------------------------------------
+          // Playback & Resume
+          // ---------------------------------------------------------------
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_playback_resume)) {
 
-            item {
               PreferenceCard {
                 val savePositionOnQuit by preferences.savePositionOnQuit.collectAsState()
                 SwitchPreference(
@@ -195,15 +151,14 @@ object PlayerPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            // ---------------------------------------------------------------
-            // Playlist & Autoplay
-            // ---------------------------------------------------------------
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_section_playlist_autoplay))
-            }
+          // ---------------------------------------------------------------
+          // Playlist & Autoplay
+          // ---------------------------------------------------------------
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_playlist_autoplay)) {
 
-            item {
               PreferenceCard {
                 val autoplayNextVideo by preferences.autoplayNextVideo.collectAsState()
                 SwitchPreference(
@@ -246,15 +201,14 @@ object PlayerPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            // ---------------------------------------------------------------
-            // Seeking
-            // ---------------------------------------------------------------
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_player_seeking_title))
-            }
+          // ---------------------------------------------------------------
+          // Seeking
+          // ---------------------------------------------------------------
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_player_seeking_title)) {
 
-            item {
               PreferenceCard {
                 val showDoubleTapOvals by preferences.showDoubleTapOvals.collectAsState()
                 SwitchPreference(
@@ -312,15 +266,14 @@ object PlayerPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            // ---------------------------------------------------------------
-            // Gestures (touch + seek/speed merged into one section)
-            // ---------------------------------------------------------------
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_player_gestures))
-            }
+          // ---------------------------------------------------------------
+          // Gestures (touch + seek/speed merged into one section)
+          // ---------------------------------------------------------------
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_player_gestures)) {
 
-            item {
               PreferenceCard {
                 val brightnessGesture by preferences.brightnessGesture.collectAsState()
                 SwitchPreference(
@@ -465,15 +418,14 @@ object PlayerPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            // ---------------------------------------------------------------
-            // Picture-in-Picture
-            // ---------------------------------------------------------------
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_section_pip))
-            }
+          // ---------------------------------------------------------------
+          // Picture-in-Picture
+          // ---------------------------------------------------------------
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_pip)) {
 
-            item {
               PreferenceCard {
                 val autoPiPOnNavigation by preferences.autoPiPOnNavigation.collectAsState()
                 SwitchPreference(

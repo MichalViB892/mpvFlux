@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.NorthEast
@@ -38,11 +37,9 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,14 +48,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
@@ -103,54 +97,54 @@ object PlayerControlsPreferencesScreen : Screen {
     val bottomLeftButtons = remember(bottomLState) { appearancePrefs.parseButtons(bottomLState, mutableSetOf()) }
     val portraitBottomButtons = remember(portraitBottomState) { appearancePrefs.parseButtons(portraitBottomState, mutableSetOf()) }
 
-    // Settings follow the theme surface; the AMOLED option already makes it pure black.
-    val backgroundColor = MaterialTheme.colorScheme.surface
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
-    Surface(
-      modifier = Modifier.fillMaxSize(),
-      color = backgroundColor
-    ) {
-      Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        topBar = {
-          PreferenceTopBar(
-            title = {
-              Text(
-                text = stringResource(id = R.string.pref_layout_title),
-                color = MaterialTheme.colorScheme.primary,
-              )
+    var showResetDialog by remember { mutableStateOf(false) }
+    if (showResetDialog) {
+      AlertDialog(
+        onDismissRequest = { showResetDialog = false },
+        title = { Text(text = stringResource(R.string.pref_layout_reset_title)) },
+        text = { Text(text = stringResource(R.string.pref_layout_reset_summary)) },
+        confirmButton = {
+          TextButton(
+            onClick = {
+              appearancePrefs.topRightControls.delete()
+              appearancePrefs.bottomRightControls.delete()
+              appearancePrefs.bottomLeftControls.delete()
+              appearancePrefs.portraitBottomControls.delete()
+              showResetDialog = false
             },
-            navigationIcon = {
-              IconButton(onClick = backstack::removeLastOrNull) {
-                Icon(
-                  Icons.AutoMirrored.Outlined.ArrowBack, 
-                  contentDescription = stringResource(R.string.back),
-                  tint = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-            },
-            scrollBehavior = scrollBehavior,
-            containerColor = backgroundColor,
-          )
-        },
-      ) { padding ->
-        ProvidePreferenceLocals {
-          LazyColumn(
-            modifier = Modifier.fillMaxSize().readableContentWidth(),
-            contentPadding = PaddingValues(
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 24.dp,
-                start = 0.dp,
-                end = 0.dp
-            )
           ) {
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_section_landscape_controls))
-            }
-            
-            item {
+            Text(stringResource(R.string.generic_reset))
+          }
+        },
+        dismissButton = {
+          TextButton(onClick = { showResetDialog = false }) {
+            Text(stringResource(R.string.generic_cancel))
+          }
+        },
+        shape = MaterialTheme.shapes.extraLarge,
+      )
+    }
+
+    PreferenceScreenScaffold(
+      title = { Text(text = stringResource(R.string.pref_layout_title)) },
+      onBack = backstack::removeLastOrNull,
+      actions = {
+        IconButton(onClick = { showResetDialog = true }) {
+          Icon(
+            Icons.Outlined.Restore,
+            contentDescription = stringResource(R.string.pref_layout_reset_default),
+          )
+        }
+      },
+    ) { padding ->
+      ProvidePreferenceLocals {
+        LazyColumn(
+          modifier = Modifier.fillMaxSize().readableContentWidth(),
+          contentPadding = preferenceListContentPadding(padding)
+        ) {
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_landscape_controls)) {
+
               PreferenceCard {
                 LayoutRegionPreference(
                   title = stringResource(R.string.pref_layout_top_right_controls),
@@ -172,12 +166,11 @@ object PlayerControlsPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_section_portrait_controls))
-            }
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_portrait_controls)) {
 
-            item {
               PreferenceCard {
                 LayoutRegionPreference(
                   title = stringResource(R.string.pref_layout_portrait_bottom_controls),
@@ -187,50 +180,11 @@ object PlayerControlsPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            item {
-              var showResetDialog by remember { mutableStateOf(false) }
-              PreferenceCard {
-                PreferenceItem(
-                  title = stringResource(R.string.pref_layout_reset_default),
-                  icon = { PreferenceIcon(Icons.Outlined.Restore) },
-                  onClick = { showResetDialog = true },
-                )
-              }
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_seekbar_style)) {
 
-              if (showResetDialog) {
-                AlertDialog(
-                  onDismissRequest = { showResetDialog = false },
-                  title = { Text(text = stringResource(R.string.pref_layout_reset_title)) },
-                  text = { Text(text = stringResource(R.string.pref_layout_reset_summary)) },
-                  confirmButton = {
-                    TextButton(
-                      onClick = {
-                        appearancePrefs.topRightControls.delete()
-                        appearancePrefs.bottomRightControls.delete()
-                        appearancePrefs.bottomLeftControls.delete()
-                        appearancePrefs.portraitBottomControls.delete()
-                        showResetDialog = false
-                      },
-                    ) {
-                      Text(stringResource(R.string.generic_reset), fontWeight = FontWeight.Bold)
-                    }
-                  },
-                  dismissButton = {
-                    TextButton(onClick = { showResetDialog = false }) {
-                      Text(stringResource(R.string.generic_cancel))
-                    }
-                  },
-                  shape = MaterialTheme.shapes.extraLarge,
-                )
-              }
-            }
-
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_section_seekbar_style))
-            }
-
-            item {
               val seekbarStyle by appearancePrefs.seekbarStyle.collectAsState()
               val showSeekbarChapters by appearancePrefs.showSeekbarChapters.collectAsState()
               val controlsPosition by appearancePrefs.controlsPosition.collectAsState()
@@ -252,7 +206,7 @@ object PlayerControlsPreferencesScreen : Screen {
                   footer = {
                     Crossfade(
                       targetState = seekbarStyle,
-                      modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                      modifier = Modifier.fillMaxWidth(),
                       label = "seekbar_style_preview",
                     ) { style ->
                       Box(
@@ -298,12 +252,11 @@ object PlayerControlsPreferencesScreen : Screen {
               }
               }
             }
+          }
 
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_appearance_title))
-            }
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_appearance_title)) {
 
-            item {
               val hidePlayerButtonsBackground by appearancePrefs.hidePlayerButtonsBackground.collectAsState()
               PreferenceCard {
                 SwitchPreference(
@@ -314,12 +267,11 @@ object PlayerControlsPreferencesScreen : Screen {
                 )
               }
             }
+          }
 
-            item {
-              PreferenceSectionHeader(title = stringResource(R.string.pref_section_behavior))
-            }
+          item {
+            PreferenceSection(title = stringResource(R.string.pref_section_behavior)) {
 
-            item {
               val playerTimeToDisappear by playerPrefs.playerTimeToDisappear.collectAsState()
               val predefinedTimeValues = listOf(500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000)
               val isCustomTimeValue = !predefinedTimeValues.contains(playerTimeToDisappear)
@@ -369,7 +321,7 @@ object PlayerControlsPreferencesScreen : Screen {
               if (showCustomTimeDialog) {
                 AlertDialog(
                   onDismissRequest = { showCustomTimeDialog = false },
-                  title = { Text(text = stringResource(R.string.pref_player_display_hide_player_control_time), style = MaterialTheme.typography.headlineSmallEmphasized) },
+                  title = { Text(text = stringResource(R.string.pref_player_display_hide_player_control_time)) },
                   text = {
                     Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                       Text(text = stringResource(R.string.dialog_custom_hide_time), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 16.dp))
@@ -402,7 +354,7 @@ object PlayerControlsPreferencesScreen : Screen {
                         }
                       },
                     ) {
-                      Text(stringResource(R.string.generic_ok), fontWeight = FontWeight.Bold)
+                      Text(stringResource(R.string.generic_ok))
                     }
                   },
                   dismissButton = {

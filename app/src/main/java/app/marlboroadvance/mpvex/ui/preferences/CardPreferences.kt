@@ -2,17 +2,25 @@ package app.marlboroadvance.mpvex.ui.preferences
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -20,6 +28,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -40,6 +49,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
@@ -47,7 +57,9 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -56,17 +68,18 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import app.marlboroadvance.mpvex.R
+import app.marlboroadvance.mpvex.ui.theme.spacing
 
 /**
- * Plain preference icon (no container). [containerColor] and [iconColor] are kept so existing
- * call sites compile; the icon always uses the neutral on-surface-variant tint.
+ * Plain preference icon (no container). Uses the neutral on-surface-variant tint unless
+ * [iconColor] is given.
  */
 @Composable
 fun PreferenceIcon(
     imageVector: ImageVector,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
-    @Suppress("UNUSED_PARAMETER") containerColor: Color = Color.Unspecified,
     iconColor: Color = Color.Unspecified,
 ) {
     Box(
@@ -84,18 +97,6 @@ fun PreferenceIcon(
 
 /** Fixed square the row icon is centered in, so icons line up in one column. */
 private val PreferenceIconSlot = 40.dp
-
-/** Space between the tiles of a [PreferenceCard]. */
-private val PreferenceTileGap = 4.dp
-
-/** Corner radius of the outer corners of a [PreferenceCard] (top of first tile, bottom of last). */
-private val PreferenceTileOuterRadius = 24.dp
-
-/** Corner radius of the corners where two tiles meet. */
-private val PreferenceTileInnerRadius = 4.dp
-
-/** Space the screen background leaves on the left and right of a section card. */
-private val PreferenceCardMargin = 16.dp
 
 /** Start inset of section headers above rows with icons: the left edge of the row icons (card margin + row padding + icon slot inset). */
 private val PreferenceHeaderStartInset = 40.dp
@@ -144,8 +145,20 @@ private class TileBoundsHolder {
 }
 
 /**
+ * Fill color for settings cards: pure black in AMOLED mode (see [LocalPreferenceAmoled]), the
+ * given tonal [color] otherwise. Cards outside [PreferenceCard] use this so they follow the same
+ * AMOLED rule as the tiles.
+ */
+@Composable
+fun preferenceCardColor(color: Color = MaterialTheme.colorScheme.surfaceContainer): Color {
+    val amoled = LocalPreferenceAmoled.current ?: (MaterialTheme.colorScheme.surface == Color.Black)
+    return if (amoled) Color.Black else color
+}
+
+/**
  * Section container: every direct child becomes its own rounded `surfaceContainer` tile, inset
- * from the screen edges. Outer corners are large, corners between tiles are small. Rows are
+ * from the screen edges. Outer corners (`shapes.extraLarge`) are large, corners between tiles
+ * (`shapes.extraSmall`) are small. Rows are
  * clipped to the tiles so ripples follow the corners. In AMOLED mode (see [LocalPreferenceAmoled];
  * the theme sets `surface` to pure black) the tiles are pure black, with no outline.
  *
@@ -157,12 +170,17 @@ fun PreferenceCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val amoled = LocalPreferenceAmoled.current ?: (colors.surface == Color.Black)
-    val fillColor = if (amoled) Color.Black else colors.surfaceContainer
+    val fillColor = preferenceCardColor()
+    val tileGap = MaterialTheme.spacing.extraSmall
+    val cardMargin = MaterialTheme.spacing.medium
+    val outerShape = MaterialTheme.shapes.extraLarge
+    val innerShape = MaterialTheme.shapes.extraSmall
+    val density = LocalDensity.current
+    val outerRadius = outerShape.topStart.toPx(Size.Zero, density)
+    val innerRadius = innerShape.topStart.toPx(Size.Zero, density)
     val boundsState = remember { mutableStateOf<List<IntRect>>(emptyList()) }
     val holder = remember { TileBoundsHolder() }
-    val measurePolicy = remember {
+    val measurePolicy = remember(tileGap) {
         object : MeasurePolicy {
             override fun MeasureScope.measure(
                 measurables: List<Measurable>,
@@ -177,7 +195,7 @@ fun PreferenceCard(
                 )
                 // Zero-height children (for example a dialog emitted inside the card) get no tile.
                 val placeables = measurables.map { it.measure(childConstraints) }.filter { it.height > 0 }
-                val gap = PreferenceTileGap.roundToPx()
+                val gap = tileGap.roundToPx()
                 val rects = ArrayList<IntRect>(placeables.size)
                 var y = 0
                 placeables.forEach { placeable ->
@@ -218,7 +236,7 @@ fun PreferenceCard(
 
             private fun IntrinsicMeasureScope.stackedHeight(heights: List<Int>): Int {
                 val visible = heights.filter { it > 0 }
-                return if (visible.isEmpty()) 0 else visible.sum() + (visible.size - 1) * PreferenceTileGap.roundToPx()
+                return if (visible.isEmpty()) 0 else visible.sum() + (visible.size - 1) * tileGap.roundToPx()
             }
         }
     }
@@ -228,16 +246,16 @@ fun PreferenceCard(
         measurePolicy = measurePolicy,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = PreferenceCardMargin)
+            .padding(horizontal = cardMargin)
             .graphicsLayer {
                 val tiles = boundsState.value
                 shape = if (tiles.isEmpty()) {
-                    RoundedCornerShape(PreferenceTileOuterRadius)
+                    outerShape
                 } else {
                     SegmentedTilesShape(
                         tiles = tiles,
-                        outerRadius = PreferenceTileOuterRadius.toPx(),
-                        innerRadius = PreferenceTileInnerRadius.toPx(),
+                        outerRadius = outerRadius,
+                        innerRadius = innerRadius,
                     )
                 }
                 clip = true
@@ -278,7 +296,7 @@ fun Preference(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = modifier
             .alpha(if (enabled) 1f else 0.38f)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     )
 }
 
@@ -330,9 +348,59 @@ fun PreferenceSectionHeader(
         text = title,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.Medium,
-        modifier = modifier.padding(start = startInset, top = 24.dp, bottom = 8.dp),
+        modifier = modifier.padding(
+            start = startInset,
+            top = MaterialTheme.spacing.large,
+            bottom = MaterialTheme.spacing.smaller,
+        ),
     )
+}
+
+/** Width from which a section shows its title in a left column instead of above the cards. */
+private val SectionSideLabelBreakpoint = 600.dp
+
+/** Width of the left title column of a [PreferenceSection] on wide windows. */
+private val SectionSideLabelWidth = 160.dp
+
+/**
+ * A titled group of [PreferenceCard]s. On narrow windows the title sits above the cards
+ * ([PreferenceSectionHeader]). From [SectionSideLabelBreakpoint] up it moves to a column on the
+ * left, with the cards on the right. The width is that of the pane the section is in, so it also
+ * works in the two-pane settings layout.
+ */
+@Composable
+fun PreferenceSection(
+    title: String,
+    modifier: Modifier = Modifier,
+    startInset: Dp = PreferenceHeaderStartInset,
+    content: @Composable () -> Unit,
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        if (maxWidth >= SectionSideLabelBreakpoint) {
+            Row(modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.large)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .width(SectionSideLabelWidth)
+                        .padding(
+                            start = PreferenceHeaderStartInsetNoIcon,
+                            top = MaterialTheme.spacing.medium,
+                        ),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+                ) { content() }
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                PreferenceSectionHeader(title = title, startInset = startInset)
+                Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) { content() }
+            }
+        }
+    }
 }
 
 /**
@@ -366,7 +434,7 @@ fun PreferenceTopBar(
         containerColor = containerColor,
         scrolledContainerColor = scrolledContainerColor,
         navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-        titleContentColor = MaterialTheme.colorScheme.primary,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
     )
     // Large collapsing bar for the main settings screen, medium one for the sub-screens.
     if (large) {
@@ -390,6 +458,76 @@ fun PreferenceTopBar(
         )
     }
 }
+
+/**
+ * Shared screen shell for every settings screen: theme-surface background, collapsing
+ * [PreferenceTopBar] with a back button, and the nested-scroll wiring. [content] gets the
+ * scaffold insets; pass them to [preferenceListContentPadding] for the usual list padding.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PreferenceScreenScaffold(
+    title: @Composable () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    large: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    PreferenceScreenScaffold(
+        topBar = { scrollBehavior ->
+            PreferenceTopBar(
+                title = title,
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                        )
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+                actions = actions,
+                large = large,
+            )
+        },
+        modifier = modifier,
+        snackbarHost = snackbarHost,
+        content = content,
+    )
+}
+
+/**
+ * Same shell as above for screens that bring their own top bar (for example one with a selection
+ * mode). The scroll behavior is handed to [topBar].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PreferenceScreenScaffold(
+    topBar: @Composable (TopAppBarScrollBehavior) -> Unit,
+    modifier: Modifier = Modifier,
+    snackbarHost: @Composable () -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = rememberPreferenceBackgroundColor(),
+        snackbarHost = snackbarHost,
+        topBar = { topBar(scrollBehavior) },
+        content = content,
+    )
+}
+
+/** Content padding for a settings list: scaffold top inset, bottom inset plus a large gap. */
+@Composable
+fun preferenceListContentPadding(scaffoldPadding: PaddingValues): PaddingValues = PaddingValues(
+    top = scaffoldPadding.calculateTopPadding(),
+    bottom = scaffoldPadding.calculateBottomPadding() + MaterialTheme.spacing.large,
+)
 
 /** Expanded height of the large settings bar; shorter than the M3 default to keep the title close to the back button. */
 val LargeTitleBarExpandedHeight = 96.dp
