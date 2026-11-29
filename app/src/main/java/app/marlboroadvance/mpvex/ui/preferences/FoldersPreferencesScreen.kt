@@ -1,6 +1,7 @@
 package app.marlboroadvance.mpvex.ui.preferences
 
 import android.app.Application
+import android.os.storage.StorageManager
 import app.marlboroadvance.mpvex.ui.browser.components.rememberActionFeedbackState
 import app.marlboroadvance.mpvex.ui.browser.components.ActionFeedbackHost
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -69,6 +70,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.domain.media.model.VideoFolder
 import app.marlboroadvance.mpvex.preferences.FoldersPreferences
@@ -142,7 +144,8 @@ object FoldersPreferencesScreen : Screen {
             onInvertSelection = { selectionState = selectionState.invertSelection(blacklistedFoldersList) },
             onDeselectAll = { selectionState = selectionState.clear() },
             useRemoveIcon = true,
-            largeTitle = true,
+            mediumTitle = true,
+            navigationIconColor = MaterialTheme.colorScheme.onSurface,
             scrollBehavior = scrollBehavior,
             additionalActions = {
                 if (!selectionState.isInSelectionMode && blacklistedFolders.isNotEmpty()) {
@@ -352,7 +355,7 @@ private fun BlacklistedFolderItem(
             style = MaterialTheme.typography.titleMediumEmphasized,
           )
           Text(
-            text = folderPath,
+            text = rememberDisplayPath(folderPath),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -537,7 +540,7 @@ private fun AddFolderBottomSheet(
                       style = MaterialTheme.typography.titleMediumEmphasized
                     )
                     Text(
-                      text = folder.path,
+                      text = rememberDisplayPath(folder.path),
                       style = MaterialTheme.typography.bodySmall,
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
                       maxLines = 1,
@@ -558,4 +561,31 @@ private suspend fun scanAllVideoFolders(context: Application): List<VideoFolder>
     .getAllVideoFoldersFast(
       context = context
     )
+}
+
+/**
+ * Readable form of a folder path: internal storage and removable volumes are shown by name
+ * instead of their `/storage/...` mount path. Other paths are returned unchanged.
+ */
+@Composable
+private fun rememberDisplayPath(path: String): String {
+  val context = LocalContext.current
+  val internal = stringResource(R.string.card_storage_internal)
+  val sdCard = stringResource(R.string.card_storage_sd_card)
+  val usbDrive = stringResource(R.string.card_storage_usb_drive)
+  return remember(path, internal, sdCard, usbDrive) {
+    val internalMatch = Regex("^(?:/storage/emulated/\\d+|/sdcard)(/.*)?\$").find(path)
+    if (internalMatch != null) return@remember internal + internalMatch.groupValues[1]
+
+    val volumeMatch = Regex("^/storage/([^/]+)(/.*)?\$").find(path) ?: return@remember path
+    val volumeId = volumeMatch.groupValues[1]
+    if (volumeId == "emulated" || volumeId == "self") return@remember path
+    val volume = context.getSystemService(StorageManager::class.java)
+      ?.storageVolumes
+      ?.firstOrNull { it.uuid.equals(volumeId, ignoreCase = true) }
+      ?: return@remember path
+    if (!volume.isRemovable) return@remember path
+    val label = if (volume.getDescription(context).contains("usb", ignoreCase = true)) usbDrive else sdCard
+    label + volumeMatch.groupValues[2]
+  }
 }

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.NorthEast
+import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.SouthEast
 import androidx.compose.material.icons.outlined.SouthWest
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -78,6 +80,9 @@ import app.marlboroadvance.mpvex.ui.preferences.components.PreferenceChoice
 import app.marlboroadvance.mpvex.ui.preferences.components.PreferenceSlider
 import app.marlboroadvance.mpvex.ui.player.controls.components.SeekbarStylePreview
 import org.koin.compose.koinInject
+
+/** Number of placed buttons a region row shows as chips before the rest collapse into "+N". */
+private const val MaxRegionChips = 4
 
 @Serializable
 object PlayerControlsPreferencesScreen : Screen {
@@ -114,7 +119,7 @@ object PlayerControlsPreferencesScreen : Screen {
             title = {
               Text(
                 text = stringResource(id = R.string.pref_layout_title),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
               )
             },
             navigationIcon = {
@@ -127,7 +132,6 @@ object PlayerControlsPreferencesScreen : Screen {
               }
             },
             scrollBehavior = scrollBehavior,
-            large = true,
             containerColor = backgroundColor,
           )
         },
@@ -185,6 +189,44 @@ object PlayerControlsPreferencesScreen : Screen {
             }
 
             item {
+              var showResetDialog by remember { mutableStateOf(false) }
+              PreferenceCard {
+                PreferenceItem(
+                  title = stringResource(R.string.pref_layout_reset_default),
+                  icon = { PreferenceIcon(Icons.Outlined.Restore) },
+                  onClick = { showResetDialog = true },
+                )
+              }
+
+              if (showResetDialog) {
+                AlertDialog(
+                  onDismissRequest = { showResetDialog = false },
+                  title = { Text(text = stringResource(R.string.pref_layout_reset_title)) },
+                  text = { Text(text = stringResource(R.string.pref_layout_reset_summary)) },
+                  confirmButton = {
+                    TextButton(
+                      onClick = {
+                        appearancePrefs.topRightControls.delete()
+                        appearancePrefs.bottomRightControls.delete()
+                        appearancePrefs.bottomLeftControls.delete()
+                        appearancePrefs.portraitBottomControls.delete()
+                        showResetDialog = false
+                      },
+                    ) {
+                      Text(stringResource(R.string.generic_reset), fontWeight = FontWeight.Bold)
+                    }
+                  },
+                  dismissButton = {
+                    TextButton(onClick = { showResetDialog = false }) {
+                      Text(stringResource(R.string.generic_cancel))
+                    }
+                  },
+                  shape = MaterialTheme.shapes.extraLarge,
+                )
+              }
+            }
+
+            item {
               PreferenceSectionHeader(title = stringResource(R.string.pref_section_seekbar_style))
             }
 
@@ -195,8 +237,9 @@ object PlayerControlsPreferencesScreen : Screen {
               val aboveText = stringResource(R.string.pref_controls_position_above)
               val belowText = stringResource(R.string.pref_controls_position_below)
 
-              // One card for everything seekbar-related, so a change is visible in the preview
-              // right above it.
+              // The style picker with its live preview is one card; the remaining seekbar options
+              // form a second card right below it.
+              Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
               PreferenceCard {
                 // The three styles as connected buttons, with a live preview of the selected
                 // one on a tonal surface. The preview crossfades on style change and drops its
@@ -225,6 +268,9 @@ object PlayerControlsPreferencesScreen : Screen {
                     }
                   },
                 )
+              }
+
+              PreferenceCard {
                 SwitchPreference(
                   value = showSeekbarChapters,
                   onValueChange = { appearancePrefs.showSeekbarChapters.set(it) },
@@ -249,6 +295,7 @@ object PlayerControlsPreferencesScreen : Screen {
                   },
                   title = { Text(text = stringResource(R.string.pref_controls_position_title)) },
                 )
+              }
               }
             }
 
@@ -384,41 +431,43 @@ object PlayerControlsPreferencesScreen : Screen {
   ) {
     Preference(
       title = { Text(text = title) },
-      icon = {
-        Surface(
-          modifier = Modifier.size(40.dp),
-          shape = CircleShape,
-          color = MaterialTheme.colorScheme.secondaryContainer,
-        ) {
-          Box(contentAlignment = Alignment.Center) {
-            Icon(
-              imageVector = icon,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.onSecondaryContainer,
-              modifier = Modifier.size(22.dp),
-            )
-          }
-        }
-      },
+      icon = { PreferenceIcon(imageVector = icon) },
       summary = {
         if (buttons.isEmpty()) {
           Text(text = stringResource(R.string.pref_layout_region_empty))
         } else {
-          // The placed buttons sit directly on the card, with no tile behind them.
-          FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
-          ) {
-            buttons.forEach { button ->
-              PlayerButtonChip(
-                button = button,
-                enabled = true,
-                onClick = null,
-                badgeIcon = null,
-                badgeColor = null,
-                compact = true,
-              )
+          Column {
+            Text(text = pluralStringResource(R.plurals.pref_layout_button_count, buttons.size, buttons.size))
+            // The first few placed buttons sit directly on the card, with no tile behind them;
+            // the rest are summed up in a "+N" pill.
+            FlowRow(
+              modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+              horizontalArrangement = Arrangement.spacedBy(10.dp),
+              verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+            ) {
+              buttons.take(MaxRegionChips).forEach { button ->
+                PlayerButtonChip(
+                  button = button,
+                  enabled = true,
+                  onClick = null,
+                  badgeIcon = null,
+                  badgeColor = null,
+                  compact = true,
+                )
+              }
+              if (buttons.size > MaxRegionChips) {
+                Surface(
+                  shape = CircleShape,
+                  color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ) {
+                  Text(
+                    text = "+${buttons.size - MaxRegionChips}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                  )
+                }
+              }
             }
           }
         }

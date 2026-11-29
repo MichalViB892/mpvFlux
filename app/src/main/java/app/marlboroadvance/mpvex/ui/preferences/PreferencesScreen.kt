@@ -116,7 +116,7 @@ object PreferencesScreen : Screen {
                     title = {
                         Text(
                             text = stringResource(R.string.pref_settings_title),
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.primary
                         )
                     },
                     navigationIcon = {
@@ -128,9 +128,9 @@ object PreferencesScreen : Screen {
                             )
                         }
                     },
+                    large = true,
                     scrollBehavior = scrollBehavior,
                     containerColor = MaterialTheme.colorScheme.surface,
-                    large = true,
                 )
             }
         ) { padding ->
@@ -335,6 +335,7 @@ fun SearchField(
         colors = SearchBarDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
+        windowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),

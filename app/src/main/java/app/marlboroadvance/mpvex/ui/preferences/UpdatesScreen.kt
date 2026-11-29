@@ -108,7 +108,7 @@ object UpdatesScreen : Screen {
           title = {
             Text(
               text = stringResource(R.string.update_title),
-              color = MaterialTheme.colorScheme.onSurface,
+              color = MaterialTheme.colorScheme.primary,
             )
           },
           navigationIcon = {
@@ -121,7 +121,6 @@ object UpdatesScreen : Screen {
             }
           },
           scrollBehavior = scrollBehavior,
-          large = true,
           containerColor = backgroundColor,
         )
       },

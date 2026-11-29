@@ -183,7 +183,7 @@ data class ControlLayoutEditorScreen(
               },
               navigationIcon = {
                 IconButton(onClick = backstack::removeLastOrNull) {
-                  Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), tint = MaterialTheme.colorScheme.secondary)
+                  Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), tint = MaterialTheme.colorScheme.onSurface)
                 }
               },
               actions = {
@@ -192,7 +192,6 @@ data class ControlLayoutEditorScreen(
                 }
               },
               scrollBehavior = scrollBehavior,
-              large = true,
               containerColor = backgroundColor,
             )
           },

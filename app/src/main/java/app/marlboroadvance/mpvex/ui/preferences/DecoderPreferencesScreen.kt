@@ -78,7 +78,7 @@ object DecoderPreferencesScreen : Screen {
             title = {
               Text(
                 text = stringResource(R.string.pref_decoder),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
               )
             },
             navigationIcon = {
@@ -91,7 +91,6 @@ object DecoderPreferencesScreen : Screen {
               }
             },
             scrollBehavior = scrollBehavior,
-            large = true,
             containerColor = backgroundColor,
           )
         },

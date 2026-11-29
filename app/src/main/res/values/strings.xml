@@ -13,6 +13,7 @@
   <string name="pref_appearance_title">Appearance</string>
   <string name="pref_appearance_summary">Dark mode, Material You</string>
   <string name="pref_appearance_category_theme">Theme</string>
+  <string name="pref_appearance_section_display">Display</string>
   <string name="pref_appearance_darkmode_system">System</string>
   <string name="pref_appearance_darkmode_light">Light</string>
   <string name="pref_appearance_darkmode_dark">Dark</string>
@@ -671,8 +672,9 @@
   </plurals>
   <string name="card_cd_watched">Watched</string>
   <string name="card_cd_selected">Selected</string>
-  <string name="card_storage_internal">Internal</string>
+  <string name="card_storage_internal">Internal storage</string>
   <string name="card_storage_sd_card">SD card</string>
+  <string name="card_storage_usb_drive">USB drive</string>
   <string name="card_duration_hours_minutes">%1$dh %2$dm</string>
   <string name="card_duration_minutes">%1$dm</string>
   <string name="card_duration_less_than_minute">&lt;1m</string>
@@ -1272,6 +1274,10 @@
   <string name="settings_detail_placeholder">Select a setting</string>
   <string name="about_highlight_high_performance">High-Performance</string>
   <string name="control_layout_reorder_hint">Long press to reorder items. Tap the \'-\' icon to remove them.</string>
+  <plurals name="pref_layout_button_count">
+    <item quantity="one">%d button</item>
+    <item quantity="other">%d buttons</item>
+  </plurals>
   <string name="pref_layout_region_empty">No buttons yet. Tap to add.</string>
   <string name="seekbar_style_standard">Standard</string>
   <string name="seekbar_style_thick">Thick</string>

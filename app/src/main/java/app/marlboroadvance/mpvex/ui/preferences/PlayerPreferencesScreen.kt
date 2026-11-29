@@ -64,7 +64,7 @@ object PlayerPreferencesScreen : Screen {
             title = {
               Text(
                 text = stringResource(id = R.string.pref_player),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
               )
             },
             navigationIcon = {
@@ -77,7 +77,6 @@ object PlayerPreferencesScreen : Screen {
               }
             },
             scrollBehavior = scrollBehavior,
-            large = true,
             containerColor = backgroundColor,
           )
         },

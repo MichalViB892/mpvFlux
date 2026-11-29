@@ -106,7 +106,7 @@ object StorageScreen : Screen {
           title = {
             Text(
               text = stringResource(R.string.pref_storage_title),
-              color = MaterialTheme.colorScheme.onSurface,
+              color = MaterialTheme.colorScheme.primary,
             )
           },
           navigationIcon = {
@@ -119,7 +119,6 @@ object StorageScreen : Screen {
             }
           },
           scrollBehavior = scrollBehavior,
-          large = true,
           containerColor = MaterialTheme.colorScheme.surface,
         )
       },

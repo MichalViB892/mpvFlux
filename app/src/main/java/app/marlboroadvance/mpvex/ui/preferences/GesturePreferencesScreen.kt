@@ -80,7 +80,7 @@ object GesturePreferencesScreen : Screen {
             title = { 
               Text(
                 text = stringResource(R.string.pref_gesture),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
               ) 
             },
             navigationIcon = {
@@ -93,7 +93,6 @@ object GesturePreferencesScreen : Screen {
               }
             },
             scrollBehavior = scrollBehavior,
-            large = true,
             containerColor = backgroundColor,
           )
         },

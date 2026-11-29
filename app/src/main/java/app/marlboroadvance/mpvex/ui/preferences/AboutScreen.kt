@@ -210,7 +210,7 @@ object AboutScreen : Screen {
             title = {
               Text(
                 text = stringResource(R.string.pref_about_title),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
               )
             },
             navigationIcon = {
@@ -223,7 +223,6 @@ object AboutScreen : Screen {
               }
             },
             scrollBehavior = scrollBehavior,
-            large = true,
             containerColor = backgroundColor,
           )
         },

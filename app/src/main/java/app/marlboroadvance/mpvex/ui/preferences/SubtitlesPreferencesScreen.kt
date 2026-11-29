@@ -127,7 +127,7 @@ object SubtitlesPreferencesScreen : Screen {
           title = {
             Text(
               text = stringResource(R.string.pref_subtitles),
-              color = MaterialTheme.colorScheme.onSurface,
+              color = MaterialTheme.colorScheme.primary,
             )
           },
           navigationIcon = {
@@ -143,7 +143,6 @@ object SubtitlesPreferencesScreen : Screen {
           },
           scrollBehavior = scrollBehavior,
           containerColor = MaterialTheme.colorScheme.surface,
-          large = true,
         )
       },
     ) { padding ->

@@ -73,7 +73,7 @@ object AudioPreferencesScreen : Screen {
             title = { 
               Text(
                 text = stringResource(R.string.pref_audio),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
               )
             },
             navigationIcon = {
@@ -86,7 +86,6 @@ object AudioPreferencesScreen : Screen {
               }
             },
             scrollBehavior = scrollBehavior,
-            large = true,
             containerColor = backgroundColor,
           )
         },

@@ -148,7 +148,7 @@ object AdvancedPreferencesScreen : Screen {
             title = { 
               Text(
                 text = stringResource(R.string.pref_advanced),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
               )
             },
             navigationIcon = {
@@ -161,7 +161,6 @@ object AdvancedPreferencesScreen : Screen {
               }
             },
             scrollBehavior = scrollBehavior,
-            large = true,
             containerColor = backgroundColor,
           )
         },

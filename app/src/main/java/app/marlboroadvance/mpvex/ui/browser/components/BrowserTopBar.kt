@@ -48,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -62,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -125,6 +127,10 @@ fun BrowserTopBar(
   /** Large collapsing title for the normal (non-search, non-selection) bar; used by settings screens. */
   largeTitle: Boolean = false,
   scrollBehavior: TopAppBarScrollBehavior? = null,
+  /** Medium collapsing title for the normal bar; used by settings sub-screens. */
+  mediumTitle: Boolean = false,
+  /** Overrides the back arrow tint of the normal bar when specified. */
+  navigationIconColor: Color = Color.Unspecified,
 ) {
   if (isInSelectionMode) {
     SelectionTopBar(
@@ -171,6 +177,8 @@ fun BrowserTopBar(
       onSearchClick = onSearchClick,
       largeTitle = largeTitle,
       scrollBehavior = scrollBehavior,
+      mediumTitle = mediumTitle,
+      navigationIconColor = navigationIconColor,
     )
   }
 }
@@ -249,18 +257,21 @@ private fun NormalTopBar(
   onSearchClick: (() -> Unit)? = null,
   largeTitle: Boolean = false,
   scrollBehavior: TopAppBarScrollBehavior? = null,
+  mediumTitle: Boolean = false,
+  navigationIconColor: Color = Color.Unspecified,
 ) {
   val useLarge = largeTitle && subtitle.isNullOrBlank()
+  val useMedium = mediumTitle && !useLarge && subtitle.isNullOrBlank()
   val colors = TopAppBarDefaults.topAppBarColors(
-    containerColor = if (useLarge) MaterialTheme.colorScheme.surface else Color.Transparent,
+    containerColor = if (useLarge || useMedium) MaterialTheme.colorScheme.surface else Color.Transparent,
     scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
   )
   val titleContent: @Composable () -> Unit = {
     Text(
       text = title,
       // Expressive emphasized styles replace the manual ExtraBold on the base style.
-      style = if (useLarge) {
-        // The shared large-title scaling (see ProvideLargeTitleStyle) sets the size.
+      style = if (useLarge || useMedium) {
+        // The large title scaling (see ProvideLargeTitleStyle) or the medium bar sets the size.
         LocalTextStyle.current
       } else if (onBackClick == null) {
         MaterialTheme.typography.headlineMediumEmphasized
@@ -286,7 +297,7 @@ private fun NormalTopBar(
           Icon(
             Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = stringResource(R.string.back),
-            tint = MaterialTheme.colorScheme.secondary,
+            tint = if (navigationIconColor.isSpecified) navigationIconColor else MaterialTheme.colorScheme.secondary,
           )
         }
       }
@@ -329,6 +340,15 @@ private fun NormalTopBar(
     LargeTopAppBar(
       title = { ProvideLargeTitleStyle(scrollBehavior) { titleContent() } },
       expandedHeight = LargeTitleBarExpandedHeight,
+      navigationIcon = navigationIconContent,
+      actions = actionsContent,
+      colors = colors,
+      scrollBehavior = scrollBehavior,
+      modifier = modifier,
+    )
+  } else if (useMedium) {
+    MediumTopAppBar(
+      title = titleContent,
       navigationIcon = navigationIconContent,
       actions = actionsContent,
       colors = colors,

@@ -64,7 +64,7 @@ object DeviceCodecSupportScreen : Screen {
               Icon(
                 Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = stringResource(R.string.back),
-                tint = MaterialTheme.colorScheme.secondary,
+                tint = MaterialTheme.colorScheme.onSurface,
               )
             }
           },
@@ -72,7 +72,6 @@ object DeviceCodecSupportScreen : Screen {
             if (entries != null) CopyCodecReportAction(entries)
           },
           scrollBehavior = scrollBehavior,
-          large = true,
           containerColor = backgroundColor,
         )
       },

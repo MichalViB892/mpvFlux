@@ -147,7 +147,6 @@ data class ConfigEditorScreen(
         topBar = {
           PreferenceTopBar(
             scrollBehavior = scrollBehavior,
-            large = true,
             containerColor = backgroundColor,
             title = {
               Column {
@@ -169,7 +168,7 @@ data class ConfigEditorScreen(
                 Icon(
                   Icons.AutoMirrored.Outlined.ArrowBack,
                   contentDescription = stringResource(R.string.back),
-                  tint = MaterialTheme.colorScheme.secondary,
+                  tint = MaterialTheme.colorScheme.onSurface,
                 )
               }
             },
