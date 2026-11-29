@@ -18,6 +18,7 @@ import app.marlboroadvance.mpvex.domain.recentlyplayed.repository.RecentlyPlayed
 import app.marlboroadvance.mpvex.domain.thumbnail.ThumbnailRepository
 import app.marlboroadvance.mpvex.preferences.BrowserPreferences
 import app.marlboroadvance.mpvex.utils.permission.PermissionUtils
+import app.marlboroadvance.mpvex.utils.storage.VideoScanUtils
 
 
 import kotlinx.coroutines.CancellationException
@@ -30,7 +31,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.koin.java.KoinJavaComponent.inject
 import java.io.File
-import kotlin.math.pow
 
 class RecentlyPlayedViewModel(application: Application) : AndroidViewModel(application) {
   private val recentlyPlayedRepository by inject<RecentlyPlayedRepository>(RecentlyPlayedRepository::class.java)
@@ -271,7 +271,7 @@ class RecentlyPlayedViewModel(application: Application) : AndroidViewModel(appli
         duration = duration,
         durationFormatted = formatDuration(duration),
         size = size,
-        sizeFormatted = formatFileSize(size),
+        sizeFormatted = VideoScanUtils.formatFileSize(size),
         dateModified = dateModified,
         dateAdded = dateAdded,
         mimeType = mimeType,
@@ -338,7 +338,7 @@ class RecentlyPlayedViewModel(application: Application) : AndroidViewModel(appli
       duration = duration,
       durationFormatted = formatDuration(duration),
       size = size,
-      sizeFormatted = formatFileSize(size),
+      sizeFormatted = VideoScanUtils.formatFileSize(size),
       dateModified = dateModified,
       dateAdded = dateAdded,
       mimeType = mimeType,
@@ -448,18 +448,6 @@ class RecentlyPlayedViewModel(application: Application) : AndroidViewModel(appli
       minutes > 0 -> "${minutes}m ${secs}s"
       else -> "${secs}s"
     }
-  }
-
-  private fun formatFileSize(bytes: Long): String {
-    if (bytes <= 0) return "0 B"
-    val units = arrayOf("B", "KB", "MB", "GB", "TB")
-    val digitGroups = (kotlin.math.log10(bytes.toDouble()) / kotlin.math.log10(1024.0)).toInt()
-    return String.format(
-      java.util.Locale.getDefault(),
-      "%.1f %s",
-      bytes / 1024.0.pow(digitGroups.toDouble()),
-      units[digitGroups],
-    )
   }
 
   private fun formatResolution(width: Int, height: Int): String {

@@ -2,7 +2,6 @@ package app.marlboroadvance.mpvex.ui.browser.audio
 
 import android.content.ClipData
 import android.content.Intent
-import android.text.format.Formatter
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -62,6 +61,7 @@ import app.marlboroadvance.mpvex.ui.browser.states.EmptyState
 import app.marlboroadvance.mpvex.ui.utils.readableContentWidth
 import app.marlboroadvance.mpvex.utils.media.MediaUtils
 import app.marlboroadvance.mpvex.utils.storage.AudioFolderStore
+import app.marlboroadvance.mpvex.utils.storage.VideoScanUtils
 import org.koin.compose.koinInject
 import java.text.DateFormat
 import java.util.Date
@@ -198,12 +198,11 @@ private fun AudioFileRow(
   onRename: () -> Unit,
   onDelete: () -> Unit,
 ) {
-  val context = LocalContext.current
   var showMenu by remember { mutableStateOf(false) }
   val supporting = remember(file) {
     listOfNotNull(
       file.extension.uppercase().takeIf { it.isNotEmpty() },
-      Formatter.formatShortFileSize(context, file.size),
+      VideoScanUtils.formatFileSize(file.size),
       file.lastModified.takeIf { it > 0 }?.let { DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it)) },
     ).joinToString(" · ")
   }

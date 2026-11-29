@@ -238,15 +238,15 @@ object VideoScanUtils {
         }
     }
     
-    /** Decimal (SI, 1000-based) size text, matching Android system apps. Single source for all size UI. */
+    /** Binary (1024-based) size text with KB/MB/GB labels, matching other apps' file-size displays. Single source for all size UI. */
     fun formatFileSize(bytes: Long): String {
         if (bytes <= 0) return "0 B"
         val units = arrayOf("B", "KB", "MB", "GB", "TB")
-        val digitGroups = (log10(bytes.toDouble()) / log10(1000.0)).toInt().coerceIn(0, units.lastIndex)
+        val digitGroups = (log10(bytes.toDouble()) / log10(1024.0)).toInt().coerceIn(0, units.lastIndex)
         return String.format(
             Locale.getDefault(),
             "%.1f %s",
-            bytes / 1000.0.pow(digitGroups.toDouble()),
+            bytes / 1024.0.pow(digitGroups.toDouble()),
             units[digitGroups]
         )
     }
