@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.RippleConfiguration
@@ -27,7 +28,10 @@ import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MpvexTheme(content: @Composable () -> Unit) {
+fun MpvexTheme(
+    useExpressiveMotion: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     val preferences = koinInject<AppearancePreferences>()
     val darkMode by preferences.darkMode.collectAsState()
     val amoledMode by preferences.amoledMode.collectAsState()
@@ -70,11 +74,11 @@ fun MpvexTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalSpacing provides Spacing(),
     ) {
-        MaterialTheme(
+        MaterialExpressiveTheme(
             colorScheme = colorScheme,
             typography = remember(useSystemFont) { appTypography(useSystemFont) },
             shapes = AppShapes, // Apply M3 Expressive Shapes
-            motionScheme = MotionScheme.expressive(), // Already using expressive motion
+            motionScheme = if (useExpressiveMotion) MotionScheme.expressive() else MotionScheme.standard(),
             content = content,
         )
     }
