@@ -7,7 +7,9 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +65,20 @@ class SelectionManager<T, ID>(
   }
 
   /**
+   * Drop selected ids whose items are no longer in the list (deleted/moved/renamed away).
+   */
+  fun retainAvailable() {
+    val selected = state.selectedIds
+    if (selected.isEmpty()) return
+    val live = items().mapTo(HashSet(), getId)
+    if (live.containsAll(selected)) return
+    state = state.copy(selectedIds = selected.filterTo(HashSet()) { it in live })
+  }
+
+  // Guards against a second delete/rename starting while one is in flight (double tap).
+  private var busy = false
+
+  /**
    * Select all items
    */
   fun selectAll() {
@@ -91,7 +107,8 @@ class SelectionManager<T, ID>(
    */
   fun deleteSelected(deleteFiles: Boolean = false) {
     val selected = getSelectedItems()
-    if (selected.isEmpty()) return
+    if (selected.isEmpty() || busy) return
+    busy = true
 
     scope.launch {
       runCatching {
@@ -115,6 +132,7 @@ class SelectionManager<T, ID>(
         feedback.show(context.getString(R.string.delete_result_failed), Icons.Rounded.ErrorOutline, isError = true)
       }
       clear()
+      busy = false
       onOperationComplete()
     }
   }
@@ -125,7 +143,9 @@ class SelectionManager<T, ID>(
   fun renameSelected(newName: String) {
     if (!isSingleSelection || onRenameItem == null) return
 
+    if (busy) return
     val item = getSelectedItems().firstOrNull() ?: return
+    busy = true
 
     scope.launch {
       runCatching {
@@ -139,6 +159,7 @@ class SelectionManager<T, ID>(
         feedback.show(context.getString(R.string.rename_failed), Icons.Rounded.ErrorOutline, isError = true)
       }
       clear()
+      busy = false
       onOperationComplete()
     }
   }
@@ -196,17 +217,33 @@ fun <T, ID> rememberSelectionManager(
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
 
-  return remember(items, getId, onDeleteItems, onRenameItem) {
-    SelectionManager(
-      items = { items },
-      getId = getId,
-      context = context,
-      scope = scope,
-      onDeleteItems = onDeleteItems,
-      onRenameItem = onRenameItem,
-      onOperationComplete = onOperationComplete,
-      feedback = feedback,
-      deletedMessage = deletedMessage,
-    )
-  }
+  // The manager is created once: list refreshes (rename/move/delete/rescan) must not rebuild it,
+  // or the selection resets and every card recomposes. Fresh inputs are read through these.
+  val currentItems by rememberUpdatedState(items)
+  val currentGetId by rememberUpdatedState(getId)
+  val currentDelete by rememberUpdatedState(onDeleteItems)
+  val currentRename by rememberUpdatedState(onRenameItem)
+  val currentComplete by rememberUpdatedState(onOperationComplete)
+  val hasRename = onRenameItem != null
+
+  val manager =
+    remember(hasRename, feedback, deletedMessage, context, scope) {
+      val rename: (suspend (T, String) -> Result<Unit>)? =
+        if (hasRename) ({ item, name -> currentRename!!.invoke(item, name) }) else null
+      SelectionManager(
+        items = { currentItems },
+        getId = { currentGetId(it) },
+        context = context,
+        scope = scope,
+        onDeleteItems = { list, deleteFiles -> currentDelete(list, deleteFiles) },
+        onRenameItem = rename,
+        onOperationComplete = { currentComplete() },
+        feedback = feedback,
+        deletedMessage = deletedMessage,
+      )
+    }
+
+  // Drop selected ids that no longer exist, in the same pass the new list is applied.
+  LaunchedEffect(items) { manager.retainAvailable() }
+  return manager
 }

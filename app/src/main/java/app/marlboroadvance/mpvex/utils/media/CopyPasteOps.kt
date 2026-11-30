@@ -174,12 +174,16 @@ object CopyPasteOps {
             performScopedCopyOperation(context, videos, destinationPath)
           }
 
-        MediaLibraryEvents.notifyChanged()
-        triggerMediaScan(context, copiedFilePaths)
+        // Notify only once MediaStore knows the new files, so lists refresh once with final data.
+        triggerMediaScan(context, copiedFilePaths) {
+          MediaLibraryEvents.notifyChanged(withParents(copiedFilePaths))
+        }
         Log.d(TAG, "Copy operation completed successfully. Copied ${copiedFilePaths.size} files")
         Result.success(Unit)
       } catch (e: Exception) {
         Log.e(TAG, "Copy operation failed: ${e.message}", e)
+        // Earlier files in the batch may already be copied; refresh the destination.
+        MediaLibraryEvents.notifyChanged(listOf(destinationPath))
         _operationProgress.value =
           _operationProgress.value.copy(
             error = e.message ?: "Unknown error occurred",
@@ -246,21 +250,27 @@ object CopyPasteOps {
             val (movedPaths, historyUpdates) = performMoveOperation(validVideos, destDir, totalBytes)
 
             // Update history for moved files
+            val byPath = validVideos.associateBy { it.path }
             historyUpdates.forEach { (oldPath, newPath) ->
               RecentlyPlayedOps.onVideoRenamed(oldPath, newPath)
               PlaybackStateOps.onVideoRenamed(oldPath, newPath)
+              byPath[oldPath]?.let { remapThumbnail(it, newPath) }
             }
             movedPaths
           } else {
             performScopedMoveOperation(context, videos, destinationPath)
           }
 
-        MediaLibraryEvents.notifyChanged()
-        triggerMediaScan(context, movedFilePaths)
+        // Notify only once MediaStore knows the new files, so lists refresh once with final data.
+        triggerMediaScan(context, movedFilePaths) {
+          MediaLibraryEvents.notifyChanged(withParents(movedFilePaths + videos.map { it.path }))
+        }
         Log.d(TAG, "Move operation completed successfully. Moved ${movedFilePaths.size} files")
         Result.success(Unit)
       } catch (e: Exception) {
         Log.e(TAG, "Move operation failed: ${e.message}", e)
+        // Earlier files in the batch may already have moved; refresh source and destination.
+        MediaLibraryEvents.notifyChanged(withParents(videos.map { it.path }) + destinationPath)
         _operationProgress.value =
           _operationProgress.value.copy(
             error = e.message ?: "Unknown error occurred",
@@ -1056,20 +1066,45 @@ object CopyPasteOps {
   private fun triggerMediaScan(
     context: Context,
     filePaths: List<String>,
+    onComplete: () -> Unit = {},
   ) {
-    if (filePaths.isEmpty()) return
+    if (filePaths.isEmpty()) {
+      onComplete()
+      return
+    }
 
     try {
       Log.d(TAG, "Triggering media scan for ${filePaths.size} files...")
+      val remaining = java.util.concurrent.atomic.AtomicInteger(filePaths.size)
       android.media.MediaScannerConnection.scanFile(
         context,
         filePaths.toTypedArray(),
         null,
-        null,
-      )
+      ) { _, _ ->
+        if (remaining.decrementAndGet() == 0) onComplete()
+      }
     } catch (e: Exception) {
       Log.w(TAG, "Media scan failed: ${e.message}")
       // Don't throw - the file operation succeeded
+      onComplete()
+    }
+  }
+
+  /** File paths plus their parent folders, so folder lists refresh too. */
+  private fun withParents(paths: List<String>): List<String> =
+    (paths + paths.mapNotNull { File(it).parent }).distinct()
+
+  /** Re-key a moved video's thumbnail so its card keeps the bitmap under the new path. */
+  private fun remapThumbnail(
+    video: Video,
+    newPath: String,
+  ) {
+    runCatching {
+      val repo =
+        org.koin.java.KoinJavaComponent.get<app.marlboroadvance.mpvex.domain.thumbnail.ThumbnailRepository>(
+          app.marlboroadvance.mpvex.domain.thumbnail.ThumbnailRepository::class.java,
+        )
+      repo.renameThumbnailKey(video, video.copy(path = newPath, displayName = File(newPath).name))
     }
   }
 

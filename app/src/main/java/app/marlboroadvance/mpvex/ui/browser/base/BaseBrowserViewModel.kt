@@ -19,6 +19,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +57,11 @@ abstract class BaseBrowserViewModel(
   /** Deletions share one progress dialog, so they run one after another (e.g. a mixed
    *  folder + video selection in the file browser) instead of fighting over it. */
   private val deleteMutex = Mutex()
+
+  private companion object {
+    const val PURGE_AFTER_LIST_UPDATE_MS = 250L
+  }
+
   /**
    * Observable recently played file path for highlighting
    * Automatically filters out non-existent files
@@ -91,8 +97,14 @@ abstract class BaseBrowserViewModel(
   protected suspend fun purgeVideoTraces(videos: List<Video>) {
     if (videos.isEmpty()) return
 
+    // Tell the lists first so the deleted cards leave the screen, then purge thumbnails.
+    // Purging while they are still visible makes them re-request a thumbnail for a missing
+    // file (blank flash + wasted decode).
+    MediaLibraryEvents.notifyChanged(videos.map { it.path })
+    delay(PURGE_AFTER_LIST_UPDATE_MS)
+
     metadataCache.invalidateVideos(videos.map { it.path })
-    thumbnailRepository.removeThumbnails(videos)
+    withContext(Dispatchers.IO) { thumbnailRepository.removeThumbnails(videos) }
 
     videos.forEach { video ->
       runCatching { playbackStateRepository.deleteByTitle(video.displayName) }
@@ -267,6 +279,16 @@ abstract class BaseBrowserViewModel(
     // Invalidate cache for old path (new path will be re-cached on next access)
     result.onSuccess {
       metadataCache.invalidateVideo(oldPath)
+
+      // Carry the thumbnail over to the new path so the renamed card doesn't flicker or regenerate.
+      val newPath = File(File(oldPath).parentFile, newDisplayName).absolutePath
+      withContext(Dispatchers.IO) {
+        thumbnailRepository.renameThumbnailKey(
+          video,
+          video.copy(path = newPath, displayName = newDisplayName),
+        )
+      }
+      MediaLibraryEvents.notifyChanged(listOf(oldPath, newPath))
     }
 
     return result

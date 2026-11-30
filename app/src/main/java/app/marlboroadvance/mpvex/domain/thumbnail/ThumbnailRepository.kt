@@ -17,6 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -49,7 +51,8 @@ class ThumbnailRepository(
   // changes so stale files are wiped once on the next launch (see migrateDiskCacheIfNeeded).
   // v5 = 640px / q90 (wipes the old 1024px files); v4 = content-identity keys
   // (size|dateModified); v3 also included duration; v2 and earlier were path-based.
-  private val diskCacheSchema = 5
+  // v6 = path|size|dateModified keys (rename/move re-key via renameThumbnailKey).
+  private val diskCacheSchema = 6
 
   // Upper bound on the on-disk thumbnail cache. When exceeded, the least-recently-used
   // files (by lastModified) are evicted until back under budget. This bounds growth and
@@ -78,6 +81,7 @@ class ThumbnailRepository(
   private val _thumbnailReadyKeys =
     MutableSharedFlow<String>(
       extraBufferCapacity = 256,
+      onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
   val thumbnailReadyKeys: SharedFlow<String> = _thumbnailReadyKeys.asSharedFlow()
 
@@ -206,7 +210,9 @@ class ThumbnailRepository(
                 thumbnail
               }
             } finally {
-              ongoingOperations.remove(key)
+              // Only drop our own entry; removeThumbnail may have replaced it with a newer one.
+              val self = currentCoroutineContext()[Job]
+              ongoingOperations.computeIfPresent(key) { _, v -> if (v === self) null else v }
             }
           }
         }
@@ -277,6 +283,29 @@ class ThumbnailRepository(
         val diskFile = File(diskDir, keyToFileName(diskKey(video, position)))
         if (diskFile.exists()) diskFile.delete()
       }
+    }
+  }
+
+  /**
+   * Re-key a video's cached thumbnail after a rename/move so the card keeps its bitmap
+   * (memory + disk) instead of flickering and regenerating under the new path.
+   */
+  fun renameThumbnailKey(old: Video, new: Video) {
+    if (videoBaseKey(old) == videoBaseKey(new)) return
+    if (useMediaStoreForVideo.remove(videoBaseKey(old)) != null) {
+      useMediaStoreForVideo[videoBaseKey(new)] = true
+    }
+    ThumbnailPosition.entries.forEach { position ->
+      val oldKey = thumbnailKey(old, position)
+      val newKey = thumbnailKey(new, position)
+      ongoingOperations.remove(oldKey)?.cancel()
+      val bitmap = synchronized(memoryCache) { memoryCache.remove(oldKey) }
+      if (bitmap != null) synchronized(memoryCache) { memoryCache.put(newKey, bitmap) }
+      runCatching {
+        val src = File(diskDir, keyToFileName(diskKey(old, position)))
+        if (src.exists()) src.renameTo(File(diskDir, keyToFileName(diskKey(new, position))))
+      }
+      if (bitmap != null) _thumbnailReadyKeys.tryEmit(newKey)
     }
   }
 
@@ -419,13 +448,11 @@ class ThumbnailRepository(
       return "$base|network"
     }
 
-    // Content-identity key: survives renames because size and mtime are unchanged by a
-    // rename, and it also matches the filesystem-fallback scan. Deliberately omits path
-    // and id — both change on rename in the direct (raw rename + media rescan) flow, which
-    // is what caused thumbnails to regenerate after renaming. Duration is intentionally
+    // Identity key: path + size + mtime, so distinct files never share (or purge) each
+    // other's thumbnail. Renames/moves re-key via renameThumbnailKey. Duration is intentionally
     // excluded: callers like PlaylistSheet only have a rounded text duration and cannot
     // reproduce the exact millisecond value, so including it would break cross-screen reuse.
-    return "${video.size}|${video.dateModified}|local"
+    return "${video.path}|${video.size}|${video.dateModified}|local"
   }
 
   private fun keyToFileName(key: String): String {
