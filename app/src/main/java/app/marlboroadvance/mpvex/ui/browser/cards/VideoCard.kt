@@ -17,7 +17,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.ripple
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -27,7 +28,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -50,6 +50,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -68,7 +72,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -146,7 +149,7 @@ fun VideoCard(
   overrideShowResolutionChip: Boolean? = null,
   useFolderNameStyle: Boolean = false, // Ignored, kept for API compatibility
   allowThumbnailGeneration: Boolean = true,
-  // Kept for API compatibility; rows no longer draw a grouped background.
+  // Where this row sits in a run of rows; picks the segmented list corner shapes.
   groupPosition: VideoCardGroupPosition = VideoCardGroupPosition.Single,
   // True while multi-select is active: every thumbnail shows a selection circle.
   inSelectionMode: Boolean = false,
@@ -171,29 +174,20 @@ fun VideoCard(
   val showSizeChip = overrideShowSizeChip ?: settings.showSizeChip
   val showResolutionChip = overrideShowResolutionChip ?: settings.showResolutionChip
 
-  // Material 3 media list item with no container: rows sit directly on the screen.
-  // Selection adds a soft accent highlight behind the row; nothing changes size.
   val colors = MaterialTheme.colorScheme
-  val containerColor by animateColorAsState(
-    targetValue = if (isSelected) colors.primary.copy(alpha = 0.18f) else Color.Transparent,
-    animationSpec = tween(durationMillis = 150),
-    label = "video_row_selection",
-  )
-  val contentColor = colors.onSurface
-  val supportingColor = colors.onSurfaceVariant
-  val shape = MaterialTheme.shapes.large
-
-  // Pressing the row shrinks it slightly with a soft bounce, same as folder rows.
-  val interactionSource = remember { MutableInteractionSource() }
-  val isPressed by interactionSource.collectIsPressedAsState()
-  val cardScale by animateFloatAsState(
-    targetValue = if (isPressed) 0.98f else 1f,
-    animationSpec = spring(
-      dampingRatio = Spring.DampingRatioLowBouncy,
-      stiffness = Spring.StiffnessMediumLow,
-    ),
-    label = "video_card_scale",
-  )
+  // Segmented list shapes: the outer corners of a run of rows are rounded, joins stay tight.
+  val (groupIndex, groupCount) = when (groupPosition) {
+    VideoCardGroupPosition.Single -> 0 to 1
+    VideoCardGroupPosition.First -> 0 to 2
+    VideoCardGroupPosition.Middle -> 1 to 3
+    VideoCardGroupPosition.Last -> 2 to 3
+  }
+  val shapes = ListItemDefaults.segmentedShapes(index = groupIndex, count = groupCount)
+  // Thumbnail width: a share of the screen, kept within the limits for this screen size.
+  val screenWidthDp = LocalConfiguration.current.screenWidthDp
+  val thumbnailWidth = remember(dimens, screenWidthDp) {
+    (screenWidthDp.dp * dimens.thumbnailFraction).coerceIn(dimens.thumbnailMinWidth, dimens.thumbnailMaxWidth)
+  }
 
   val date = if (settings.showDateChip && video.dateModified > 0) {
     remember(video.dateModified) { formatDate(video.dateModified) }
@@ -241,119 +235,92 @@ fun VideoCard(
   // Formats of subtitle files stored next to the video ("SRT · VTT"), shown in a second colour.
   val externalSubtitleNames = rememberExternalSubtitleNames(video.path, showSubtitleIndicator)
 
-  Surface(
-    modifier = modifier
-      .fillMaxWidth()
-      .scale(cardScale)
-      .clip(shape)
-      .semantics { selected = isSelected }
-      .combinedClickable(
-        interactionSource = interactionSource,
-        indication = ripple(color = colors.primary),
-        onClick = onClick,
-        onLongClick = onLongClick,
-      ),
-    shape = shape,
-    color = containerColor,
-    contentColor = contentColor,
-  ) {
-    val thumbnail: @Composable (Modifier) -> Unit = { thumbModifier ->
-      VideoThumbnail(
-        video = video,
-        isNew = showNew,
-        isSelected = isSelected,
-        inSelectionMode = inSelectionMode,
-        isWatched = isWatched,
-        progressPercentage = progressPercentage,
-        showThumbnails = settings.showThumbnails,
-        showProgressBar = settings.showProgressBar,
-        allowThumbnailGeneration = allowThumbnailGeneration,
-        onThumbClick = onThumbClick,
-        onLongClick = onLongClick,
-        modifier = thumbModifier,
-      )
-    }
+  val thumbnail: @Composable (Modifier) -> Unit = { thumbModifier ->
+    VideoThumbnail(
+      video = video,
+      isNew = showNew,
+      isSelected = isSelected,
+      inSelectionMode = inSelectionMode,
+      isWatched = isWatched,
+      progressPercentage = progressPercentage,
+      showThumbnails = settings.showThumbnails,
+      showProgressBar = settings.showProgressBar,
+      allowThumbnailGeneration = allowThumbnailGeneration,
+      onThumbClick = onThumbClick,
+      onLongClick = onLongClick,
+      modifier = thumbModifier,
+    )
+  }
 
-    val details: @Composable (Modifier) -> Unit = { detailsModifier ->
-      Column(
-        modifier = detailsModifier,
-        verticalArrangement = Arrangement.spacedBy(dimens.detailsSpacing),
-      ) {
-        Text(
-          text = displayTitle,
-          style = MaterialTheme.typography.titleMedium,
-          // Selected rows show the title in the accent colour, same as folder rows.
-          color = when {
-            isSelected -> colors.primary
-            isWatched -> supportingColor
-            else -> contentColor
-          },
-          maxLines = if (settings.unlimitedNameLines) Int.MAX_VALUE else 2,
-          overflow = TextOverflow.Ellipsis,
+  val title: @Composable () -> Unit = {
+    Text(
+      text = displayTitle,
+      style = MaterialTheme.typography.titleMediumEmphasized,
+      // Watched rows dim the title; the row container already shows selection.
+      color = if (isWatched) colors.onSurfaceVariant else Color.Unspecified,
+      maxLines = if (settings.unlimitedNameLines) Int.MAX_VALUE else 2,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
+
+  val chips: @Composable () -> Unit = {
+    FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(dimens.chipSpacing),
+      verticalArrangement = Arrangement.spacedBy(dimens.chipSpacing),
+    ) {
+      // Decoder badge first: solid primary for HW+, muted error container for software decoding.
+      decoderIsHardware?.let { isHardware ->
+        UnifiedChip(
+          text = stringResource(
+            if (isHardware) R.string.decoder_chip_hardware else R.string.decoder_chip_software,
+          ),
+          bold = true,
+          containerOverride = if (isHardware) colors.primary else colors.errorContainer,
+          contentOverride = if (isHardware) colors.onPrimary else colors.onErrorContainer,
+          size = dimens.chipSize,
         )
-        FlowRow(
-          horizontalArrangement = Arrangement.spacedBy(dimens.chipSpacing),
-          verticalArrangement = Arrangement.spacedBy(dimens.chipSpacing),
-        ) {
-          // Decoder badge first: solid primary for HW+, muted error container for software decoding.
-          decoderIsHardware?.let { isHardware ->
-            UnifiedChip(
-              text = stringResource(
-                if (isHardware) R.string.decoder_chip_hardware else R.string.decoder_chip_software,
-              ),
-              bold = true,
-              containerOverride = if (isHardware) colors.primary else colors.errorContainer,
-              contentOverride = if (isHardware) colors.onPrimary else colors.onErrorContainer,
-              size = dimens.chipSize,
-            )
-          }
-          subtitleNames?.let {
-            UnifiedChip(text = it, isTertiary = true, bold = true, size = dimens.chipSize)
-          }
-          externalSubtitleNames?.let {
-            UnifiedChip(text = it, isAccent = true, bold = true, size = dimens.chipSize)
-          }
-          quality?.let {
-            UnifiedChip(text = it, isPrimary = is4K, bold = is4K, size = dimens.chipSize)
-          }
-          if (showSizeChip && video.size > 0) {
-            UnifiedChip(text = video.sizeFormatted, size = dimens.chipSize)
-          }
-          date?.let { UnifiedChip(text = it, size = dimens.chipSize) }
-        }
       }
+      subtitleNames?.let {
+        UnifiedChip(text = it, isTertiary = true, bold = true, size = dimens.chipSize)
+      }
+      externalSubtitleNames?.let {
+        UnifiedChip(text = it, isAccent = true, bold = true, size = dimens.chipSize)
+      }
+      quality?.let {
+        UnifiedChip(text = it, isPrimary = is4K, bold = is4K, size = dimens.chipSize)
+      }
+      if (showSizeChip && video.size > 0) {
+        UnifiedChip(text = video.sizeFormatted, size = dimens.chipSize)
+      }
+      date?.let { UnifiedChip(text = it, size = dimens.chipSize) }
     }
+  }
 
-    if (dimens.stackThumbnail) {
-      // Very large fonts on a phone: full-width thumbnail on top, text gets the whole row.
-      Column(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(dimens.rowPadding),
-        verticalArrangement = Arrangement.spacedBy(dimens.thumbTextGap),
-      ) {
-        thumbnail(Modifier.fillMaxWidth().aspectRatio(16f / 9f))
-        details(Modifier.fillMaxWidth())
+  // Very large fonts on a phone: full-width thumbnail on top of the title instead of beside it.
+  val stacked = dimens.stackThumbnail
+  val leading: (@Composable () -> Unit)? = if (stacked) {
+    null
+  } else {
+    { thumbnail(Modifier.width(thumbnailWidth).aspectRatio(BrowserCardMotion.ThumbnailAspect)) }
+  }
+
+  SegmentedListItem(
+    selected = isSelected,
+    onClick = onClick,
+    onLongClick = onLongClick,
+    shapes = shapes,
+    modifier = modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.Top,
+    leadingContent = leading,
+    supportingContent = chips,
+  ) {
+    if (stacked) {
+      Column(verticalArrangement = Arrangement.spacedBy(dimens.thumbTextGap)) {
+        thumbnail(Modifier.fillMaxWidth().aspectRatio(BrowserCardMotion.ThumbnailAspect))
+        title()
       }
     } else {
-      Row(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(dimens.rowPadding),
-        verticalAlignment = Alignment.Top,
-      ) {
-        // A share of the row, kept within the limits for this screen size.
-        thumbnail(
-          Modifier
-            .fillMaxWidth(dimens.thumbnailFraction)
-            .widthIn(min = dimens.thumbnailMinWidth, max = dimens.thumbnailMaxWidth)
-            .aspectRatio(16f / 9f),
-        )
-
-        Spacer(Modifier.width(dimens.thumbTextGap))
-
-        details(Modifier.weight(1f).padding(top = 2.dp))
-      }
+      title()
     }
   }
 }
@@ -383,25 +350,28 @@ private fun SelectionCircle(
   val colors = MaterialTheme.colorScheme
   val fill by animateColorAsState(
     targetValue = if (checked) colors.primary else Color.Black.copy(alpha = 0.35f),
-    animationSpec = tween(150),
+    animationSpec = tween(BrowserCardMotion.SelectionMillis),
     label = "selection_fill",
   )
   val outline by animateColorAsState(
     targetValue = if (checked) colors.primary else Color.White,
-    animationSpec = tween(150),
+    animationSpec = tween(BrowserCardMotion.SelectionMillis),
     label = "selection_outline",
   )
   val checkAlpha by animateFloatAsState(
     targetValue = if (checked) 1f else 0f,
-    animationSpec = tween(150),
+    animationSpec = tween(BrowserCardMotion.SelectionMillis),
     label = "selection_check",
   )
+  // Colours and check alpha are read while drawing, so the fade doesn't recompose this.
   Box(
     modifier = modifier
       .size(size)
-      .clip(CircleShape)
-      .background(fill)
-      .border(2.dp, outline, CircleShape),
+      .drawBehind {
+        drawCircle(fill)
+        val stroke = 2.dp.toPx()
+        drawCircle(outline, radius = (this.size.minDimension - stroke) / 2f, style = Stroke(stroke))
+      },
     contentAlignment = Alignment.Center,
   ) {
     Icon(
@@ -410,7 +380,7 @@ private fun SelectionCircle(
       tint = colors.onPrimary,
       modifier = Modifier
         .size(iconSize)
-        .alpha(checkAlpha),
+        .graphicsLayer { alpha = checkAlpha },
     )
   }
 }
@@ -502,7 +472,7 @@ fun VideoThumbnail(
   onThumbClick: () -> Unit,
   onLongClick: (() -> Unit)?,
   modifier: Modifier = Modifier,
-  aspect: Float = 16f / 9f,
+  aspect: Float = BrowserCardMotion.ThumbnailAspect,
   // While multi-select is active the selection circle sits in the top-end corner.
   inSelectionMode: Boolean = false,
 ) {
@@ -522,6 +492,7 @@ fun VideoThumbnail(
         .combinedClickable(
           onClick = onThumbClick,
           onLongClick = onLongClick,
+          role = Role.Button,
         ),
       contentAlignment = Alignment.Center,
     ) {
@@ -532,8 +503,10 @@ fun VideoThumbnail(
       val requestWidthPx = ((thumbWidthPx + 63) / 64) * 64
       val requestHeightPx = (requestWidthPx / aspect).roundToInt()
 
-      val thumbnailKey = remember(video.size, video.dateModified) {
-        thumbnailRepository?.thumbnailKey(video) ?: ""
+      // Includes the file's identity and name, not just size and date, so a rename or move
+      // re-keys the thumbnail state straight away instead of showing the old frame.
+      val thumbnailKey = remember(video.id, video.path, video.displayName, video.size, video.dateModified) {
+        "${thumbnailRepository?.thumbnailKey(video) ?: ""}|${video.id}|${video.path}|${video.displayName}"
       }
 
       var thumbnail by remember(thumbnailKey) {
@@ -604,7 +577,7 @@ fun VideoThumbnail(
         // Shimmer stays as long as we're loading OR the fade is in progress.
         // We also check !loadFailed and thumbnail != null to avoid indefinite shimmer if loading never starts or fails.
         if ((isLoading || (thumbnail != null && isFadingIn)) && !loadFailed) {
-          ThumbnailShimmer(modifier = Modifier.matchParentSize())
+          LoadingIndicator(modifier = Modifier.size(overlay.placeholderIconSize))
         }
 
         val currentThumbnail = thumbnail
@@ -640,16 +613,15 @@ fun VideoThumbnail(
       // Selected: a light dark tint over the image so the choice reads at a glance.
       val selectedScrimAlpha by animateFloatAsState(
         targetValue = if (isSelected) 0.25f else 0f,
-        animationSpec = tween(150),
+        animationSpec = tween(BrowserCardMotion.SelectionMillis),
         label = "selection_scrim",
       )
-      if (selectedScrimAlpha > 0f) {
-        Box(
-          modifier = Modifier
-            .matchParentSize()
-            .background(Color.Black.copy(alpha = selectedScrimAlpha)),
-        )
-      }
+      // Alpha is read while drawing, so the fade doesn't recompose the thumbnail.
+      Box(
+        modifier = Modifier
+          .matchParentSize()
+          .drawBehind { drawRect(Color.Black, alpha = selectedScrimAlpha) },
+      )
 
       // Top end: selection circle. Drawn over the image, so the row never changes size.
       // Shown when either flag is set, so the long-pressed row appears already checked.
@@ -673,8 +645,9 @@ fun VideoThumbnail(
 
       // Top start: NEW pill.
       if (isNew && !isWatched) {
+        val newLabel = stringResource(R.string.video_status_new)
         ThumbnailPill(
-          text = stringResource(R.string.video_status_new).uppercase(Locale.getDefault()),
+          text = remember(newLabel) { newLabel.uppercase(Locale.getDefault()) },
           container = MaterialTheme.colorScheme.primary,
           content = MaterialTheme.colorScheme.onPrimary,
           overlay = overlay,
@@ -745,42 +718,6 @@ fun VideoThumbnail(
   }
 }
 
-@Composable
-private fun ThumbnailShimmer(modifier: Modifier = Modifier) {
-  val infiniteTransition = rememberInfiniteTransition(label = "shimmer_transition")
-  val xOffset by infiniteTransition.animateFloat(
-    initialValue = 0f,
-    targetValue = 2f,
-    animationSpec = infiniteRepeatable(
-      animation = tween(1200, easing = FastOutSlowInEasing),
-      repeatMode = RepeatMode.Restart
-    ),
-    label = "shimmer_offset"
-  )
-
-  val colors = listOf(
-    MaterialTheme.colorScheme.surfaceContainerLow,
-    MaterialTheme.colorScheme.surfaceContainerHighest,
-    MaterialTheme.colorScheme.surfaceContainerLow,
-  )
-
-  // The animated offset is read inside drawBehind, so each frame only redraws this box.
-  // Building the brush in composition (inside BoxWithConstraints) re-ran composition and
-  // subcomposition for every loading card on every frame.
-  Box(
-    modifier = modifier.drawBehind {
-      val widthPx = size.width
-      val heightPx = size.height
-      drawRect(
-        brush = Brush.linearGradient(
-          colors = colors,
-          start = Offset(xOffset * widthPx - widthPx, 0f),
-          end = Offset(xOffset * widthPx, heightPx),
-        ),
-      )
-    },
-  )
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

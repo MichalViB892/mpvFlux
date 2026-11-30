@@ -1,3 +1,8 @@
+@file:OptIn(
+  androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+  androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
+)
+
 package app.marlboroadvance.mpvex.ui.browser.cards
 
 import android.content.Context
@@ -35,9 +40,12 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -83,6 +91,9 @@ fun FolderCard(
   customChipContent: (@Composable () -> Unit)? = null,
   // Sizes for this screen, shared with video rows. Lists can compute this once.
   dimens: BrowserCardDimens = rememberBrowserCardDimens(),
+  // Position of this row in the list, so SegmentedListItem rounds the outer corners of the group.
+  groupIndex: Int = 0,
+  groupCount: Int = 1,
 ) {
   val internalLabel = stringResource(R.string.card_storage_internal)
   val externalLabel = stringResource(R.string.generic_external)
@@ -90,57 +101,18 @@ fun FolderCard(
     shortenPath(folder.path, folder.name, internalLabel, externalLabel)
   }
 
-  val interactionSource = remember { MutableInteractionSource() }
-  val isPressed by interactionSource.collectIsPressedAsState()
-  val cardScale by animateFloatAsState(
-    targetValue = if (isPressed) 0.98f else 1f,
-    animationSpec = spring(
-      dampingRatio = Spring.DampingRatioLowBouncy,
-      stiffness = Spring.StiffnessMediumLow,
-    ),
-    label = "folder_card_scale",
-  )
-
-  // One transition drives every selection colour (row tint, tile, icon tint).
+  // Drives the tile colours only; the row container and its selection state come from
+  // SegmentedListItem.
   val selectionTransition = updateTransition(targetState = isSelected, label = "folder_selection")
+  val shapes = ListItemDefaults.segmentedShapes(index = groupIndex, count = groupCount)
 
-  // No container, same as the video rows: folders sit directly on the screen.
-  // Selection adds a soft tonal highlight behind the row (plus the tile turning into a check).
-  // Only the alpha is animated (never colour from Transparent, which blends through black and
-  // flickers on light themes). It is read while drawing, so the row doesn't recompose.
-  val rowTintAlpha by selectionTransition.animateFloat(
-    transitionSpec = { tween(durationMillis = 150) },
-    label = "folder_row_tint",
-  ) { selected -> if (selected) 0.5f else 0f }
-  val rowTintColor = MaterialTheme.colorScheme.primaryContainer
-  val shape = MaterialTheme.shapes.large
-
-  Surface(
-    modifier = modifier
-      .fillMaxWidth()
-      // Read in the graphics layer, so the press animation doesn't recompose the row.
-      .graphicsLayer {
-        scaleX = cardScale
-        scaleY = cardScale
-      }
-      .clip(shape)
-      .drawBehind { drawRect(rowTintColor, alpha = rowTintAlpha) }
-      .semantics { selected = isSelected }
-      .combinedClickable(
-        interactionSource = interactionSource,
-        indication = ripple(color = MaterialTheme.colorScheme.primary),
-        onClick = onClick,
-        onLongClick = onLongClick,
-      ),
-    shape = shape,
-    color = Color.Transparent,
-  ) {
-    Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(dimens.rowPadding),
-      verticalAlignment = Alignment.Top,
-    ) {
+  SegmentedListItem(
+    selected = isSelected,
+    onClick = onClick,
+    onLongClick = onLongClick,
+    shapes = shapes,
+    modifier = modifier.fillMaxWidth(),
+    leadingContent = {
       FolderIconContainer(
         isSelected = isSelected,
         selectionTransition = selectionTransition,
@@ -149,34 +121,27 @@ fun FolderCard(
         onLongClick = onLongClick,
         dimens = dimens,
       )
-
-      Spacer(modifier = Modifier.width(dimens.thumbTextGap))
-
-      Column(
-        modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(dimens.detailsSpacing),
-      ) {
-        Text(
-          text = folder.name,
-          style = MaterialTheme.typography.titleMediumEmphasized,
-          color = MaterialTheme.colorScheme.onSurface,
-          maxLines = if (settings.unlimitedNameLines) Int.MAX_VALUE else 2,
-          overflow = TextOverflow.Ellipsis,
-        )
-
+    },
+    supportingContent = {
+      Column(verticalArrangement = Arrangement.spacedBy(dimens.detailsSpacing)) {
         if (settings.showFolderPath && displayPath.isNotEmpty()) {
           Text(
             text = displayPath,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = dimens.folderPathMaxLines,
             overflow = TextOverflow.Ellipsis,
           )
         }
-
         FolderMetadataChips(folder, settings, customChipContent, dimens)
       }
-    }
+    },
+  ) {
+    Text(
+      text = folder.name,
+      style = MaterialTheme.typography.titleMediumEmphasized,
+      maxLines = if (settings.unlimitedNameLines) Int.MAX_VALUE else 2,
+      overflow = TextOverflow.Ellipsis,
+    )
   }
 }
 
@@ -192,13 +157,13 @@ private fun FolderIconContainer(
   // When selected, the whole tile becomes the tick: it fills with the accent
   // colour and the folder icon swaps to a check, instead of a badge on top.
   val tileColor by selectionTransition.animateColor(
-    transitionSpec = { tween(durationMillis = 150) },
+    transitionSpec = { tween(durationMillis = BrowserCardMotion.SelectionMillis) },
     label = "folder_tile_color",
   ) { selected ->
     if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
   }
   val iconTint by selectionTransition.animateColor(
-    transitionSpec = { tween(durationMillis = 150) },
+    transitionSpec = { tween(durationMillis = BrowserCardMotion.SelectionMillis) },
     label = "folder_tile_icon_tint",
   ) { selected ->
     if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
@@ -207,8 +172,9 @@ private fun FolderIconContainer(
 
   Box(
     modifier = Modifier
-      .size(dimens.folderTileSize)
-      .clip(MaterialTheme.shapes.large)
+      // Tile is 48dp or more on every size tier; the floor keeps it a valid touch target.
+      .size(maxOf(dimens.folderTileSize, BrowserCardMotion.MinTouchTarget))
+      .clip(MaterialShapes.Cookie9Sided.toShape())
       .drawBehind { drawRect(tileColor) }
       .combinedClickable(
         onClick = onThumbClick,
@@ -224,7 +190,7 @@ private fun FolderIconContainer(
     AnimatedContent(
       targetState = isSelected,
       transitionSpec = {
-        val enter = fadeIn(tween(durationMillis = 150)) + scaleIn(
+        val enter = fadeIn(tween(durationMillis = BrowserCardMotion.SelectionMillis)) + scaleIn(
           animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium,

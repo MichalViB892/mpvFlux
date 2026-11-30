@@ -1,5 +1,7 @@
 package app.marlboroadvance.mpvex.ui.browser.cards
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -79,6 +81,30 @@ data class BrowserCardDimens(
       }
     }
   }
+}
+
+/** Motion and sizing constants shared by video, folder and playlist rows, so they feel the same. */
+object BrowserCardMotion {
+  /** Scale while a row is pressed. */
+  const val PressedScale: Float = 0.98f
+
+  /** Soft bounce used for the press scale. */
+  fun <T> pressSpring() = spring<T>(
+    dampingRatio = Spring.DampingRatioLowBouncy,
+    stiffness = Spring.StiffnessMediumLow,
+  )
+
+  /** Duration of selection tint, tile and badge colour changes. */
+  const val SelectionMillis: Int = 150
+
+  /** Alpha of the accent tint behind a selected row. */
+  const val SelectedTintAlpha: Float = 0.5f
+
+  /** Video thumbnail shape, locked so async loads never change the row height. */
+  const val ThumbnailAspect: Float = 16f / 9f
+
+  /** Smallest touch target for tappable parts of a row. */
+  val MinTouchTarget: Dp = 48.dp
 }
 
 /** Card sizes for the current screen width and font size; updates on rotation or resize. */
