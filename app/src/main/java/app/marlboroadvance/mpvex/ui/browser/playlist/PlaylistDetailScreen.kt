@@ -448,7 +448,7 @@ private fun PlaylistVideoListContent(
         modifier = Modifier.fillMaxSize().readableContentWidth(),
         contentPadding = PaddingValues(top = 12.dp, start = 8.dp, end = 8.dp, bottom = bottomPadding),
         // Video rows carry their own 8dp padding, so only a small gap is needed.
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
       ) {
         items(count = videoItems.size, key = { videoItems[it].playlistItem.id }) { index ->
           ReorderableItem(reorderableState, key = videoItems[index].playlistItem.id) { isDragging ->

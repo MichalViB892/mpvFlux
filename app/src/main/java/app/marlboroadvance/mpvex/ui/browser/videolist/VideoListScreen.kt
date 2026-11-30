@@ -28,6 +28,8 @@ import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
+import app.marlboroadvance.mpvex.ui.browser.components.ThumbnailPrefetchEffect
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -771,6 +773,11 @@ private fun VideoListContent(
         )
       } else PullRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, listState = listState, modifier = modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize().padding(bottom = navigationBarHeight)) {
+          ThumbnailPrefetchEffect(
+            listState = listState,
+            videoCount = videosWithInfo.size,
+            videoAt = { videosWithInfo.getOrNull(it)?.video },
+          )
           LazyColumnScrollbar(
             state = listState,
             settings = ScrollbarSettings(
@@ -783,7 +790,7 @@ private fun VideoListContent(
               modifier = Modifier.fillMaxSize().readableContentWidth(),
               contentPadding = PaddingValues(top = 8.dp, start = 8.dp, end = 8.dp, bottom = if (showFloatingBottomBar) SelectionToolbarDefaults.contentBottomPadding() else 16.dp),
               // Video rows carry their own 8dp padding, so only a small gap is needed.
-              verticalArrangement = Arrangement.spacedBy(2.dp),
+              verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
               items(
                 count = videosWithInfo.size,

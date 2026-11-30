@@ -432,7 +432,7 @@ private fun RecentItemsContent(
           modifier = Modifier.fillMaxSize().readableContentWidth(),
           contentPadding = PaddingValues(top = 8.dp, start = 8.dp, end = 8.dp, bottom = bottomPadding),
           // Consecutive videos join into one group (2dp gaps); playlist cards add their own spacing.
-          verticalArrangement = Arrangement.spacedBy(2.dp),
+          verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
           items(
             count = recentItems.size,

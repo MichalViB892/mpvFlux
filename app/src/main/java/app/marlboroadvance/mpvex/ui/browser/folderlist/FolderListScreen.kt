@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -621,9 +623,9 @@ private fun FolderListContent(
               top = 12.dp,
               bottom = bottomPadding,
             ),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
           ) {
-            items(folders, key = { it.bucketId }) { folder ->
+            itemsIndexed(folders, key = { _, it -> it.bucketId }) { index, folder ->
               val isSelected by remember(selectionManager, folder.bucketId) {
                 derivedStateOf { selectionManager.isSelected(folder) }
               }
@@ -631,6 +633,8 @@ private fun FolderListContent(
                 folder = folder,
                 settings = folderCardSettings,
                 isSelected = isSelected,
+                groupIndex = index,
+                groupCount = folders.size,
                 onClick = { onFolderClick(folder) },
                 onLongClick = { onFolderLongClick(folder) },
                 onThumbClick = {

@@ -35,6 +35,8 @@ import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
+import app.marlboroadvance.mpvex.ui.browser.components.ThumbnailPrefetchEffect
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -1002,6 +1004,12 @@ private fun FileSystemBrowserContent(
         Box(
           modifier = Modifier.fillMaxSize()
         ) {
+          ThumbnailPrefetchEffect(
+            listState = listState,
+            videoCount = videoEntries.size,
+            leadingItems = folderEntries.size + if (!isAtRoot && breadcrumbs.isNotEmpty()) 1 else 0,
+            videoAt = { videoEntries.getOrNull(it)?.video },
+          )
           LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().readableContentWidth(),
@@ -1011,8 +1019,8 @@ private fun FileSystemBrowserContent(
               end = 8.dp,
               bottom = navigationBarHeight
             ),
-            // 2dp so video rows join into one group; folders and breadcrumbs add their own 6dp.
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            // Segmented gap so rows join into groups; the breadcrumb and last folder add their own 6dp.
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
           ) {
             // Breadcrumb navigation (if not at root)
             if (!isAtRoot && breadcrumbs.isNotEmpty()) {
@@ -1027,10 +1035,10 @@ private fun FileSystemBrowserContent(
             }
 
             // Folders first
-            items(
+            itemsIndexed(
               items = folderEntries,
-              key = { it.path },
-            ) { folder ->
+              key = { _, it -> it.path },
+            ) { folderIndex, folder ->
               val isSelected by remember(folderSelectionManager, folder.path) {
                 derivedStateOf { folderSelectionManager.isSelected(folder) }
               }
@@ -1047,8 +1055,10 @@ private fun FileSystemBrowserContent(
               FolderCard(
                 folder = folderModel,
                 settings = folderCardSettings,
-                modifier = Modifier.padding(bottom = 6.dp),
+                modifier = if (folderIndex == folderEntries.lastIndex) Modifier.padding(bottom = 6.dp) else Modifier,
                 isSelected = isSelected,
+                groupIndex = folderIndex,
+                groupCount = folderEntries.size,
                 onClick = { onFolderClick(folder) },
                 onLongClick = { onFolderLongClick(folder) },
                 onThumbClick = if (tapThumbnailToSelect) {

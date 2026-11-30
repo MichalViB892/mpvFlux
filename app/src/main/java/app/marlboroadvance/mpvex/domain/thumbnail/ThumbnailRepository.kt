@@ -19,6 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -240,6 +241,19 @@ class ThumbnailRepository(
       }
       null
     }
+
+  /**
+   * Loads already-cached thumbnails from disk into the memory cache, nearest first. Never
+   * generates a thumbnail. Cancellable: a newer scroll position cancels the previous window.
+   */
+  suspend fun prefetchFromDisk(videos: List<Video>) {
+    withContext(Dispatchers.IO) {
+      for (video in videos) {
+        ensureActive()
+        if (getThumbnailFromMemory(video) == null) getCachedThumbnail(video, 0, 0)
+      }
+    }
+  }
 
   fun getThumbnailFromMemory(video: Video): Bitmap? {
     if (isNetworkUrl(video.path) && !appearancePreferences.showNetworkThumbnails.get()) {
@@ -836,7 +850,7 @@ class ThumbnailRepository(
   }
 
   private companion object {
-    const val MAX_MEMORY_CACHE_KB = 32 * 1024
+    const val MAX_MEMORY_CACHE_KB = 64 * 1024
     const val DISK_TRIM_INTERVAL = 25
 
     // Smart thumbnail mode

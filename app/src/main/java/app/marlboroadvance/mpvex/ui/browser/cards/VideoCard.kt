@@ -25,6 +25,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -97,6 +98,7 @@ import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.domain.media.model.Video
 import app.marlboroadvance.mpvex.domain.thumbnail.ThumbnailRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import app.marlboroadvance.mpvex.ui.utils.videoFileTitle
 import app.marlboroadvance.mpvex.utils.media.ExternalSubtitleIndex
@@ -325,6 +327,9 @@ fun VideoCard(
   }
 }
 
+/** Loads faster than this show no spinner and no fade-in. */
+private const val SpinnerDelayMs = 150L
+
 /** Where a row sits in a run of consecutive video rows (Material 3 connected list). */
 enum class VideoCardGroupPosition { Single, First, Middle, Last }
 
@@ -525,10 +530,23 @@ fun VideoThumbnail(
       // generated (thumbnail == null here) fade in.
       var thumbnailVisible by remember(thumbnailKey) { mutableStateOf(thumbnail != null) }
 
+      // A load that finishes within SpinnerDelayMs (a disk-cache hit) shows no spinner and no
+      // fade: the bitmap simply appears. Only slow loads (generation) get the spinner and fade.
+      var spinnerDue by remember(thumbnailKey) { mutableStateOf(false) }
+      var instantReveal by remember(thumbnailKey) { mutableStateOf(thumbnail != null) }
+      LaunchedEffect(thumbnailKey, isLoading) {
+        if (isLoading) {
+          delay(SpinnerDelayMs)
+          spinnerDue = true
+        } else {
+          spinnerDue = false
+        }
+      }
+
       // Step 3.2 — Animate alpha on the Image
       val imageAlpha by animateFloatAsState(
         targetValue = if (thumbnailVisible) 1f else 0f,
-        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        animationSpec = if (instantReveal) snap() else tween(durationMillis = 300, easing = FastOutSlowInEasing),
         label = "thumbnail_fade"
       )
       // imageAlpha changes every frame of the fade. Composition only needs to know whether the
@@ -549,6 +567,7 @@ fun VideoThumbnail(
             isLoading = true
             loadFailed = false
           }
+          val startedAt = System.nanoTime()
           val result = withContext(Dispatchers.IO) {
             if (allowThumbnailGeneration) {
               thumbnailRepository.getThumbnail(video, requestWidthPx, requestHeightPx)
@@ -557,6 +576,10 @@ fun VideoThumbnail(
             }
           }
           if (result != null && (current == null || result.width > current.width)) {
+            // Fast hit: reveal without a fade. Set before thumbnailVisible flips below.
+            if (current == null && (System.nanoTime() - startedAt) / 1_000_000L < SpinnerDelayMs) {
+              instantReveal = true
+            }
             thumbnail = result
           }
           if (current == null) {
@@ -576,7 +599,7 @@ fun VideoThumbnail(
         // Step 3.3 — Ensure shimmer exits cleanly
         // Shimmer stays as long as we're loading OR the fade is in progress.
         // We also check !loadFailed and thumbnail != null to avoid indefinite shimmer if loading never starts or fails.
-        if ((isLoading || (thumbnail != null && isFadingIn)) && !loadFailed) {
+        if (((isLoading && spinnerDue) || (thumbnail != null && isFadingIn && !instantReveal)) && !loadFailed) {
           LoadingIndicator(modifier = Modifier.size(overlay.placeholderIconSize))
         }
 

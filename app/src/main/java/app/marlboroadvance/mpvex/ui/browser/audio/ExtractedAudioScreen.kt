@@ -135,7 +135,7 @@ object ExtractedAudioScreen {
           else -> LazyColumn(
             modifier = Modifier.fillMaxSize().readableContentWidth(),
             contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = navBarHeight + 32.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
           ) {
             items(state.files, key = { it.uri.toString() }) { file ->
               AudioFileRow(
