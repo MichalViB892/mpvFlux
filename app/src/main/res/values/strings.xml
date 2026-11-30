@@ -1051,6 +1051,8 @@
   </plurals>
   <string name="rename_error_empty">Name cannot be empty</string>
   <string name="rename_error_invalid_chars">Name cannot contain / or \\</string>
+  <string name="rename_error_invalid_chars_full">Name cannot contain / \\ : * ? \" &lt; &gt; |</string>
+  <string name="rename_error_exists">A file with this name already exists</string>
   <string name="folder_error_exists">Folder already exists</string>
   <string name="folder_error_create_failed">Failed to create folder</string>
   <string name="aspect_ratio_invalid">Invalid</string>

@@ -9,16 +9,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -59,16 +56,17 @@ fun DeleteProgressDialog(
   } else {
     0f
   }
-  val animatedFraction by animateFloatAsState(targetValue = fraction, label = "deleteProgress")
+  // Keep the State (no `by`) so it is only read inside the draw-phase lambda below.
+  val animatedFraction = animateFloatAsState(targetValue = fraction, label = "deleteProgress")
 
   AlertDialog(
     onDismissRequest = { /* non-dismissable: deletion must finish or be cancelled */ },
     properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+    // Fixed-size slot so the indicator never shifts the dialog layout.
     icon = {
-      Icon(
-        imageVector = Icons.Rounded.DeleteSweep,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
+      LoadingIndicator(
+        modifier = Modifier.size(48.dp),
+        color = MaterialTheme.colorScheme.error,
       )
     },
     title = {
@@ -101,7 +99,7 @@ fun DeleteProgressDialog(
 
         // Expressive wavy progress: the wave signals ongoing work, unlike a static meter.
         LinearWavyProgressIndicator(
-          progress = { animatedFraction },
+          progress = { animatedFraction.value },
           modifier = Modifier.fillMaxWidth(),
         )
 

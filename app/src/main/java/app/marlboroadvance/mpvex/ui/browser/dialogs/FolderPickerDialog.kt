@@ -227,7 +227,7 @@ fun FolderPickerDialog(
         verticalArrangement = Arrangement.spacedBy(4.dp),
       ) {
         if (showStorageRoot) {
-          items(storageVolumes) { volume ->
+          items(storageVolumes, key = { StorageVolumeUtils.getVolumePath(it) ?: it.hashCode() }) { volume ->
             val volumePath = StorageVolumeUtils.getVolumePath(volume)
             if (volumePath != null) {
               StorageVolumeItem(
@@ -239,7 +239,7 @@ fun FolderPickerDialog(
             }
           }
         } else {
-          items(folders) { folder ->
+          items(folders, key = { it.absolutePath }) { folder ->
             FolderItem(
               folder = folder,
               onClick = { selectedPath = folder.absolutePath },

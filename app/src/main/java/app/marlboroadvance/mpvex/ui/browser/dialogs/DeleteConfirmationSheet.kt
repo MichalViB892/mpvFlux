@@ -5,8 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -34,10 +39,11 @@ fun DeleteConfirmationSheet(
     onConfirm: (deleteFiles: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Guard first so `deleteFiles` resets to false every time the sheet is reopened.
+    if (!isOpen) return
+
     var deleteFiles by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    if (!isOpen) return
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -71,16 +77,39 @@ fun DeleteConfirmationSheet(
                 }
             }
 
-            // Warning Text
-            Text(
-                text = if (deleteFiles) {
-                    stringResource(R.string.delete_sheet_warning_files)
-                } else {
-                    stringResource(R.string.delete_sheet_warning_history)
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // Warning: permanent file deletion gets an errorContainer card; history removal stays calm.
+            if (deleteFiles) {
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Warning,
+                            contentDescription = null,
+                        )
+                        Text(
+                            text = stringResource(R.string.delete_sheet_warning_files),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.delete_sheet_warning_history),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             // Checkbox Row
             Row(

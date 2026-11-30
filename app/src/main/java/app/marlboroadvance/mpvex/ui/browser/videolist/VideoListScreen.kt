@@ -561,6 +561,7 @@ private fun VideoListDialogs(
     if (video != null) {
       val baseName = video.displayName.substringBeforeLast('.')
       val extension = "." + video.displayName.substringAfterLast('.', "")
+      val siblingVideos by viewModel.videosWithPlaybackInfo.collectAsStateWithLifecycle()
       RenameDialog(
         isOpen = true,
         onDismiss = { renameDialogOpen.value = false },
@@ -568,6 +569,9 @@ private fun VideoListDialogs(
         currentName = baseName,
         titleRes = R.string.rename_title_file,
         extension = if (extension != ".") extension else null,
+        existingNames = remember(siblingVideos) {
+          siblingVideos.mapTo(HashSet<String>()) { it.video.displayName }
+        },
       )
     }
   }

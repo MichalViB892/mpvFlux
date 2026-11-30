@@ -26,6 +26,8 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,10 +40,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
+
+private val INVALID_NAME_CHARS = charArrayOf('/', '\\', ':', '*', '?', '"', '<', '>', '|').toSet()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,6 +58,8 @@ fun RenameDialog(
   currentName: String,
   @StringRes titleRes: Int,
   extension: String? = null,
+  /** Full file names (with extension) already in the target folder; used for inline duplicate detection. */
+  existingNames: Set<String> = emptySet(),
 ) {
   if (!isOpen) return
 
@@ -78,27 +86,39 @@ fun RenameDialog(
     }
   )
   
-  var baseName by remember(currentName) { mutableStateOf(currentName) }
-  var isError by remember { mutableStateOf(false) }
-  var errorMessage by remember { mutableStateOf("") }
+  // Pre-select the whole stem (extension is held separately) so typing replaces it.
+  var field by remember(currentName) {
+    mutableStateOf(TextFieldValue(currentName, TextRange(0, currentName.length)))
+  }
+  val baseName = field.text
   val emptyNameError = stringResource(R.string.rename_error_empty)
-  val invalidCharsError = stringResource(R.string.rename_error_invalid_chars)
+  val invalidCharsError = stringResource(R.string.rename_error_invalid_chars_full)
+  val existsError = stringResource(R.string.rename_error_exists)
   val focusRequester = remember { FocusRequester() }
 
+  // Inline validation, re-derived on every keystroke.
+  val errorMessage: String? by remember(currentName, extension, existingNames) {
+    derivedStateOf {
+      val name = field.text
+      when {
+        name.isBlank() -> emptyNameError
+        name.any { it in INVALID_NAME_CHARS } -> invalidCharsError
+        name != currentName &&
+          existingNames.any { it.equals(name + (extension ?: ""), ignoreCase = true) } -> existsError
+        else -> null
+      }
+    }
+  }
+  val isValid = errorMessage == null
+  // Don't nag about an untouched/blank field; only show once the user has edited it.
+  val showError = errorMessage != null && field.text != currentName
+
+  LaunchedEffect(currentName) { focusRequester.requestFocus() }
+
   fun validateAndConfirm() {
-    when {
-      baseName.isBlank() -> {
-        isError = true
-        errorMessage = emptyNameError
-      }
-      baseName.contains("/") || baseName.contains("\\") -> {
-        isError = true
-        errorMessage = invalidCharsError
-      }
-      else -> {
-        onConfirm(baseName + (extension ?: ""))
-        onDismiss()
-      }
+    if (isValid) {
+      onConfirm(baseName + (extension ?: ""))
+      onDismiss()
     }
   }
 
@@ -136,7 +156,7 @@ fun RenameDialog(
 
         IconButton(
           onClick = { validateAndConfirm() },
-          enabled = baseName.isNotBlank(),
+          enabled = isValid,
           colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -153,21 +173,17 @@ fun RenameDialog(
 
       // Input field
       OutlinedTextField(
-        value = baseName,
-        onValueChange = {
-          baseName = it
-          isError = false
-          errorMessage = ""
-        },
+        value = field,
+        onValueChange = { field = it },
         modifier = Modifier
           .fillMaxWidth()
           .focusRequester(focusRequester),
         label = { Text(stringResource(R.string.new_name), fontWeight = FontWeight.Medium) },
         singleLine = false,
         maxLines = 5,
-        isError = isError,
-        supportingText = if (isError) {
-          { Text(errorMessage) }
+        isError = showError,
+        supportingText = if (showError) {
+          { Text(errorMessage.orEmpty()) }
         } else null,
         colors = OutlinedTextFieldDefaults.colors(
           focusedBorderColor = MaterialTheme.colorScheme.primary,

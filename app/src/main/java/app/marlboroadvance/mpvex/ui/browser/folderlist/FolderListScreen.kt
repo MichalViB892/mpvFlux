@@ -491,6 +491,7 @@ object FolderListScreen : Screen {
           currentName = selectionManager.getSelectedItems().firstOrNull()?.name ?: "",
           onConfirm = { selectionManager.renameSelected(it) },
           titleRes = R.string.rename_title_folder,
+          existingNames = remember(videoFolders) { videoFolders.mapTo(HashSet()) { it.name } },
         )
       }
     }

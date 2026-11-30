@@ -139,8 +139,8 @@ fun DeleteConfirmationDialog(
 }
 
 /**
- * Cancel / confirm buttons shared by the delete sheets. The confirm button uses the error
- * colors when the action is destructive (permanent delete), primary otherwise.
+ * Cancel / confirm buttons shared by the delete sheets. The confirm button uses the
+ * errorContainer colors when the action is destructive (permanent delete), primary otherwise.
  */
 @Composable
 internal fun DeleteActionRow(
@@ -170,8 +170,8 @@ internal fun DeleteActionRow(
         .height(48.dp),
       colors = if (destructive) {
         ButtonDefaults.buttonColors(
-          containerColor = MaterialTheme.colorScheme.error,
-          contentColor = MaterialTheme.colorScheme.onError,
+          containerColor = MaterialTheme.colorScheme.errorContainer,
+          contentColor = MaterialTheme.colorScheme.onErrorContainer,
         )
       } else {
         ButtonDefaults.buttonColors()

@@ -737,6 +737,7 @@ fun FileSystemBrowserScreen(path: String? = null) {
             currentName = baseName,
             titleRes = R.string.rename_title_file,
             extension = if (extension != ".") extension else null,
+            existingNames = remember(items) { items.mapTo(HashSet()) { it.name } },
           )
         }
       } else if (folderSelectionManager.isSingleSelection) {
@@ -750,6 +751,7 @@ fun FileSystemBrowserScreen(path: String? = null) {
             },
             currentName = folder.name,
             titleRes = R.string.rename_title_folder,
+            existingNames = remember(items) { items.mapTo(HashSet()) { it.name } },
           )
         }
       }

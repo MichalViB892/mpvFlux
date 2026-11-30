@@ -170,6 +170,7 @@ object ExtractedAudioScreen {
         currentName = file.baseName,
         titleRes = R.string.rename_title_file,
         extension = file.extension.takeIf { it.isNotEmpty() }?.let { ".$it" },
+        existingNames = remember(state.files) { state.files.mapTo(HashSet()) { it.name } },
       )
     }
 

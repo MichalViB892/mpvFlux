@@ -188,13 +188,23 @@ fun FileOperationProgressDialog(
             )
           }
           else -> {
-            // Current File Name
-            Text(
-              text = progress.currentFile,
-              style = MaterialTheme.typography.titleMediumEmphasized,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
+            // Active operation: fixed-size LoadingIndicator + current file name
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              LoadingIndicator(
+                modifier = Modifier.size(40.dp),
+                color = MaterialTheme.colorScheme.primary,
+              )
+              Text(
+                text = progress.currentFile,
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+              )
+            }
 
             // Overall Progress Section - Refactored for Draw-phase updates
             ProgressSection(
@@ -307,7 +317,7 @@ private fun ProgressSection(
           fontWeight = FontWeight.Bold
         )
         // Wrapped in remember derived state to avoid frequent label recompositions
-        val percentageText by remember { derivedStateOf { "${(progressProvider() * 100).toInt().coerceIn(0, 100)}%" } }
+        val percentageText by remember(progressProvider) { derivedStateOf { "${(progressProvider() * 100).toInt().coerceIn(0, 100)}%" } }
         Text(
           text = percentageText,
           style = MaterialTheme.typography.labelMedium,
@@ -315,7 +325,7 @@ private fun ProgressSection(
           fontWeight = FontWeight.SemiBold
         )
       }
-      val detailsText by remember { derivedStateOf { detailsProvider() } }
+      val detailsText by remember(detailsProvider) { derivedStateOf { detailsProvider() } }
       Text(
         text = detailsText,
         style = MaterialTheme.typography.labelSmall,
