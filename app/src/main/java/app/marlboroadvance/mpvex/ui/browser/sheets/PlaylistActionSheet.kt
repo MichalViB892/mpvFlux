@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,7 +49,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.database.repository.PlaylistRepository
 import kotlinx.coroutines.launch
@@ -152,8 +152,7 @@ private fun MainOptionsContent(
   ) {
     Text(
       text = stringResource(R.string.playlist_options),
-      style = MaterialTheme.typography.headlineSmall,
-      fontWeight = FontWeight.Medium,
+      style = MaterialTheme.typography.headlineSmallEmphasized,
       color = MaterialTheme.colorScheme.onSurface,
     )
 
@@ -161,9 +160,12 @@ private fun MainOptionsContent(
 
     Card(
       onClick = onCreateClick,
-      modifier = Modifier.fillMaxWidth(),
+      modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 48.dp),
+      shape = MaterialTheme.shapes.extraLarge,
       colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
       ),
     ) {
       Row(
@@ -182,8 +184,7 @@ private fun MainOptionsContent(
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = stringResource(R.string.create_empty_playlist),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.titleMediumEmphasized,
           )
           Text(
             text = stringResource(R.string.create_empty_playlist_desc),

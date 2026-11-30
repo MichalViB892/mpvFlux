@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package app.marlboroadvance.mpvex.ui.browser.sheets
 
 import android.content.Context
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,11 +24,12 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -261,7 +265,7 @@ private fun PickContent(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier.padding(top = 20.dp),
     ) {
-      CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+      LoadingIndicator(modifier = Modifier.size(32.dp))
       Spacer(Modifier.width(12.dp))
       Text(stringResource(R.string.extract_audio_reading_tracks), style = MaterialTheme.typography.bodyMedium)
     }
@@ -289,6 +293,7 @@ private fun PickContent(
                   role = Role.RadioButton,
                   onClick = { selected = track },
                 )
+                .heightIn(min = 48.dp)
                 .padding(vertical = 4.dp),
             ) {
               RadioButton(selected = selected == track, onClick = null, enabled = track.isSupported)
@@ -351,7 +356,7 @@ private fun RunningContent(state: State.Running) {
     modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
   )
   if (state.progress >= 0f) {
-    LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
+    LinearWavyProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
     Text(
       text = "${(state.progress * 100).toInt()}%",
       style = MaterialTheme.typography.labelLarge,
@@ -359,7 +364,7 @@ private fun RunningContent(state: State.Running) {
       modifier = Modifier.padding(top = 8.dp),
     )
   } else {
-    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
   }
   Spacer(Modifier.height(16.dp))
   Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

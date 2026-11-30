@@ -21,8 +21,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,18 +82,20 @@ fun MarkAsSheet(
         )
       }
 
-      val options = listOf(
-        MarkOption(VideoMark.New, markIcon(VideoMark.New), R.string.mark_as_new, R.string.mark_as_new_summary),
-        MarkOption(VideoMark.LastPlayed, markIcon(VideoMark.LastPlayed), R.string.mark_as_last_played, R.string.mark_as_last_played_summary),
-        MarkOption(
-          VideoMark.Finished,
-          markIcon(VideoMark.Finished),
-          R.string.mark_as_finished,
-          if (allFinished) R.string.mark_as_finished_already else R.string.mark_as_finished_summary,
-          enabled = !allFinished,
-        ),
-        MarkOption(VideoMark.Unwatched, markIcon(VideoMark.Unwatched), R.string.mark_as_unwatched, R.string.mark_as_unwatched_summary),
-      )
+      val options = remember(allFinished) {
+        listOf(
+          MarkOption(VideoMark.New, markIcon(VideoMark.New), R.string.mark_as_new, R.string.mark_as_new_summary),
+          MarkOption(VideoMark.LastPlayed, markIcon(VideoMark.LastPlayed), R.string.mark_as_last_played, R.string.mark_as_last_played_summary),
+          MarkOption(
+            VideoMark.Finished,
+            markIcon(VideoMark.Finished),
+            R.string.mark_as_finished,
+            if (allFinished) R.string.mark_as_finished_already else R.string.mark_as_finished_summary,
+            enabled = !allFinished,
+          ),
+          MarkOption(VideoMark.Unwatched, markIcon(VideoMark.Unwatched), R.string.mark_as_unwatched, R.string.mark_as_unwatched_summary),
+        )
+      }
 
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         options.forEachIndexed { index, option ->
@@ -169,6 +173,7 @@ private fun markIcon(mark: VideoMark): Int = when (mark) {
 // Sheet rows
 // ---------------------------------------------------------------------------------------
 
+@Immutable
 private class MarkOption(
   val mark: VideoMark,
   val icon: Int,

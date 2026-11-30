@@ -35,7 +35,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -146,11 +146,14 @@ fun SortBottomSheet(
   val (ascLabel, descLabel) = getLabelForType(sortType, sortOrderAsc)
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-  val subtitle = if (showSortOptions) {
-    val selectedLabel = options.firstOrNull { it.key == sortType }?.label ?: sortType
-    "$selectedLabel · ${if (sortOrderAsc) ascLabel else descLabel}"
-  } else {
-    stringResource(R.string.sort_sheet_subtitle)
+  val defaultSubtitle = stringResource(R.string.sort_sheet_subtitle)
+  val subtitle = remember(showSortOptions, options, sortType, sortOrderAsc, ascLabel, descLabel, defaultSubtitle) {
+    if (showSortOptions) {
+      val selectedLabel = options.firstOrNull { it.key == sortType }?.label ?: sortType
+      "$selectedLabel · ${if (sortOrderAsc) ascLabel else descLabel}"
+    } else {
+      defaultSubtitle
+    }
   }
 
   ModalBottomSheet(
@@ -308,11 +311,12 @@ private fun SortCard(
       modifier = Modifier.fillMaxWidth(),
       verticalArrangement = Arrangement.spacedBy(ItemSpacing),
     ) {
-      options.chunked(SortTypeColumns).forEach { rowOptions ->
+      val optionRows = remember(options) { options.chunked(SortTypeColumns) }
+      optionRows.forEach { rowOptions ->
         ConnectedRow {
           rowOptions.forEachIndexed { index, option ->
             val checked = option.key == sortType
-            ToggleButton(
+            FilledTonalToggleButton(
               checked = checked,
               onCheckedChange = { if (it) onSortTypeChange(option.key) },
               shapes = connectedShapes(index, rowOptions.size),
@@ -376,7 +380,7 @@ private fun OrderToggle(
   shapes: ToggleButtonShapes,
   modifier: Modifier = Modifier,
 ) {
-  ToggleButton(
+  FilledTonalToggleButton(
     checked = checked,
     onCheckedChange = { if (it) onClick() },
     shapes = shapes,
@@ -400,10 +404,11 @@ private fun ViewOptionsCard(
       modifier = Modifier.fillMaxWidth(),
       verticalArrangement = Arrangement.spacedBy(ItemSpacing),
     ) {
-      toggles.chunked(ViewOptionColumns).forEach { rowToggles ->
+      val toggleRows = remember(toggles) { toggles.chunked(ViewOptionColumns) }
+      toggleRows.forEach { rowToggles ->
         ConnectedRow {
           rowToggles.forEachIndexed { index, toggle ->
-            ToggleButton(
+            FilledTonalToggleButton(
               checked = toggle.checked,
               onCheckedChange = toggle.onCheckedChange,
               shapes = connectedShapes(index, rowToggles.size),
