@@ -41,8 +41,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -219,7 +219,7 @@ fun SeekbarWithTimers(
     }
 }
 
-/** Reads the (per-frame) animated position in its own recomposition scope. */
+/** Passes the (per-frame) animated position down as a lambda so only the draw/sync phase reads it. */
 @Composable
 private fun AnimatedSeekbar(
     position: () -> Float,
@@ -233,8 +233,8 @@ private fun AnimatedSeekbar(
     loopStart: Float?,
     loopEnd: Float?,
 ) {
-    StandardSeekbar(
-        position = position(),
+    StandardSeekbarImpl(
+        position = position,
         duration = duration,
         chapters = chapters,
         isPaused = isPaused,
@@ -299,7 +299,62 @@ fun VideoTimer(
 }
 
 @Composable
-fun StandardSeekbar(position: Float, duration: Float, chapters: ImmutableList<Segment>, isPaused: Boolean = false, isScrubbing: Boolean = false, seekbarStyle: SeekbarStyle = SeekbarStyle.Standard, onSeek: (Float) -> Unit, onSeekFinished: () -> Unit, loopStart: Float? = null, loopEnd: Float? = null, modifier: Modifier = Modifier) {
+fun StandardSeekbar(
+    position: Float,
+    duration: Float,
+    chapters: ImmutableList<Segment>,
+    isPaused: Boolean = false,
+    isScrubbing: Boolean = false,
+    seekbarStyle: SeekbarStyle = SeekbarStyle.Standard,
+    onSeek: (Float) -> Unit,
+    onSeekFinished: () -> Unit,
+    loopStart: Float? = null,
+    loopEnd: Float? = null,
+    modifier: Modifier = Modifier,
+) {
+    StandardSeekbarImpl(
+        position = { position },
+        duration = duration,
+        chapters = chapters,
+        isPaused = isPaused,
+        isScrubbing = isScrubbing,
+        seekbarStyle = seekbarStyle,
+        onSeek = onSeek,
+        onSeekFinished = onSeekFinished,
+        loopStart = loopStart,
+        loopEnd = loopEnd,
+        modifier = modifier,
+    )
+}
+
+/** Caches the width-dependent chapter filtering so it isn't redone on every draw frame. */
+private class ChapterFractionCache {
+    private var widthPx = -1f
+    private var result: List<Float> = emptyList()
+
+    fun get(chapters: List<Segment>, duration: Float, width: Float, minSpacing: Float): List<Float> {
+        if (width != widthPx) {
+            widthPx = width
+            result = visibleChapterFractions(chapters, duration, width, minSpacing)
+        }
+        return result
+    }
+}
+
+@Composable
+private fun StandardSeekbarImpl(
+    position: () -> Float,
+    duration: Float,
+    chapters: ImmutableList<Segment>,
+    isPaused: Boolean,
+    isScrubbing: Boolean,
+    seekbarStyle: SeekbarStyle,
+    onSeek: (Float) -> Unit,
+    onSeekFinished: () -> Unit,
+    loopStart: Float?,
+    loopEnd: Float?,
+    modifier: Modifier = Modifier,
+) {
     val activeColor = MaterialTheme.colorScheme.primary
     // The unplayed part is a lower-emphasis take on the same accent, so it follows
     // dynamic colour in both light and dark themes.
@@ -327,11 +382,15 @@ fun StandardSeekbar(position: Float, duration: Float, chapters: ImmutableList<Se
     )
 
     // Material3 1.5.0: a Slider with custom thumb/track takes a SliderState. The range is part of
-    // the key so the state is rebuilt when the duration becomes known; the position is pushed in
-    // on every recomposition (drags update the state themselves and report through onSeek).
+    // the key so the state is rebuilt when the duration becomes known. The (per-frame) position
+    // is pushed into the state from a snapshotFlow, so the slider itself doesn't recompose per
+    // frame (drags update the state themselves and report through onSeek).
     val seekRange = 0f..duration.coerceAtLeast(0.1f)
-    val sliderState = remember(seekRange) { SliderState(value = position, trackRange = seekRange) }
-    SideEffect { if (sliderState.value != position) sliderState.value = position }
+    val sliderState = remember(seekRange) { SliderState(value = position(), trackRange = seekRange) }
+    LaunchedEffect(sliderState) {
+        snapshotFlow { position() }.collect { if (sliderState.value != it) sliderState.value = it }
+    }
+    val chapterCache = remember(chapters, duration) { ChapterFractionCache() }
 
     Slider(state = sliderState, onValueChange = onSeek, onValueChangeFinished = onSeekFinished, modifier = modifier.fillMaxWidth().height(48.dp), interactionSource = interactionSource,
         track = { sliderState ->
@@ -340,7 +399,7 @@ fun StandardSeekbar(position: Float, duration: Float, chapters: ImmutableList<Se
                 val fraction = ((sliderState.value - sliderState.trackRange.start) / range).coerceIn(0f, 1f)
                 drawSeekTrack(
                     fraction = fraction,
-                    chapterFractions = visibleChapterFractions(chapters, duration, size.width, 12.dp.toPx()),
+                    chapterFractions = chapterCache.get(chapters, duration, size.width, 12.dp.toPx()),
                     activeColor = activeColor,
                     inactiveColor = inactiveColor,
                     activeTrackHeightPx = metrics.activeTrackHeight.toPx(),
@@ -604,8 +663,8 @@ internal fun SeekBubble(
     position: Float,
     duration: Float,
     startPosition: Float,
-    chapters: List<Segment>,
-    thumbSlotWidth: androidx.compose.ui.unit.Dp,
+    chapters: ImmutableList<Segment>,
+    thumbSlotWidth: Dp,
     modifier: Modifier = Modifier,
     /** Applied to the bubble itself after it's positioned, e.g. a pop-in scale. */
     popModifier: Modifier = Modifier,

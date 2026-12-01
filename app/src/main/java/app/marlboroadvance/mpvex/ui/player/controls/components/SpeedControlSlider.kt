@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,10 +48,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.ui.theme.spacing
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 
 // Speed presets from 0.25x to 4x — constant, never changes at runtime
-private val speedControlPresets = listOf(0.25f, 0.5f, 1.0f, 1.5f, 2.0f, 2.5f, 3.0f, 4.0f)
+private val speedControlPresets: ImmutableList<Float> =
+  persistentListOf(0.25f, 0.5f, 1.0f, 1.5f, 2.0f, 2.5f, 3.0f, 4.0f)
+
+// Preset labels never change, so format them once instead of on every recomposition
+private val speedControlLabels: ImmutableList<String> =
+  speedControlPresets.map { "${it.format()}x" }.toImmutableList()
 
 /**
  * A compact speed control display that shows available speed options (0.25x to 4x)
@@ -67,13 +76,16 @@ fun SpeedControlSlider(
   val speedPresets = speedControlPresets
 
   // Linear search only re-runs when currentSpeed changes, not on every recomposition
-  val currentIndex = remember(currentSpeed) {
+  // -1 when the speed is between presets (no label highlighted)
+  val matchedIndex = remember(currentSpeed) {
     speedPresets.indexOfFirst { kotlin.math.abs(it - currentSpeed) < 0.05f }
-      .coerceIn(0, speedPresets.size - 1)
   }
-  
+  val currentIndex = matchedIndex.coerceAtLeast(0)
+
   val primaryColor = MaterialTheme.colorScheme.primary
   val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+  val dimColor = remember(onSurfaceColor) { onSurfaceColor.copy(alpha = 0.7f) }
+  val trackColor = remember(onSurfaceColor) { onSurfaceColor.copy(alpha = 0.35f) }
   // Use a Surface with less rounded corners instead of CircleShape
   Surface(
     shape = MaterialTheme.shapes.medium,
@@ -104,18 +116,16 @@ fun SpeedControlSlider(
               horizontalArrangement = Arrangement.SpaceBetween,
               verticalAlignment = Alignment.CenterVertically,
             ) {
-              speedPresets.forEach { speed ->
-                val isCurrentSpeed = kotlin.math.abs(currentSpeed - speed) < 0.05f
-                Text(
-                  text = "${speed.format()}x",
-                  fontSize = if (isCurrentSpeed) 13.sp else 10.sp,
-                  fontWeight = if (isCurrentSpeed) FontWeight.Bold else FontWeight.Normal,
-                  color = if (isCurrentSpeed) {
-                    primaryColor
-                  } else {
-                    onSurfaceColor.copy(alpha = 0.7f)
-                  },
-                )
+              speedPresets.forEachIndexed { index, speed ->
+                key(speed) {
+                  val isCurrentSpeed = index == matchedIndex
+                  Text(
+                    text = speedControlLabels[index],
+                    fontSize = if (isCurrentSpeed) 13.sp else 10.sp,
+                    fontWeight = if (isCurrentSpeed) FontWeight.Bold else FontWeight.Normal,
+                    color = if (isCurrentSpeed) primaryColor else dimColor,
+                  )
+                }
               }
             }
             
@@ -132,7 +142,7 @@ fun SpeedControlSlider(
               
               // Background track
               drawLine(
-                color = onSurfaceColor.copy(alpha = 0.35f),
+                color = trackColor,
                 start = Offset(0f, centerY),
                 end = Offset(trackWidth, centerY),
                 strokeWidth = trackHeight,
@@ -153,11 +163,7 @@ fun SpeedControlSlider(
               speedPresets.forEachIndexed { index, _ ->
                 val tickX = index * segmentWidth
                 drawCircle(
-                  color = if (index <= currentIndex) {
-                    primaryColor
-                  } else {
-                    onSurfaceColor.copy(alpha = 0.7f)
-                  },
+                  color = if (index <= currentIndex) primaryColor else dimColor,
                   radius = 2.5.dp.toPx(),
                   center = Offset(tickX, centerY),
                 )

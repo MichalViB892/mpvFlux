@@ -33,8 +33,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -90,39 +92,10 @@ fun PlaybackSpeedSheet(
       // Slider and +/- Buttons
 
         
-      // Calculate slider parameters
-      val minSpeed = speedPresets.firstOrNull() ?: 0.25f
-      val maxSpeed = speedPresets.lastOrNull() ?: 4.0f
-      
-      // Helper to map speed to linear slider value (0..presets.size-1)
-      fun speedToSliderProp(speed: Float): Float {
-        if (speedPresets.isEmpty()) return 0f
-        if (speed <= minSpeed) return 0f
-        if (speed >= maxSpeed) return (speedPresets.size - 1).toFloat()
-        
-        for (i in 0 until speedPresets.size - 1) {
-          val p1 = speedPresets[i]
-          val p2 = speedPresets[i + 1]
-          if (speed >= p1 && speed <= p2) {
-            val fraction = (speed - p1) / (p2 - p1)
-            return i + fraction
-          }
-        }
-        return 0f
-      }
-
-      // Helper to map slider value back to speed
-      fun sliderPropToSpeed(prop: Float): Float {
-        if (speedPresets.isEmpty()) return 1f
-        val index = prop.toInt()
-        val fraction = prop - index
-        
-        if (index >= speedPresets.size - 1) return speedPresets.last()
-        if (index < 0) return speedPresets.first()
-        
-        val p1 = speedPresets[index]
-        val p2 = speedPresets[index + 1]
-        return p1 + (p2 - p1) * fraction
+      // Stateful slider: created once, kept in sync when speed changes from the +/- buttons or presets
+      val sliderState = remember { SliderState(value = speed, trackRange = 0.1f..4.0f) }
+      LaunchedEffect(speed) {
+        if (sliderState.value != speed) sliderState.value = speed
       }
 
       // Speed Label and Value
@@ -154,14 +127,14 @@ fun PlaybackSpeedSheet(
         }
 
           Slider(
-            value = speed,
+            state = sliderState,
             onValueChange = {
-                // Snap to nearest 0.05
-               val snapped = (it * 20).roundToInt() / 20f
-               onSpeedChange(snapped)
+              // Snap to nearest 0.05
+              val snapped = (it * 20).roundToInt() / 20f
+              sliderState.value = snapped
+              onSpeedChange(snapped)
             },
-            valueRange = 0.1f..4.0f,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
           )
           
         RepeatingIconButton(
