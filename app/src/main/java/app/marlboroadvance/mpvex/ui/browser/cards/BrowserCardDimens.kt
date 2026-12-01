@@ -103,6 +103,30 @@ object BrowserCardMotion {
   /** Video thumbnail shape, locked so async loads never change the row height. */
   const val ThumbnailAspect: Float = 16f / 9f
 
+  /** Black scrim behind text drawn over a thumbnail (white text on it stays above 4.5:1). */
+  const val ScrimAlpha: Float = 0.6f
+
+  /** Fill of the unchecked selection circle over a thumbnail. */
+  const val SelectionCircleFillAlpha: Float = 0.35f
+
+  /** Dark tint over a selected thumbnail. */
+  const val SelectedScrimAlpha: Float = 0.25f
+
+  /** Track behind the thumbnail progress bar. */
+  const val ProgressTrackAlpha: Float = 0.4f
+
+  /** Thumbnail opacity once a video is marked watched. */
+  const val WatchedAlpha: Float = 0.6f
+
+  /** Fade-in of a loaded thumbnail. */
+  const val ThumbnailFadeMillis: Int = 300
+
+  /** Quick exit of the selection icon swap. */
+  const val ExitMillis: Int = 90
+
+  /** Start/end scale for selection badges and icon swaps. */
+  const val BadgeScale: Float = 0.6f
+
   /** Smallest touch target for tappable parts of a row. */
   val MinTouchTarget: Dp = 48.dp
 }

@@ -71,6 +71,9 @@ import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.domain.media.model.VideoFolder
 import app.marlboroadvance.mpvex.utils.storage.VideoScanUtils
 
+private val RingInset = 3.dp
+private val RingStroke = 2.dp
+
 @Immutable
 data class FolderCardSettings(
   val unlimitedNameLines: Boolean = false,
@@ -163,21 +166,21 @@ private fun FolderIconContainer(
     transitionSpec = { tween(durationMillis = BrowserCardMotion.SelectionMillis) },
     label = "folder_tile_color",
   ) { selected ->
-    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
+    if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
   }
   val iconTint by selectionTransition.animateColor(
     transitionSpec = { tween(durationMillis = BrowserCardMotion.SelectionMillis) },
     label = "folder_tile_icon_tint",
   ) { selected ->
-    if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+    if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
   }
   // Inset outline ring that fades in with the selection.
   val ringColor by selectionTransition.animateColor(
     transitionSpec = { tween(durationMillis = BrowserCardMotion.SelectionMillis) },
     label = "folder_tile_ring",
   ) { selected ->
-    val onPrimary = MaterialTheme.colorScheme.onPrimary
-    if (selected) onPrimary else onPrimary.copy(alpha = 0f)
+    val ring = MaterialTheme.colorScheme.onSecondaryContainer
+    if (selected) ring else ring.copy(alpha = 0f)
   }
   val selectLabel = stringResource(R.string.select)
   val tileShape = MaterialTheme.shapes.large
@@ -189,13 +192,15 @@ private fun FolderIconContainer(
       .clip(tileShape)
       .drawBehind {
         drawRect(tileColor)
-        val inset = 3.dp.toPx()
+        val inset = RingInset.toPx()
+        // Ring follows the tile's own corner, pulled in by the inset.
+        val ringRadius = tileShape.topStart.toPx(size, this) - inset
         drawRoundRect(
           color = ringColor,
           topLeft = Offset(inset, inset),
           size = Size(size.width - inset * 2, size.height - inset * 2),
-          cornerRadius = CornerRadius(13.dp.toPx()),
-          style = Stroke(width = 2.dp.toPx()),
+          cornerRadius = CornerRadius(ringRadius),
+          style = Stroke(width = RingStroke.toPx()),
         )
       }
       .combinedClickable(
@@ -217,11 +222,11 @@ private fun FolderIconContainer(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium,
           ),
-          initialScale = 0.6f,
+          initialScale = BrowserCardMotion.BadgeScale,
         )
-        val exit = fadeOut(tween(durationMillis = 90)) + scaleOut(
-          animationSpec = tween(durationMillis = 90),
-          targetScale = 0.6f,
+        val exit = fadeOut(tween(durationMillis = BrowserCardMotion.ExitMillis)) + scaleOut(
+          animationSpec = tween(durationMillis = BrowserCardMotion.ExitMillis),
+          targetScale = BrowserCardMotion.BadgeScale,
         )
         enter togetherWith exit
       },

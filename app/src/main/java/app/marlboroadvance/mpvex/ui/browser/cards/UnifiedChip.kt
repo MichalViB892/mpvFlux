@@ -14,6 +14,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.CircleShape
+import app.marlboroadvance.mpvex.ui.theme.spacing
+
+private val ChipMinHeightCompact = 22.dp
+private val ChipMinHeightMedium = 24.dp
+private val ChipMinHeightLarge = 32.dp
+private val ChipBorderWidth = 1.dp
 
 /** Chip sizes. At the default font size each matches the old fixed height; larger fonts make it taller. */
 enum class UnifiedChipSize { Compact, Medium, Large }
@@ -54,20 +61,21 @@ fun UnifiedChip(
     else -> colors.onSurfaceVariant
   }
   val border = if (isOutlined) {
-    BorderStroke(1.dp, colors.outlineVariant)
+    BorderStroke(ChipBorderWidth, colors.outlineVariant)
   } else null
 
   // A minimum height (instead of fixed vertical padding) keeps today's look at 1x font
   // and lets the chip grow with the text when the user picks a bigger font.
+  val spacing = MaterialTheme.spacing
   val horizontalPadding = when (size) {
-    UnifiedChipSize.Compact -> 8.dp
-    UnifiedChipSize.Medium -> 10.dp
-    UnifiedChipSize.Large -> 12.dp
+    UnifiedChipSize.Compact -> spacing.smaller
+    UnifiedChipSize.Medium -> spacing.smaller
+    UnifiedChipSize.Large -> spacing.small
   }
   val minHeight = when (size) {
-    UnifiedChipSize.Compact -> 22.dp
-    UnifiedChipSize.Medium -> 24.dp
-    UnifiedChipSize.Large -> 32.dp
+    UnifiedChipSize.Compact -> ChipMinHeightCompact
+    UnifiedChipSize.Medium -> ChipMinHeightMedium
+    UnifiedChipSize.Large -> ChipMinHeightLarge
   }
   val textStyle = when (size) {
     UnifiedChipSize.Compact -> MaterialTheme.typography.labelSmall
@@ -78,13 +86,13 @@ fun UnifiedChip(
   Surface(
     color = containerColor,
     contentColor = labelColor,
-    shape = MaterialTheme.shapes.extraLarge,
+    shape = CircleShape,
     border = border,
   ) {
     Box(
       modifier = Modifier
         .heightIn(min = minHeight)
-        .padding(horizontal = horizontalPadding, vertical = 2.dp),
+        .padding(horizontal = horizontalPadding, vertical = spacing.extraSmall / 2),
       contentAlignment = Alignment.Center,
     ) {
       Text(

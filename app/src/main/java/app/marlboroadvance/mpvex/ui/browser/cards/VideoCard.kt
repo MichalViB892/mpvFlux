@@ -5,6 +5,7 @@
 
 package app.marlboroadvance.mpvex.ui.browser.cards
 
+import app.marlboroadvance.mpvex.ui.theme.Spacing
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -331,6 +332,8 @@ fun VideoCard(
 /** Loads faster than this show no spinner and no fade-in. */
 private const val SpinnerDelayMs = 150L
 
+private val SelectionRingWidth = 2.dp
+
 /** Where a row sits in a run of consecutive video rows (Material 3 connected list). */
 enum class VideoCardGroupPosition { Single, First, Middle, Last }
 
@@ -355,7 +358,7 @@ private fun SelectionCircle(
 ) {
   val colors = MaterialTheme.colorScheme
   val fill by animateColorAsState(
-    targetValue = if (checked) colors.primary else Color.Black.copy(alpha = 0.35f),
+    targetValue = if (checked) colors.primary else Color.Black.copy(alpha = BrowserCardMotion.SelectionCircleFillAlpha),
     animationSpec = tween(BrowserCardMotion.SelectionMillis),
     label = "selection_fill",
   )
@@ -375,7 +378,7 @@ private fun SelectionCircle(
       .size(size)
       .drawBehind {
         drawCircle(fill)
-        val stroke = 2.dp.toPx()
+        val stroke = SelectionRingWidth.toPx()
         drawCircle(outline, radius = (this.size.minDimension - stroke) / 2f, style = Stroke(stroke))
       },
     contentAlignment = Alignment.Center,
@@ -423,18 +426,21 @@ private data class ThumbnailOverlayDimens(
   val pillHorizontalPadding: Dp,
 ) {
   companion object {
-    fun forWidth(width: Dp): ThumbnailOverlayDimens = when {
+    fun forWidth(width: Dp, spacing: Spacing): ThumbnailOverlayDimens = when {
       width < 136.dp -> ThumbnailOverlayDimens(
-        tier = ThumbnailTier.Small, inset = 4.dp, gap = 4.dp, badgeSize = 22.dp, badgeIconSize = 14.dp,
-        progressHeight = 4.dp, placeholderIconSize = 28.dp, pillHorizontalPadding = 6.dp,
+        tier = ThumbnailTier.Small, inset = spacing.extraSmall, gap = spacing.extraSmall,
+        badgeSize = 22.dp, badgeIconSize = 14.dp,
+        progressHeight = 4.dp, placeholderIconSize = 28.dp, pillHorizontalPadding = spacing.smaller,
       )
       width < 208.dp -> ThumbnailOverlayDimens(
-        tier = ThumbnailTier.Regular, inset = 6.dp, gap = 6.dp, badgeSize = 26.dp, badgeIconSize = 16.dp,
-        progressHeight = 5.dp, placeholderIconSize = 32.dp, pillHorizontalPadding = 8.dp,
+        tier = ThumbnailTier.Regular, inset = spacing.smaller, gap = spacing.extraSmall,
+        badgeSize = 26.dp, badgeIconSize = 16.dp,
+        progressHeight = 5.dp, placeholderIconSize = 32.dp, pillHorizontalPadding = spacing.smaller,
       )
       else -> ThumbnailOverlayDimens(
-        tier = ThumbnailTier.Large, inset = 8.dp, gap = 8.dp, badgeSize = 32.dp, badgeIconSize = 20.dp,
-        progressHeight = 6.dp, placeholderIconSize = 40.dp, pillHorizontalPadding = 10.dp,
+        tier = ThumbnailTier.Large, inset = spacing.smaller, gap = spacing.smaller,
+        badgeSize = 32.dp, badgeIconSize = 20.dp,
+        progressHeight = 6.dp, placeholderIconSize = 40.dp, pillHorizontalPadding = spacing.small,
       )
     }
   }
@@ -460,7 +466,10 @@ private fun ThumbnailPill(
       style = baseStyle.copy(fontFeatureSettings = "tnum"),
       fontWeight = FontWeight.SemiBold,
       maxLines = 1,
-      modifier = Modifier.padding(horizontal = overlay.pillHorizontalPadding, vertical = 2.dp),
+      modifier = Modifier.padding(
+        horizontal = overlay.pillHorizontalPadding,
+        vertical = MaterialTheme.spacing.extraSmall / 2,
+      ),
     )
   }
 }
@@ -502,7 +511,8 @@ fun VideoThumbnail(
         ),
       contentAlignment = Alignment.Center,
     ) {
-      val overlay = remember(maxWidth) { ThumbnailOverlayDimens.forWidth(maxWidth) }
+      val spacing = MaterialTheme.spacing
+      val overlay = remember(maxWidth, spacing) { ThumbnailOverlayDimens.forWidth(maxWidth, spacing) }
       val thumbWidthPx = with(density) { maxWidth.roundToPx() }
       // Request a size rounded up to a 64px step, so tiny layout changes don't trigger
       // a new decode, but a real change (rotation, unfolding) does.
@@ -547,7 +557,7 @@ fun VideoThumbnail(
       // Step 3.2 — Animate alpha on the Image
       val imageAlpha by animateFloatAsState(
         targetValue = if (thumbnailVisible) 1f else 0f,
-        animationSpec = if (instantReveal) snap() else tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        animationSpec = if (instantReveal) snap() else tween(durationMillis = BrowserCardMotion.ThumbnailFadeMillis, easing = FastOutSlowInEasing),
         label = "thumbnail_fade"
       )
       // imageAlpha changes every frame of the fade. Composition only needs to know whether the
@@ -612,7 +622,7 @@ fun VideoThumbnail(
             contentDescription = null,
             modifier = Modifier
               .matchParentSize()
-              .graphicsLayer { alpha = imageAlpha * (if (isWatched) 0.6f else 1f) },
+              .graphicsLayer { alpha = imageAlpha * (if (isWatched) BrowserCardMotion.WatchedAlpha else 1f) },
             contentScale = if (isPortrait) ContentScale.Fit else ContentScale.Crop,
           )
         } else if (!isLoading || loadFailed) {
@@ -636,7 +646,7 @@ fun VideoThumbnail(
         progressPercentage != null && progressPercentage > 0f && showProgressBar && !isWatched && video.duration > 0
       // Selected: a light dark tint over the image so the choice reads at a glance.
       val selectedScrimAlpha by animateFloatAsState(
-        targetValue = if (isSelected) 0.25f else 0f,
+        targetValue = if (isSelected) BrowserCardMotion.SelectedScrimAlpha else 0f,
         animationSpec = tween(BrowserCardMotion.SelectionMillis),
         label = "selection_scrim",
       )
@@ -651,11 +661,12 @@ fun VideoThumbnail(
       // Shown when either flag is set, so the long-pressed row appears already checked.
       AnimatedVisibility(
         visible = inSelectionMode || isSelected,
-        enter = fadeIn(tween(150)) + scaleIn(
+        enter = fadeIn(tween(BrowserCardMotion.SelectionMillis)) + scaleIn(
           spring(dampingRatio = Spring.DampingRatioNoBouncy),
-          initialScale = 0.6f,
+          initialScale = BrowserCardMotion.BadgeScale,
         ),
-        exit = fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.6f),
+        exit = fadeOut(tween(BrowserCardMotion.SelectionMillis)) +
+          scaleOut(tween(BrowserCardMotion.SelectionMillis), targetScale = BrowserCardMotion.BadgeScale),
         modifier = Modifier
           .align(Alignment.TopEnd)
           .padding(overlay.inset),
@@ -716,7 +727,7 @@ fun VideoThumbnail(
           if (hasDuration) {
             ThumbnailPill(
               text = video.durationFormatted,
-              container = Color.Black.copy(alpha = 0.72f),
+              container = Color.Black.copy(alpha = BrowserCardMotion.ScrimAlpha),
               content = Color.White,
               overlay = overlay,
             )
@@ -729,7 +740,7 @@ fun VideoThumbnail(
                 .height(overlay.progressHeight)
                 .clip(CircleShape),
               color = MaterialTheme.colorScheme.primary,
-              trackColor = Color.White.copy(alpha = 0.4f),
+              trackColor = Color.White.copy(alpha = BrowserCardMotion.ProgressTrackAlpha),
               strokeCap = StrokeCap.Round,
               gapSize = 0.dp,
               drawStopIndicator = {},
@@ -793,8 +804,8 @@ fun VideoMetadataChips(
   // One row of pills, the same chips as the folder card; wraps on narrow screens.
   FlowRow(
     modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
-    verticalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
   ) {
     qualityLabel?.let { UnifiedChip(text = it, isAccent = true, compact = true) }
     resolutionLabel?.let { UnifiedChip(text = it, compact = true) }
