@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.preferences
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -238,7 +239,7 @@ object GesturePreferencesScreen : Screen {
                     Text(
                       text = annotatedString,
                       style = MaterialTheme.typography.bodyMedium,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                      color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                   },
                 )
@@ -355,7 +356,7 @@ object GesturePreferencesScreen : Screen {
                     Text(
                       text = annotated,
                       style = MaterialTheme.typography.bodyMedium,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                      color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                   },
                 )
@@ -374,7 +375,7 @@ object GesturePreferencesScreen : Screen {
           Column {
             Text(text = stringResource(R.string.dialog_custom_seek_duration),
               style = MaterialTheme.typography.bodyMedium,
-              modifier = Modifier.padding(bottom = 16.dp),
+              modifier = Modifier.padding(bottom = MaterialTheme.spacing.medium),
             )
             OutlinedTextField(
               value = customSeekValue,

@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.states
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -51,7 +52,7 @@ fun EmptyState(
         .fillMaxWidth()
         .verticalScroll(rememberScrollState())
         .heightIn(min = minContentHeight)
-        .padding(horizontal = 32.dp)
+        .padding(horizontal = MaterialTheme.spacing.larger)
         .padding(bottom = bottomPadding),
       verticalArrangement = Arrangement.Center,
       horizontalAlignment = Alignment.CenterHorizontally,
@@ -70,11 +71,11 @@ fun EmptyState(
           Icon(
             imageVector = icon,
             contentDescription = null, // Decorative; the title below is read instead.
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(MaterialTheme.spacing.large),
           )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
 
         // Title and message are announced as one element by TalkBack.
         Column(
@@ -88,7 +89,7 @@ fun EmptyState(
             color = MaterialTheme.colorScheme.onSurface,
           )
 
-          Spacer(modifier = Modifier.height(8.dp))
+          Spacer(modifier = Modifier.height(MaterialTheme.spacing.smaller))
 
           Text(
             text = message,
@@ -99,7 +100,7 @@ fun EmptyState(
         }
 
         if (action != null) {
-          Spacer(modifier = Modifier.height(24.dp))
+          Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
           action()
         }
       }

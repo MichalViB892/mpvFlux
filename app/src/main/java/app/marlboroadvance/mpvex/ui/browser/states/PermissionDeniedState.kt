@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.states
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
@@ -50,7 +51,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
 
 // ExperimentalMaterial3ExpressiveApi is already opted in project-wide via build.gradle.kts.
@@ -74,7 +74,7 @@ fun PermissionDeniedState(
       modifier =
         Modifier
           .fillMaxSize()
-          .padding(horizontal = 32.dp)
+          .padding(horizontal = MaterialTheme.spacing.larger)
           .verticalScroll(rememberScrollState()),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
@@ -102,11 +102,10 @@ fun PermissionDeniedState(
         text = stringResource(R.string.storage_access_required_title),
         style = MaterialTheme.typography.headlineLargeEmphasized,
         textAlign = TextAlign.Center,
-        color = colors.onSurface,
-        lineHeight = 40.sp
+        color = colors.onSurface
       )
 
-      Spacer(modifier = Modifier.height(16.dp))
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
       // Description
       Text(
@@ -114,7 +113,6 @@ fun PermissionDeniedState(
         style = MaterialTheme.typography.bodyLarge,
         color = colors.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        lineHeight = 24.sp
       )
 
       Spacer(modifier = Modifier.height(48.dp))
@@ -148,7 +146,7 @@ fun PermissionDeniedState(
         )
       }
 
-      Spacer(modifier = Modifier.height(12.dp))
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
       // Why is this needed?
       FilledTonalButton(
@@ -172,7 +170,7 @@ fun PermissionDeniedState(
         )
       }
 
-      Spacer(modifier = Modifier.height(32.dp))
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.larger))
     }
   }
 
@@ -210,7 +208,7 @@ fun PermissionDeniedState(
             Modifier
               .heightIn(max = 400.dp)
               .verticalScroll(rememberScrollState()),
-          verticalArrangement = Arrangement.spacedBy(12.dp),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         ) {
           Text(
             text = stringResource(R.string.perm_why_history),

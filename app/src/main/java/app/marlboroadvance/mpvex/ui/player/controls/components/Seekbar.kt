@@ -279,7 +279,7 @@ fun VideoTimer(
                 .wrapContentHeight()
                 .playerGlass(shape, hideBackground)
                 .then(if (onClick != null) Modifier.indication(interactionSource, ripple()) else Modifier)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = MaterialTheme.spacing.small, vertical = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
             // Clean M3 label type with tabular numerals so digits don't jitter as they tick.
@@ -687,9 +687,9 @@ internal fun SeekBubble(
         }.then(popModifier),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
         ) {
             Text(
                 text = Utils.prettyTime(position.toInt()) + (chapterName?.let { " · $it" } ?: ""),

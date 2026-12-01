@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -38,11 +39,11 @@ fun CopyOrMoveSheet(
   if (!isOpen) return
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
   ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-    Column(modifier = Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+    Column(modifier = Modifier.navigationBarsPadding().padding(bottom = MaterialTheme.spacing.medium)) {
       Text(
         text = pluralStringResource(R.plurals.selection_send_to_folder_title, itemCount, itemCount),
         style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.large, vertical = MaterialTheme.spacing.smaller),
       )
       ListItem(
         headlineContent = { Text(stringResource(R.string.copy_to)) },

@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,7 +46,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -83,9 +82,8 @@ fun SpeedControlSlider(
   val currentIndex = matchedIndex.coerceAtLeast(0)
 
   val primaryColor = MaterialTheme.colorScheme.primary
-  val onSurfaceColor = MaterialTheme.colorScheme.onSurface
-  val dimColor = remember(onSurfaceColor) { onSurfaceColor.copy(alpha = 0.7f) }
-  val trackColor = remember(onSurfaceColor) { onSurfaceColor.copy(alpha = 0.35f) }
+  val dimColor = MaterialTheme.colorScheme.onSurfaceVariant
+  val trackColor = MaterialTheme.colorScheme.outlineVariant
   // Use a Surface with less rounded corners instead of CircleShape
   Surface(
     shape = MaterialTheme.shapes.medium,
@@ -95,7 +93,7 @@ fun SpeedControlSlider(
     shadowElevation = 0.dp,
     border = BorderStroke(
       1.dp,
-      MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+      MaterialTheme.colorScheme.outlineVariant,
     ),
     modifier = modifier.animateContentSize(),
   ) {
@@ -108,7 +106,7 @@ fun SpeedControlSlider(
     ) {
       Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
       ) {
             // Speed labels - compact version
             Row(
@@ -121,7 +119,7 @@ fun SpeedControlSlider(
                   val isCurrentSpeed = index == matchedIndex
                   Text(
                     text = speedControlLabels[index],
-                    fontSize = if (isCurrentSpeed) 13.sp else 10.sp,
+                    style = if (isCurrentSpeed) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelSmall,
                     fontWeight = if (isCurrentSpeed) FontWeight.Bold else FontWeight.Normal,
                     color = if (isCurrentSpeed) primaryColor else dimColor,
                   )
@@ -182,10 +180,9 @@ fun SpeedControlSlider(
           )
           Text(
             text = "${currentSpeed.format()}x Speed Playing",
-            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 4.dp),
+            modifier = Modifier.padding(start = MaterialTheme.spacing.extraSmall),
           )
         }
       }
@@ -211,11 +208,11 @@ fun CompactSpeedIndicator(
     modifier = modifier
       .background(
         color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
-        shape = RoundedCornerShape(100.dp)
+        shape = CircleShape
       )
       .border(
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-        shape = RoundedCornerShape(100.dp)
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = CircleShape
       )
       .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small)
   ) {
@@ -227,10 +224,9 @@ fun CompactSpeedIndicator(
     )
     Text(
       text = "${currentSpeed.format()}x",
-      fontSize = 14.sp,
       fontWeight = FontWeight.Bold,
       style = MaterialTheme.typography.bodyLarge,
-      modifier = Modifier.padding(start = 4.dp),
+      modifier = Modifier.padding(start = MaterialTheme.spacing.extraSmall),
       color = MaterialTheme.colorScheme.onSurface // Explicitly set color
     )
   }

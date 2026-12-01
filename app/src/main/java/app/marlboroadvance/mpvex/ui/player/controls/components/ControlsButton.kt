@@ -103,7 +103,7 @@ fun ControlsButton(
 
     val containerColor = when {
         hideBackground || !enabled -> Color.Transparent
-        type == ControlsButtonType.Filled -> MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
+        type == ControlsButtonType.Filled -> MaterialTheme.colorScheme.primary
         type == ControlsButtonType.Tonal -> playerGlassFill()
         else -> Color.Transparent
     }

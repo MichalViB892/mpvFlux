@@ -54,7 +54,7 @@ fun UnifiedChip(
     else -> colors.onSurfaceVariant
   }
   val border = if (isOutlined) {
-    BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f))
+    BorderStroke(1.dp, colors.outlineVariant)
   } else null
 
   // A minimum height (instead of fixed vertical padding) keeps today's look at 1x font

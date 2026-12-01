@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.player.controls.components
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.ui.res.vectorResource
 import app.marlboroadvance.mpvex.R
 import androidx.compose.animation.AnimatedContent
@@ -120,10 +121,10 @@ fun VerticalSlider(
     if (label != null) {
       Box(
         modifier = Modifier
-          .padding(bottom = 8.dp)
+          .padding(bottom = MaterialTheme.spacing.smaller)
           .clip(CircleShape)
           .background(capsuleColor)
-          .padding(horizontal = 10.dp, vertical = 4.dp),
+          .padding(horizontal = 10.dp, vertical = MaterialTheme.spacing.extraSmall),
         contentAlignment = Alignment.Center,
       ) {
         Text(

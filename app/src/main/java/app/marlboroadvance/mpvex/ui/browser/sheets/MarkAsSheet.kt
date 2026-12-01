@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.sheets
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,10 +68,10 @@ fun MarkAsSheet(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 16.dp)
-        .padding(bottom = 32.dp),
+        .padding(horizontal = MaterialTheme.spacing.medium)
+        .padding(bottom = MaterialTheme.spacing.larger),
     ) {
-      Column(modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 16.dp)) {
+      Column(modifier = Modifier.padding(start = MaterialTheme.spacing.smaller, end = MaterialTheme.spacing.smaller, bottom = MaterialTheme.spacing.medium)) {
         Text(
           text = stringResource(R.string.mark_as_title),
           style = MaterialTheme.typography.headlineSmallEmphasized,
@@ -210,10 +211,10 @@ private fun MarkOptionRow(
   ) {
     Row(
       modifier = Modifier
-        .padding(horizontal = 16.dp, vertical = 14.dp)
+        .padding(horizontal = MaterialTheme.spacing.medium, vertical = 14.dp)
         .alpha(if (option.enabled) 1f else 0.38f),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(16.dp),
+      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       Surface(
         shape = CircleShape,

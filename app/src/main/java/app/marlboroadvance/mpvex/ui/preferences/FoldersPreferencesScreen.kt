@@ -70,6 +70,7 @@ import app.marlboroadvance.mpvex.ui.browser.components.BrowserTopBar
 import app.marlboroadvance.mpvex.ui.browser.selection.SelectionState
 import app.marlboroadvance.mpvex.ui.browser.states.EmptyState
 import app.marlboroadvance.mpvex.ui.utils.LocalBackStack
+import app.marlboroadvance.mpvex.ui.theme.Alpha
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.ui.utils.readableContentWidth
 import kotlinx.coroutines.Dispatchers
@@ -351,7 +352,7 @@ private fun AddFolderBottomSheet(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 24.dp, vertical = 8.dp)
+        .padding(horizontal = MaterialTheme.spacing.large, vertical = MaterialTheme.spacing.smaller)
         .navigationBarsPadding(),
     ) {
       Row(
@@ -426,14 +427,14 @@ private fun AddFolderBottomSheet(
             tint = if (selectionState.isInSelectionMode && !isLoading) {
               MaterialTheme.colorScheme.primary
             } else {
-              MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+              MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.disabled)
             },
             modifier = Modifier.size(32.dp)
           )
         }
       }
 
-      Spacer(modifier = Modifier.height(24.dp))
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
 
       if (isLoading) {
         Box(
@@ -458,7 +459,7 @@ private fun AddFolderBottomSheet(
           modifier = Modifier
             .fillMaxWidth()
             .height(400.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp)
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)
         ) {
           items(availableFolders) { folder ->
             Surface(
@@ -469,7 +470,7 @@ private fun AddFolderBottomSheet(
                 Row(
                   modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                    .padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.small),
                   verticalAlignment = Alignment.CenterVertically,
                 ) {
                   Checkbox(
@@ -478,7 +479,7 @@ private fun AddFolderBottomSheet(
                       selectionState = selectionState.toggle(folder.path)
                     },
                   )
-                  Column(modifier = Modifier.padding(start = 12.dp)) {
+                  Column(modifier = Modifier.padding(start = MaterialTheme.spacing.small)) {
                     Text(
                       text = folder.name,
                       style = MaterialTheme.typography.titleMediumEmphasized

@@ -5,6 +5,7 @@
 
 package app.marlboroadvance.mpvex.ui.mediainfo
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -355,10 +356,10 @@ private fun MediaInfoLoading() {
 
   // Placeholders shaped like the content that's coming: chips, a summary card, then sections.
   Column(
-    modifier = Modifier.fillMaxSize().padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(16.dp),
+    modifier = Modifier.fillMaxSize().padding(MaterialTheme.spacing.medium),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
   ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
       repeat(4) { SkeletonBlock(Modifier.width(72.dp).height(32.dp), 16.dp, progress) }
     }
     SkeletonBlock(Modifier.fillMaxWidth().height(96.dp), 28.dp, progress)
@@ -368,7 +369,7 @@ private fun MediaInfoLoading() {
 
 @Composable
 private fun SkeletonSection(progress: State<Float>) {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
     SkeletonBlock(Modifier.width(120.dp).height(16.dp), 8.dp, progress)
     repeat(3) { SkeletonBlock(Modifier.fillMaxWidth().height(56.dp), 20.dp, progress) }
   }
@@ -398,7 +399,7 @@ private fun SkeletonBlock(modifier: Modifier, radius: Dp, progress: State<Float>
 @Composable
 private fun MediaInfoError(message: String?, onRetry: () -> Unit) {
   Column(
-    modifier = Modifier.fillMaxSize().padding(32.dp),
+    modifier = Modifier.fillMaxSize().padding(MaterialTheme.spacing.larger),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
   ) {
@@ -417,14 +418,14 @@ private fun MediaInfoError(message: String?, onRetry: () -> Unit) {
         tint = MaterialTheme.colorScheme.onErrorContainer,
       )
     }
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(MaterialTheme.spacing.large))
     Text(
       text = stringResource(R.string.media_info_error_title),
       style = MaterialTheme.typography.titleLargeEmphasized,
       textAlign = TextAlign.Center,
     )
     if (!message.isNullOrBlank()) {
-      Spacer(Modifier.height(8.dp))
+      Spacer(Modifier.height(MaterialTheme.spacing.smaller))
       Text(
         text = message,
         style = MaterialTheme.typography.bodyMedium,
@@ -432,7 +433,7 @@ private fun MediaInfoError(message: String?, onRetry: () -> Unit) {
         textAlign = TextAlign.Center,
       )
     }
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(MaterialTheme.spacing.large))
     Button(onClick = onRetry) {
       Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
       Spacer(Modifier.size(ButtonDefaults.IconSpacing))

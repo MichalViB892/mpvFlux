@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.recentlyplayed
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -430,7 +431,7 @@ private fun RecentItemsContent(
         LazyColumn(
           state = listState,
           modifier = Modifier.fillMaxSize().readableContentWidth(),
-          contentPadding = PaddingValues(top = 8.dp, start = 8.dp, end = 8.dp, bottom = bottomPadding),
+          contentPadding = PaddingValues(top = MaterialTheme.spacing.smaller, start = MaterialTheme.spacing.smaller, end = MaterialTheme.spacing.smaller, bottom = bottomPadding),
           // Consecutive videos join into one group (2dp gaps); playlist cards add their own spacing.
           verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
@@ -491,7 +492,7 @@ private fun RecentItemsContent(
                 FolderCard(
                    folder = folderModel,
                    settings = folderCardSettings,
-                   modifier = Modifier.padding(vertical = 4.dp),
+                   modifier = Modifier.padding(vertical = MaterialTheme.spacing.extraSmall),
                    isSelected = isSelected,
                    onClick = {
                     if (selectionManager.isInSelectionMode) selectionManager.toggle(item)

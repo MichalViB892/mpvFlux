@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -115,9 +116,9 @@ fun AddToPlaylistDialog(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 24.dp)
-        .padding(bottom = 32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+        .padding(horizontal = MaterialTheme.spacing.large)
+        .padding(bottom = MaterialTheme.spacing.larger),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       // Header Section
       Row(
@@ -149,7 +150,7 @@ fun AddToPlaylistDialog(
           contentDescription = null,
           modifier = Modifier.size(20.dp),
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(MaterialTheme.spacing.smaller))
         Text(
           text = stringResource(R.string.create_new_playlist),
           fontWeight = FontWeight.Medium,
@@ -166,8 +167,8 @@ fun AddToPlaylistDialog(
 
         LazyColumn(
           modifier = Modifier.heightIn(max = 400.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-          contentPadding = PaddingValues(vertical = 4.dp),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+          contentPadding = PaddingValues(vertical = MaterialTheme.spacing.extraSmall),
         ) {
           items(playlists, key = { it.id }) { playlist ->
             PlaylistItemCard(
@@ -215,7 +216,7 @@ private fun PlaylistItemCard(
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(16.dp),
+        .padding(MaterialTheme.spacing.medium),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Icon(
@@ -224,7 +225,7 @@ private fun PlaylistItemCard(
         modifier = Modifier.size(40.dp),
         tint = MaterialTheme.colorScheme.primary,
       )
-      Spacer(modifier = Modifier.width(12.dp))
+      Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
       Column(
         modifier = Modifier.weight(1f),
       ) {
@@ -255,15 +256,15 @@ private fun EmptyPlaylistsMessage() {
     modifier = Modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.medium,
     colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+      containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
     ),
   ) {
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(24.dp),
+        .padding(MaterialTheme.spacing.large),
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
     ) {
       Icon(
         imageVector = Icons.AutoMirrored.Outlined.PlaylistAdd,
@@ -332,9 +333,9 @@ private fun CreatePlaylistDialog(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 24.dp)
-        .padding(bottom = 32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+        .padding(horizontal = MaterialTheme.spacing.large)
+        .padding(bottom = MaterialTheme.spacing.larger),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       // Header Section
       Row(

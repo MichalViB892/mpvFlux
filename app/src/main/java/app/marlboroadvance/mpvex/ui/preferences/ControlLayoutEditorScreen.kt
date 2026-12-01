@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.Alpha
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
@@ -201,7 +202,7 @@ data class ControlLayoutEditorScreen(
                 Text(
                         text = stringResource(R.string.control_layout_reorder_hint),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = MaterialTheme.spacing.medium, start = MaterialTheme.spacing.extraSmall)
                     )
               }
@@ -212,7 +213,7 @@ data class ControlLayoutEditorScreen(
                            modifier = Modifier.fillMaxWidth().height(160.dp),
                            shape = MaterialTheme.shapes.extraLarge,
                            color = preferenceCardColor(),
-                           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                        ) {
                            Column(
                                modifier = Modifier.fillMaxSize(),
@@ -223,7 +224,7 @@ data class ControlLayoutEditorScreen(
                                    imageVector = Icons.Outlined.AddCircle,
                                    contentDescription = null,
                                    modifier = Modifier.size(48.dp).padding(bottom = MaterialTheme.spacing.small),
-                                   tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                                   tint = MaterialTheme.colorScheme.onSurfaceVariant
                                )
                                Text(
                                     text = stringResource(R.string.region_empty),
@@ -233,7 +234,7 @@ data class ControlLayoutEditorScreen(
                                Text(
                                     text = stringResource(R.string.region_empty_hint),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                )
                            }
                        }
@@ -303,7 +304,7 @@ data class ControlLayoutEditorScreen(
                                   enabled = isEnabled,
                                   onClick = { selectedButtons = selectedButtons + button },
                                   badgeIcon = Icons.Outlined.AddCircle,
-                                  badgeColor = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                                  badgeColor = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.disabled),
                               )
                           }
                           
@@ -332,7 +333,7 @@ private fun IconsLegend() {
         modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.larger),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = preferenceCardColor()),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
@@ -359,7 +360,7 @@ private fun IconsLegend() {
                         
                         Surface(
                             shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
                             modifier = Modifier.size(32.dp)
                         ) {
                             Icon(

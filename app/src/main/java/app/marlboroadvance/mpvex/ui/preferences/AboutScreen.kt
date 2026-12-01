@@ -247,7 +247,7 @@ object AboutScreen : Screen {
           Text(
             text = stringResource(R.string.about_forked_from),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier
               .fillMaxWidth()
@@ -274,7 +274,7 @@ object AboutScreen : Screen {
           Brush.verticalGradient(
             colors = listOf(
               colors.primaryContainer,
-              colors.tertiaryContainer.copy(alpha = 0.55f),
+              colors.tertiaryContainer,
             ),
           ),
         )
@@ -312,7 +312,7 @@ object AboutScreen : Screen {
         Text(
           text = stringResource(R.string.about_description),
           style = MaterialTheme.typography.bodyMedium,
-          color = colors.onPrimaryContainer.copy(alpha = 0.85f),
+          color = colors.onPrimaryContainer,
           textAlign = TextAlign.Center,
         )
       }
@@ -442,7 +442,7 @@ object AboutScreen : Screen {
         Text(
           text = subtitle,
           style = MaterialTheme.typography.bodySmall,
-          color = contentColor.copy(alpha = 0.8f),
+          color = contentColor,
         )
       }
     }
@@ -461,7 +461,7 @@ object AboutScreen : Screen {
           if (index != links.lastIndex) {
             HorizontalDivider(
               modifier = Modifier.padding(start = 72.dp, end = MaterialTheme.spacing.medium),
-              color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+              color = MaterialTheme.colorScheme.outlineVariant,
             )
           }
         }

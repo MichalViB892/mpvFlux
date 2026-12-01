@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.preferences.components
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -136,11 +137,11 @@ private fun LanguageOption(
       .fillMaxWidth()
       .clip(CircleShape)
       .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-      .padding(horizontal = 4.dp, vertical = 6.dp),
+      .padding(horizontal = MaterialTheme.spacing.extraSmall, vertical = 6.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     RadioButton(selected = selected, onClick = null)
-    Column(modifier = Modifier.padding(start = 12.dp)) {
+    Column(modifier = Modifier.padding(start = MaterialTheme.spacing.small)) {
       Text(
         text = label,
         style = MaterialTheme.typography.bodyLarge,

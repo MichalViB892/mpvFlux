@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.ui.theme.AppTheme
 
 /**
@@ -79,13 +80,13 @@ fun ThemePicker(
       text = stringResource(R.string.pref_appearance_theme_picker_label),
       style = MaterialTheme.typography.labelLarge,
       color = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+      modifier = Modifier.padding(start = MaterialTheme.spacing.medium, end = MaterialTheme.spacing.medium, bottom = MaterialTheme.spacing.smaller),
     )
 
     LazyRow(
       modifier = Modifier.fillMaxWidth(),
       state = listState,
-      contentPadding = PaddingValues(horizontal = 16.dp),
+      contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.medium),
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       items(themes, key = { it.name }) { theme ->
@@ -160,14 +161,14 @@ private fun ThemeSwatchCard(
     border = BorderStroke(borderWidth, borderColor),
   ) {
     Column(
-      modifier = Modifier.padding(12.dp),
+      modifier = Modifier.padding(MaterialTheme.spacing.small),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Box(
         modifier = Modifier
           .fillMaxWidth()
           .height(32.dp)
-          .background(colors.primary, RoundedCornerShape(12.dp)),
+          .background(colors.primary, MaterialTheme.shapes.medium),
         contentAlignment = Alignment.Center,
       ) {
         // Scale and fade driven by an animated value (no scoped AnimatedVisibility overloads).

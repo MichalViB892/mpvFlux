@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.player.controls.components
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.Icon
@@ -72,12 +72,12 @@ fun AudioOnlyBackdrop(
 
     Column(
       horizontalAlignment = Alignment.CenterHorizontally,
-      modifier = Modifier.padding(horizontal = 32.dp),
+      modifier = Modifier.padding(horizontal = MaterialTheme.spacing.larger),
     ) {
       // The centre play/pause button sits over the artwork when controls are shown.
       Surface(
         modifier = Modifier.size(artSize),
-        shape = RoundedCornerShape(32.dp),
+        shape = MaterialTheme.shapes.extraLargeIncreased,
         color = colors.primaryContainer,
         tonalElevation = 0.dp,
         shadowElevation = 12.dp,
@@ -104,8 +104,8 @@ fun AudioOnlyBackdrop(
       }
 
       if (pills.isNotEmpty()) {
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(MaterialTheme.spacing.small))
+        Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
           pills.forEach { label ->
             Surface(
               shape = CircleShape,
@@ -115,7 +115,7 @@ fun AudioOnlyBackdrop(
               Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = 6.dp),
               )
             }
           }

@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -130,8 +131,8 @@ fun FolderPickerDialog(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 24.dp)
-        .padding(bottom = 32.dp),
+        .padding(horizontal = MaterialTheme.spacing.large)
+        .padding(bottom = MaterialTheme.spacing.larger),
       verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
       // Modern Header Section
@@ -183,7 +184,7 @@ fun FolderPickerDialog(
       // Modern Navigation Icon Bar
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
       ) {
         if (selectedPath != null) {
           FilledTonalIconButton(
@@ -224,7 +225,7 @@ fun FolderPickerDialog(
         modifier = Modifier
           .fillMaxWidth()
           .height(300.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
       ) {
         if (showStorageRoot) {
           items(storageVolumes, key = { StorageVolumeUtils.getVolumePath(it) ?: it.hashCode() }) { volume ->
@@ -251,7 +252,7 @@ fun FolderPickerDialog(
                 text = stringResource(R.string.no_subfolders),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(MaterialTheme.spacing.medium),
               )
             }
           }
@@ -283,8 +284,8 @@ private fun StorageVolumeItem(
     modifier = Modifier
       .fillMaxWidth()
       .clickable(onClick = onClick)
-      .padding(vertical = 12.dp),
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
+      .padding(vertical = MaterialTheme.spacing.small),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Icon(
@@ -317,7 +318,7 @@ private fun FolderItem(
       .fillMaxWidth()
       .clickable(onClick = onClick)
       .padding(vertical = 10.dp),
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Icon(
@@ -349,7 +350,7 @@ private fun CreateFolderDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(R.string.dialog_create_folder_title), fontWeight = FontWeight.Bold) },
     text = {
-      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
         OutlinedTextField(
           value = folderName,
           onValueChange = {

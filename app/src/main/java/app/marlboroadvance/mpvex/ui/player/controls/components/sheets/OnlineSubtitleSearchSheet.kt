@@ -119,20 +119,20 @@ fun OnlineSubtitleSearchSheet(
             modifier = Modifier
               .fillMaxWidth()
               .padding(horizontal = MaterialTheme.spacing.medium)
-              .padding(bottom = 4.dp),
+              .padding(bottom = MaterialTheme.spacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically
           ) {
             Icon(
               Icons.Default.AutoFixHigh,
               contentDescription = null,
               modifier = Modifier.size(14.dp),
-              tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+              tint = MaterialTheme.colorScheme.primary
             )
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(MaterialTheme.spacing.extraSmall))
             Text(
               text = detectedInfo,
               style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
               maxLines = 1,
               modifier = Modifier.basicMarquee()
             )
@@ -145,7 +145,7 @@ fun OnlineSubtitleSearchSheet(
           },
           modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.smaller),
           placeholder = { Text(stringResource(R.string.pref_subtitles_search_online)) },
           leadingIcon = {
             IconButton(onClick = { 
@@ -166,7 +166,7 @@ fun OnlineSubtitleSearchSheet(
               }
               if (isSearching || isDownloading || isSearchingMedia) {
                 LoadingIndicator(modifier = Modifier.size(24.dp))
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(MaterialTheme.spacing.smaller))
               }
 
               // Verified Only Toggle
@@ -199,7 +199,7 @@ fun OnlineSubtitleSearchSheet(
             }
             keyboardController?.hide()
           }),
-          shape = RoundedCornerShape(12.dp),
+          shape = MaterialTheme.shapes.medium,
           colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent,
@@ -231,7 +231,7 @@ fun OnlineSubtitleSearchSheet(
                   }
                 )
                 if (index < mediaSearchResults.size - 1) {
-                  HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                  HorizontalDivider(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium))
                 }
               }
             }
@@ -298,7 +298,7 @@ fun OnlineSubtitleSearchSheet(
         OnlineSubtitleItem.Divider -> {
             HorizontalDivider(
               modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
-              color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+              color = MaterialTheme.colorScheme.outlineVariant
             )
         }
       }
@@ -317,12 +317,12 @@ fun WyzieSubtitleRow(
         modifier = modifier.fillMaxWidth().clickable { onDownload() },
         shape = MaterialTheme.shapes.medium,
         color = if (subtitle.isHashMatch) 
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f) 
+            MaterialTheme.colorScheme.secondaryContainer 
         else 
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+            MaterialTheme.colorScheme.surfaceContainerHighest
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(MaterialTheme.spacing.small),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -376,7 +376,7 @@ fun TmdbResultRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(16.dp),
+            .padding(MaterialTheme.spacing.medium),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column {
@@ -384,7 +384,7 @@ fun TmdbResultRow(
                 text = result.title,
                 style = MaterialTheme.typography.bodyLargeEmphasized
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
             Text(
                 text = "${result.mediaType.uppercase()} ${result.releaseYear ?: ""}".trim(),
                 style = MaterialTheme.typography.bodyMedium,
@@ -411,13 +411,13 @@ fun SeriesDetailsSection(
             .fillMaxWidth()
             .padding(horizontal = MaterialTheme.spacing.medium)
             .padding(bottom = MaterialTheme.spacing.small),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(modifier = Modifier.padding(MaterialTheme.spacing.small)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)
             ) {
                 Text(
                     text = tvShow.name,
@@ -432,9 +432,9 @@ fun SeriesDetailsSection(
                 Box {
                   FilledTonalButton(
                       onClick = { seasonDropdownExpanded.value = true },
-                      contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                      contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.small, vertical = 0.dp),
                       modifier = Modifier.height(38.dp),
-                      shape = RoundedCornerShape(8.dp)
+                      shape = MaterialTheme.shapes.small
                   ) {
                       Text(
                           text = selectedSeason?.let { "S${it.season_number}" } ?: stringResource(R.string.season),
@@ -447,7 +447,7 @@ fun SeriesDetailsSection(
                       expanded = seasonDropdownExpanded.value,
                       onDismissRequest = { seasonDropdownExpanded.value = false },
                       modifier = Modifier.heightIn(max = 300.dp),
-                      shape = RoundedCornerShape(12.dp),
+                      shape = MaterialTheme.shapes.medium,
                       containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                   ) {
                       tvShow.seasons.forEach { season ->
@@ -473,9 +473,9 @@ fun SeriesDetailsSection(
                   FilledTonalButton(
                       onClick = { episodeDropdownExpanded.value = true },
                       enabled = selectedSeason != null && !isFetchingEpisodes,
-                      contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                      contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.small, vertical = 0.dp),
                       modifier = Modifier.height(38.dp),
-                      shape = RoundedCornerShape(8.dp)
+                      shape = MaterialTheme.shapes.small
                   ) {
                       if (isFetchingEpisodes) {
                           LoadingIndicator(
@@ -495,13 +495,13 @@ fun SeriesDetailsSection(
                       expanded = episodeDropdownExpanded.value,
                       onDismissRequest = { episodeDropdownExpanded.value = false },
                       modifier = Modifier.heightIn(max = 300.dp).widthIn(min = 200.dp),
-                      shape = RoundedCornerShape(12.dp),
+                      shape = MaterialTheme.shapes.medium,
                       containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                   ) {
                       episodes.forEach { episode ->
                           DropdownMenuItem(
                               text = { 
-                                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                                Column(modifier = Modifier.padding(vertical = MaterialTheme.spacing.extraSmall)) {
                                   Text(
                                     "Ep ${episode.episode_number}", 
                                     style = MaterialTheme.typography.bodyLargeEmphasized

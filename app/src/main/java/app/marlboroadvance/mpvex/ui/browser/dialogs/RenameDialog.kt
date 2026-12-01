@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -138,9 +139,9 @@ fun RenameDialog(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 24.dp)
-        .padding(bottom = 32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+        .padding(horizontal = MaterialTheme.spacing.large)
+        .padding(bottom = MaterialTheme.spacing.larger),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       // Header with Title and Confirm Button
       Row(

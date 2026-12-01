@@ -161,7 +161,7 @@ private fun ZoomVideoSheet(
 
     HorizontalDivider(
       modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium),
-      color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+      color = MaterialTheme.colorScheme.outlineVariant,
     )
 
     // Pan & Zoom toggle + action buttons
@@ -180,7 +180,7 @@ private fun ZoomVideoSheet(
           checked = panAndZoomEnabled,
           onCheckedChange = onPanAndZoomToggle,
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(MaterialTheme.spacing.smaller))
         Text(
           text = stringResource(R.string.pan_and_zoom),
           style = MaterialTheme.typography.bodyMedium,
@@ -191,7 +191,7 @@ private fun ZoomVideoSheet(
       // Action buttons
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
       ) {
         OutlinedButton(
           onClick = onSetAsDefault,

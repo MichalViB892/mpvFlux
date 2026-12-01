@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.states
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -40,7 +41,7 @@ fun LoadingState(
       color = MaterialTheme.colorScheme.primary,
     )
 
-    Spacer(modifier = Modifier.height(32.dp))
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.larger))
 
     // Animated Text Container for fluid transitions
     Column(
@@ -59,7 +60,7 @@ fun LoadingState(
         color = MaterialTheme.colorScheme.onSurface,
       )
 
-      Spacer(modifier = Modifier.height(12.dp))
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
       Text(
         text = message,

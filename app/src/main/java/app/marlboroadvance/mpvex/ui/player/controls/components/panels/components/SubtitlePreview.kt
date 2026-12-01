@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,7 +97,7 @@ fun SubtitlePreview(modifier: Modifier = Modifier) {
       modifier
         .fillMaxWidth()
         .padding(horizontal = MaterialTheme.spacing.small)
-        .clip(RoundedCornerShape(20.dp))
+        .clip(MaterialTheme.shapes.largeIncreased)
         .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.85f))
         .heightIn(min = 88.dp)
         .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.medium),

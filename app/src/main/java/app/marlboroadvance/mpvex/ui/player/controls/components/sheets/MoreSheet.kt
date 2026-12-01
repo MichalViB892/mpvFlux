@@ -242,9 +242,9 @@ fun TimePickerDialog(
         modifier =
           Modifier
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+            .padding(MaterialTheme.spacing.large),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
       ) {
         // Header
         Column(
@@ -256,7 +256,7 @@ fun TimePickerDialog(
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(MaterialTheme.spacing.smaller))
             Text(
               text = stringResource(R.string.timer_picker_enter_timer),
               style = MaterialTheme.typography.headlineSmall,
@@ -282,11 +282,11 @@ fun TimePickerDialog(
                 stringResource(R.string.quick_presets),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(bottom = MaterialTheme.spacing.smaller)
             )
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
             ) {
                 val presets = listOf(15, 30, 45, 60)
                 presets.forEach { minutes ->
@@ -317,7 +317,7 @@ fun TimePickerDialog(
           }
           Spacer(Modifier.weight(1f))
           Row(
-              horizontalArrangement = Arrangement.spacedBy(8.dp)
+              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)
           ) {
             TextButton(onClick = onDismissRequest) {
               Text(stringResource(id = R.string.generic_cancel))

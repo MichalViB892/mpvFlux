@@ -74,13 +74,13 @@ fun VideoSettingsFilterPresetsCard(modifier: Modifier = Modifier) {
     modifier = modifier.widthIn(max = CARDS_MAX_WIDTH),
   ) {
     Column(
-      modifier = Modifier.padding(vertical = 8.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = Modifier.padding(vertical = MaterialTheme.spacing.smaller),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
     ) {
       FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
       ) {
         FilterPreset.entries.forEach { preset ->
           FilterChip(
@@ -116,7 +116,7 @@ fun VideoSettingsFilterPresetsCard(modifier: Modifier = Modifier) {
             text = presetDescription,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = MaterialTheme.spacing.extraSmall),
           )
         }
       }

@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.rounded.Check
@@ -181,7 +180,7 @@ private fun FolderIconContainer(
     if (selected) onPrimary else onPrimary.copy(alpha = 0f)
   }
   val selectLabel = stringResource(R.string.select)
-  val tileShape = RoundedCornerShape(16.dp)
+  val tileShape = MaterialTheme.shapes.large
 
   Box(
     modifier = Modifier

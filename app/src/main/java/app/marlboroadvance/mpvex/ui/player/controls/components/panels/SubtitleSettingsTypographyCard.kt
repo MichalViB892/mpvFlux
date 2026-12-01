@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BorderColor
 import androidx.compose.material.icons.filled.BorderStyle
@@ -27,7 +26,8 @@ import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
@@ -174,14 +174,14 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
           modifier = Modifier
             .fillMaxWidth()
             .clickable { dropdownExpanded = true }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = MaterialTheme.spacing.medium, vertical = 14.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Icon(
             Icons.Default.TextFields,
             contentDescription = null,
             modifier = Modifier
-              .padding(end = 16.dp)
+              .padding(end = MaterialTheme.spacing.medium)
               .size(24.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -203,41 +203,26 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
           expanded = dropdownExpanded,
           onDismissRequest = { dropdownExpanded = false },
         ) {
-          availableFonts.forEach { font ->
-            val isSelected = font == fontName
-            DropdownMenuItem(
-              text = {
-                Text(
-                  text = font.ifEmpty { stringResource(R.string.theme_default) },
-                  style = MaterialTheme.typography.bodyLarge,
-                  fontFamily = fontTypefaces[font],
-                  color = if (isSelected) MaterialTheme.colorScheme.primary
-                          else MaterialTheme.colorScheme.onSurface,
-                )
-              },
+          availableFonts.forEachIndexed { index, font ->
+            SelectableDropdownMenuItem(
+              selected = font == fontName,
               onClick = {
                 preferences.font.set(font)
                 MPVLib.setPropertyString("sub-font", font)
                 MPVLib.setPropertyString("secondary-sub-font", font)
                 dropdownExpanded = false
               },
-              trailingIcon = if (isSelected) {
-                {
-                  Box(
-                    modifier = Modifier
-                      .size(24.dp)
-                      .background(MaterialTheme.colorScheme.primary, CircleShape),
-                    contentAlignment = Alignment.Center,
-                  ) {
-                    Icon(
-                      Icons.Rounded.Check,
-                      contentDescription = null,
-                      tint = MaterialTheme.colorScheme.onPrimary,
-                      modifier = Modifier.size(14.dp),
-                    )
-                  }
-                }
-              } else null,
+              text = {
+                Text(
+                  text = font.ifEmpty { stringResource(R.string.theme_default) },
+                  style = MaterialTheme.typography.bodyLarge,
+                  fontFamily = fontTypefaces[font],
+                )
+              },
+              shapes = MenuDefaults.itemShape(index, availableFonts.size),
+              selectedLeadingIcon = {
+                Icon(Icons.Rounded.Check, contentDescription = null)
+              },
             )
           }
         }

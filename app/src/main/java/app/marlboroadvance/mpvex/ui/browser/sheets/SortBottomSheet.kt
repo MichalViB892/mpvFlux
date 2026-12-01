@@ -6,6 +6,7 @@
 
 package app.marlboroadvance.mpvex.ui.browser.sheets
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -60,6 +63,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.browser.dialogs.VisibilityToggle
+import app.marlboroadvance.mpvex.ui.preferences.LocalPreferenceAmoled
 
 // ── Layout constants ──
 private val SheetHorizontalPadding = 24.dp
@@ -168,7 +172,7 @@ fun SortBottomSheet(
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(start = SheetHorizontalPadding, end = 16.dp, top = 8.dp, bottom = 16.dp),
+          .padding(start = SheetHorizontalPadding, end = MaterialTheme.spacing.medium, top = MaterialTheme.spacing.smaller, bottom = MaterialTheme.spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
@@ -277,10 +281,17 @@ private fun SectionContainer(
   title: String,
   content: @Composable () -> Unit,
 ) {
+  val surface = MaterialTheme.colorScheme.surface
+  val amoled = LocalPreferenceAmoled.current ?: (surface == Color.Black)
+  val cardColor = when {
+    amoled -> Color.Black
+    surface.luminance() < 0.5f -> MaterialTheme.colorScheme.surfaceContainerHigh
+    else -> Color.Transparent
+  }
   Surface(
     modifier = Modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.extraLarge,
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    color = cardColor,
   ) {
     Column(
       modifier = Modifier.padding(CardPadding),

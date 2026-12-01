@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.playlist
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -205,7 +206,7 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
                     IconButton(onClick = { isReorderMode = true }) {
                       Icon(Icons.Outlined.SwapVert, contentDescription = stringResource(R.string.cd_reorder), tint = MaterialTheme.colorScheme.onSurface)
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(MaterialTheme.spacing.smaller))
                   }
 
                   Button(
@@ -237,7 +238,7 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
                     shape = MaterialTheme.shapes.medium
                   ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(MaterialTheme.spacing.smaller))
                     Text(stringResource(R.string.play_all), style = MaterialTheme.typography.labelLargeEmphasized)
                   }
                 }
@@ -446,7 +447,7 @@ private fun PlaylistVideoListContent(
       LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().readableContentWidth(),
-        contentPadding = PaddingValues(top = 12.dp, start = 8.dp, end = 8.dp, bottom = bottomPadding),
+        contentPadding = PaddingValues(top = MaterialTheme.spacing.small, start = MaterialTheme.spacing.smaller, end = MaterialTheme.spacing.smaller, bottom = bottomPadding),
         // Video rows carry their own 8dp padding, so only a small gap is needed.
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
       ) {
@@ -508,7 +509,7 @@ private fun StreamUrlDialog(url: String, onDismiss: () -> Unit, onCopy: () -> Un
     confirmButton = {
       TextButton(onClick = { onCopy(); onDismiss() }) {
         Icon(Icons.Filled.ContentCopy, contentDescription = null, Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(MaterialTheme.spacing.smaller))
         Text(stringResource(R.string.copy), fontWeight = FontWeight.Bold)
       }
     },

@@ -38,6 +38,7 @@ import app.marlboroadvance.mpvex.presentation.Screen
 import app.marlboroadvance.mpvex.ui.preferences.components.ListPreference
 import app.marlboroadvance.mpvex.ui.preferences.components.SwitchPreference
 import app.marlboroadvance.mpvex.ui.preferences.components.ThemePicker
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.ui.theme.DarkMode
 import app.marlboroadvance.mpvex.ui.utils.LocalBackStack
 import app.marlboroadvance.mpvex.ui.utils.readableContentWidth
@@ -90,7 +91,7 @@ object AppearancePreferencesScreen : Screen {
                                   currentTheme = appTheme,
                                   isDarkMode = isDarkMode,
                                   onThemeSelected = { preferences.appTheme.set(it) },
-                                  modifier = Modifier.padding(vertical = 8.dp),
+                                  modifier = Modifier.padding(vertical = MaterialTheme.spacing.smaller),
                               )
 
                               val amoledMode by preferences.amoledMode.collectAsState()
@@ -264,7 +265,7 @@ private fun DarkModeSegmentedRow(
     SingleChoiceSegmentedButtonRow(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
     ) {
         modes.forEachIndexed { index, mode ->
             SegmentedButton(

@@ -232,8 +232,8 @@ private fun FrameNavigationCard(
   modifier: Modifier = Modifier,
 ) {
   val panelCardsColors = CardDefaults.cardColors(
-    containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.6f),
-    disabledContainerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.6f),
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
   )
 
   val windowInfo = LocalWindowInfo.current

@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.player.controls
 
+import app.marlboroadvance.mpvex.ui.theme.Alpha
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
@@ -63,6 +64,6 @@ val panelCardsColors: @Composable () -> CardColors = {
     containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = alpha),
     contentColor = MaterialTheme.colorScheme.onSurface,
     disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = alpha),
-    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.disabled),
   )
 }

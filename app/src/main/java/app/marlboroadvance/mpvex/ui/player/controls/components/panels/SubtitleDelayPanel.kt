@@ -194,7 +194,7 @@ fun DelayCardContent(
           style = MaterialTheme.typography.displaySmall,
           modifier =
             Modifier
-              .clip(RoundedCornerShape(16.dp))
+              .clip(MaterialTheme.shapes.large)
               .clickable(enabled = !isMeasuring) { showValueDialog = true }
               .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall),
         )
@@ -220,7 +220,7 @@ fun DelayCardContent(
               Modifier
                 .width(2.dp)
                 .height(10.dp)
-                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), RoundedCornerShape(1.dp)),
+                .background(MaterialTheme.colorScheme.onSurface, RoundedCornerShape(1.dp)),
           )
         }
         Row(
@@ -235,7 +235,7 @@ fun DelayCardContent(
               },
               enabled = !isMeasuring,
               modifier = Modifier.weight(1f),
-              contentPadding = PaddingValues(horizontal = 4.dp),
+              contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.extraSmall),
             ) {
               Text("%+.2f".format(step), maxLines = 1)
             }

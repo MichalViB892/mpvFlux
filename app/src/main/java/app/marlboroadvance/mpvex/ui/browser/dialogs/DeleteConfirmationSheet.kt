@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,9 +55,9 @@ fun DeleteConfirmationSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = MaterialTheme.spacing.large)
+                .padding(bottom = MaterialTheme.spacing.larger),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
         ) {
             // Header Section
             Row(
@@ -88,9 +89,9 @@ fun DeleteConfirmationSheet(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(MaterialTheme.spacing.medium),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Warning,
@@ -122,7 +123,7 @@ fun DeleteConfirmationSheet(
                 )
                 Text(
                     text = stringResource(R.string.delete_sheet_also_delete_files),
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier.padding(start = MaterialTheme.spacing.smaller),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

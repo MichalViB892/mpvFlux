@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -140,7 +141,7 @@ object MainScreen : Screen {
             modifier = Modifier
               .fillMaxWidth()
               .windowInsetsPadding(WindowInsets.navigationBars)
-              .padding(horizontal = 16.dp, vertical = 12.dp)
+              .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small)
           ) {
             Surface(
               modifier = Modifier.fillMaxWidth(),

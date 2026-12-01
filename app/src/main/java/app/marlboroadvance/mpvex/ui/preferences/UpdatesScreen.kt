@@ -260,7 +260,7 @@ private fun StatusBody(
 
       Column(
         modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
       ) {
         when {
           !manager.isSupported -> {
@@ -296,15 +296,15 @@ private fun StatusBody(
 
       state is UpdateState.Available -> {
         FlowRow(
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
         ) {
           Button(
             onClick = { openInBrowser(context, releasePageUrl(state.release)) },
             colors = actionColors,
           ) {
             Text(stringResource(R.string.update_view_on_github))
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(MaterialTheme.spacing.smaller))
             Icon(ImageVector.vectorResource(R.drawable.ic_sym_open_in_new), null, Modifier.size(18.dp))
           }
           TextButton(onClick = { manager.check() }) {
@@ -316,7 +316,7 @@ private fun StatusBody(
       else -> {
         Button(onClick = { manager.check() }, colors = actionColors) {
           Icon(ImageVector.vectorResource(R.drawable.ic_sym_sync), null, Modifier.size(18.dp))
-          Spacer(Modifier.width(8.dp))
+          Spacer(Modifier.width(MaterialTheme.spacing.smaller))
           Text(stringResource(R.string.update_check_now))
         }
       }
@@ -335,7 +335,7 @@ private fun StatusBody(
       Text(
         text = lastCheckedText,
         style = MaterialTheme.typography.labelMedium,
-        color = LocalContentColor.current.copy(alpha = 0.7f),
+        color = LocalContentColor.current,
       )
     }
   }
@@ -444,7 +444,7 @@ private fun StatusText(text: String) {
   Text(
     text = text,
     style = MaterialTheme.typography.bodyMedium,
-    color = LocalContentColor.current.copy(alpha = 0.8f),
+    color = LocalContentColor.current,
   )
 }
 
@@ -465,7 +465,7 @@ private fun SwitchRow(
     modifier = Modifier
       .fillMaxWidth()
       .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-      .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+      .padding(start = MaterialTheme.spacing.medium, end = MaterialTheme.spacing.medium, top = MaterialTheme.spacing.small, bottom = MaterialTheme.spacing.small),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     TonalBadge(
@@ -476,8 +476,8 @@ private fun SwitchRow(
       size = 40.dp,
       iconSize = 22.dp,
     )
-    Spacer(Modifier.width(16.dp))
-    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+    Spacer(Modifier.width(MaterialTheme.spacing.medium))
+    Column(modifier = Modifier.weight(1f).padding(end = MaterialTheme.spacing.small)) {
       Text(title, style = MaterialTheme.typography.titleMediumEmphasized)
       Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

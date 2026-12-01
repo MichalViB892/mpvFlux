@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.audio
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.content.ClipData
 import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
@@ -134,7 +134,7 @@ object ExtractedAudioScreen {
 
           else -> LazyColumn(
             modifier = Modifier.fillMaxSize().readableContentWidth(),
-            contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = navBarHeight + 32.dp),
+            contentPadding = PaddingValues(start = MaterialTheme.spacing.smaller, top = MaterialTheme.spacing.smaller, end = MaterialTheme.spacing.smaller, bottom = navBarHeight + MaterialTheme.spacing.larger),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
           ) {
             items(state.files, key = { it.uri.toString() }) { file ->
@@ -210,14 +210,14 @@ private fun AudioFileRow(
 
   ListItem(
     modifier = Modifier
-      .clip(RoundedCornerShape(16.dp))
+      .clip(MaterialTheme.shapes.large)
       .combinedClickable(onClick = onPlay, onLongClick = { showMenu = true }),
     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     leadingContent = {
       Box(
         modifier = Modifier
           .size(48.dp)
-          .clip(RoundedCornerShape(12.dp))
+          .clip(MaterialTheme.shapes.medium)
           .background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
       ) {

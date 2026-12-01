@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Environment
@@ -185,13 +186,13 @@ fun FilePickerDialog(
           tonalElevation = 6.dp,
       ) {
           Column(
-              modifier = Modifier.padding(24.dp),
-              verticalArrangement = Arrangement.spacedBy(16.dp)
+              modifier = Modifier.padding(MaterialTheme.spacing.large),
+              verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
           ) {
               // Title Section - orientation-aware layout
               if (isPortrait) {
                 // Portrait: title/path stacked on top, nav buttons centered below
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
                   Column(modifier = Modifier.fillMaxWidth()) {
                       Text(
                         text = stringResource(R.string.select_subtitle),
@@ -205,13 +206,13 @@ fun FilePickerDialog(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
-                          .padding(top = 4.dp)
+                          .padding(top = MaterialTheme.spacing.extraSmall)
                           .basicMarquee(),
                       )
                   }
                   Row(
                       modifier = Modifier.fillMaxWidth(),
-                      horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small, Alignment.CenterHorizontally),
                   ) {
                     NavigationButtons(
                       selectedPath = selectedPath,
@@ -225,7 +226,7 @@ fun FilePickerDialog(
                 }
               } else {
                 // Landscape: title/path left, nav buttons right (same row)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
                   Row(
                       modifier = Modifier.fillMaxWidth(),
                       horizontalArrangement = Arrangement.SpaceBetween,
@@ -244,11 +245,11 @@ fun FilePickerDialog(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
-                              .padding(top = 4.dp)
+                              .padding(top = MaterialTheme.spacing.extraSmall)
                               .basicMarquee(),
                           )
                       }
-                      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                      Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
                         NavigationButtons(
                           selectedPath = selectedPath,
                           onBack = { selectedPath = currentDir?.parent },
@@ -265,7 +266,7 @@ fun FilePickerDialog(
               // Content Section
               Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
               ) {
                 // Folder/Volume/File list
                 LazyColumn(
@@ -273,7 +274,7 @@ fun FilePickerDialog(
                     Modifier
                       .fillMaxWidth()
                       .height(400.dp),
-                  verticalArrangement = Arrangement.spacedBy(4.dp),
+                  verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
                 ) {
                   if (showStorageRoot) {
                     // Show storage volumes
@@ -290,7 +291,7 @@ fun FilePickerDialog(
                     }
                     if (storageVolumes.isEmpty()) {
                       item {
-                         Text(stringResource(R.string.no_storage_devices_found), modifier = Modifier.padding(16.dp))
+                         Text(stringResource(R.string.no_storage_devices_found), modifier = Modifier.padding(MaterialTheme.spacing.medium))
                       }
                     }
                   } else {
@@ -310,7 +311,7 @@ fun FilePickerDialog(
                     }
                     if (folders.isEmpty() && files.isEmpty()) {
                       item {
-                         Text(stringResource(R.string.no_folders_or_supported_files), modifier = Modifier.padding(16.dp))
+                         Text(stringResource(R.string.no_folders_or_supported_files), modifier = Modifier.padding(MaterialTheme.spacing.medium))
                       }
                     }
                   }
@@ -359,8 +360,8 @@ private fun StorageVolumeItem(
       modifier
         .fillMaxWidth()
         .clickable(onClick = onClick)
-        .padding(horizontal = 12.dp, vertical = 12.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+        .padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.small),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Icon(
@@ -401,8 +402,8 @@ private fun FolderItem(
       modifier
         .fillMaxWidth()
         .clickable(onClick = onClick)
-        .padding(horizontal = 12.dp, vertical = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+        .padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.smaller),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Icon(
@@ -436,8 +437,8 @@ private fun FileItem(
       modifier
         .fillMaxWidth()
         .clickable(onClick = onClick)
-        .padding(horizontal = 12.dp, vertical = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+        .padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.smaller),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Icon(

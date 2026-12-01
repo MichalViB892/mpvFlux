@@ -2,6 +2,7 @@
 
 package app.marlboroadvance.mpvex.ui.browser.sheets
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -198,7 +198,7 @@ private fun ExtractAudioSheet(
       modifier = Modifier
         .fillMaxWidth()
         .navigationBarsPadding()
-        .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+        .padding(start = MaterialTheme.spacing.large, end = MaterialTheme.spacing.large, bottom = MaterialTheme.spacing.medium),
     ) {
       when (state) {
         is State.Running ->
@@ -234,7 +234,7 @@ private fun StopConfirmContent(state: State.Running, onKeepGoing: () -> Unit, on
     ) {
       Icon(Icons.Rounded.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
     }
-    Spacer(Modifier.width(16.dp))
+    Spacer(Modifier.width(MaterialTheme.spacing.medium))
     Column(Modifier.weight(1f)) {
       Text(stringResource(R.string.extract_audio_stop_title), style = MaterialTheme.typography.headlineSmall)
       Text(
@@ -249,11 +249,11 @@ private fun StopConfirmContent(state: State.Running, onKeepGoing: () -> Unit, on
   Text(
     text = stringResource(R.string.extract_audio_stop_message),
     style = MaterialTheme.typography.bodyMedium,
-    modifier = Modifier.padding(top = 16.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.medium),
   )
   // Static (not wavy) bar so it reads as paused.
   if (state.progress >= 0f) {
-    LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
+    LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.medium))
   }
   Text(
     text = if (state.progress >= 0f) {
@@ -263,12 +263,12 @@ private fun StopConfirmContent(state: State.Running, onKeepGoing: () -> Unit, on
     },
     style = MaterialTheme.typography.labelLarge,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = Modifier.padding(top = 8.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.smaller),
   )
   Spacer(Modifier.height(20.dp))
   Row(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller, Alignment.End),
   ) {
     TextButton(onClick = onKeepGoing) { Text(stringResource(R.string.extract_audio_keep_going)) }
     Button(
@@ -327,7 +327,7 @@ private fun PickContent(
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     maxLines = 2,
     overflow = TextOverflow.Ellipsis,
-    modifier = Modifier.padding(top = 4.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.extraSmall),
   )
 
   // Save to
@@ -338,7 +338,7 @@ private fun PickContent(
       contentDescription = null,
       tint = MaterialTheme.colorScheme.primary,
     )
-    Spacer(Modifier.width(12.dp))
+    Spacer(Modifier.width(MaterialTheme.spacing.small))
     Column(Modifier.weight(1f)) {
       Text(
         text = folderName ?: stringResource(R.string.extract_audio_no_folder),
@@ -366,7 +366,7 @@ private fun PickContent(
       modifier = Modifier.padding(top = 20.dp),
     ) {
       LoadingIndicator(modifier = Modifier.size(32.dp))
-      Spacer(Modifier.width(12.dp))
+      Spacer(Modifier.width(MaterialTheme.spacing.small))
       Text(stringResource(R.string.extract_audio_reading_tracks), style = MaterialTheme.typography.bodyMedium)
     }
 
@@ -394,10 +394,10 @@ private fun PickContent(
                   onClick = { selected = track },
                 )
                 .heightIn(min = 48.dp)
-                .padding(vertical = 4.dp),
+                .padding(vertical = MaterialTheme.spacing.extraSmall),
             ) {
               RadioButton(selected = selected == track, onClick = null, enabled = track.isSupported)
-              Spacer(Modifier.width(12.dp))
+              Spacer(Modifier.width(MaterialTheme.spacing.small))
               TrackText(track, context, Modifier.weight(1f))
             }
           }
@@ -417,10 +417,10 @@ private fun PickContent(
     )
   }
 
-  Spacer(Modifier.height(24.dp))
+  Spacer(Modifier.height(MaterialTheme.spacing.large))
   Row(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller, Alignment.End),
   ) {
     TextButton(onClick = onDismiss) { Text(stringResource(R.string.generic_cancel)) }
     Button(
@@ -453,7 +453,7 @@ private fun RunningContent(state: State.Running, onCancel: () -> Unit) {
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     maxLines = 2,
     overflow = TextOverflow.Ellipsis,
-    modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.extraSmall, bottom = 20.dp),
   )
   if (state.progress >= 0f) {
     LinearWavyProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
@@ -461,12 +461,12 @@ private fun RunningContent(state: State.Running, onCancel: () -> Unit) {
       text = "${(state.progress * 100).toInt()}%",
       style = MaterialTheme.typography.labelLarge,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(top = 8.dp),
+      modifier = Modifier.padding(top = MaterialTheme.spacing.smaller),
     )
   } else {
     LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
   }
-  Spacer(Modifier.height(16.dp))
+  Spacer(Modifier.height(MaterialTheme.spacing.medium))
   Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
     TextButton(onClick = onCancel) { Text(stringResource(R.string.generic_cancel)) }
   }
@@ -482,10 +482,10 @@ private fun CancellingContent(state: State.Cancelling) {
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     maxLines = 2,
     overflow = TextOverflow.Ellipsis,
-    modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.extraSmall, bottom = 20.dp),
   )
   LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
-  Spacer(Modifier.height(16.dp))
+  Spacer(Modifier.height(MaterialTheme.spacing.medium))
   Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
     TextButton(onClick = {}, enabled = false) { Text(stringResource(R.string.generic_cancel)) }
   }
@@ -531,7 +531,7 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
     ) {
       Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
     }
-    Spacer(Modifier.width(16.dp))
+    Spacer(Modifier.width(MaterialTheme.spacing.medium))
     Column(Modifier.weight(1f)) {
       Text(stringResource(R.string.extract_audio_done), style = MaterialTheme.typography.headlineSmall)
       Text(
@@ -546,15 +546,15 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
 
   Row(
     modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
   ) {
     stats.forEach { StatTile(it, Modifier.weight(1f)) }
   }
 
   FlowRow(
-    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.small),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
   ) {
     chips.forEach { label ->
       Text(
@@ -564,7 +564,7 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
         modifier = Modifier
           .clip(CircleShape)
           .background(MaterialTheme.colorScheme.secondaryContainer)
-          .padding(horizontal = 12.dp, vertical = 6.dp),
+          .padding(horizontal = MaterialTheme.spacing.small, vertical = 6.dp),
       )
     }
   }
@@ -572,11 +572,11 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
   Column(
     modifier = Modifier
       .fillMaxWidth()
-      .padding(top = 12.dp)
-      .clip(RoundedCornerShape(16.dp))
+      .padding(top = MaterialTheme.spacing.small)
+      .clip(MaterialTheme.shapes.large)
       .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-      .padding(horizontal = 16.dp, vertical = 12.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+      .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
   ) {
     DetailLine(Icons.Rounded.VideoFile, sourceLabel, state.videoName)
     DetailLine(Icons.Rounded.Folder, folderLabel, state.folderName)
@@ -585,7 +585,7 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
   Spacer(Modifier.height(20.dp))
   Row(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller, Alignment.End),
   ) {
     TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
     Button(onClick = {
@@ -608,7 +608,7 @@ private fun CancelledContent(state: State.Cancelled) {
     ) {
       Icon(Icons.Rounded.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
     }
-    Spacer(Modifier.width(16.dp))
+    Spacer(Modifier.width(MaterialTheme.spacing.medium))
     Column(Modifier.weight(1f)) {
       Text(stringResource(R.string.extract_audio_stopped_title), style = MaterialTheme.typography.headlineSmall)
       Text(
@@ -624,7 +624,7 @@ private fun CancelledContent(state: State.Cancelled) {
     text = stringResource(R.string.extract_audio_stopped_message),
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.medium, bottom = MaterialTheme.spacing.smaller),
   )
 }
 
@@ -634,9 +634,9 @@ private data class StatItem(val icon: ImageVector, val label: String, val value:
 private fun StatTile(item: StatItem, modifier: Modifier = Modifier) {
   Column(
     modifier = modifier
-      .clip(RoundedCornerShape(16.dp))
+      .clip(MaterialTheme.shapes.large)
       .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-      .padding(horizontal = 12.dp, vertical = 12.dp),
+      .padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.small),
   ) {
     Icon(
       item.icon,
@@ -649,7 +649,7 @@ private fun StatTile(item: StatItem, modifier: Modifier = Modifier) {
       style = MaterialTheme.typography.titleMedium,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.padding(top = 8.dp),
+      modifier = Modifier.padding(top = MaterialTheme.spacing.smaller),
     )
     Text(
       text = item.label,
@@ -664,7 +664,7 @@ private fun StatTile(item: StatItem, modifier: Modifier = Modifier) {
 private fun DetailLine(icon: ImageVector, label: String, value: String) {
   Row(verticalAlignment = Alignment.CenterVertically) {
     Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-    Spacer(Modifier.width(12.dp))
+    Spacer(Modifier.width(MaterialTheme.spacing.small))
     Column(Modifier.weight(1f)) {
       Text(
         text = label,
@@ -699,15 +699,15 @@ private fun formatElapsed(ms: Long): String {
 private fun ErrorContent(state: State.Error, onDismiss: () -> Unit) {
   Row(verticalAlignment = Alignment.CenterVertically) {
     Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-    Spacer(Modifier.width(12.dp))
+    Spacer(Modifier.width(MaterialTheme.spacing.small))
     Text(stringResource(R.string.extract_audio), style = MaterialTheme.typography.headlineSmall)
   }
   Text(
     text = state.message,
     style = MaterialTheme.typography.bodyMedium,
-    modifier = Modifier.padding(top = 12.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.small),
   )
-  Spacer(Modifier.height(24.dp))
+  Spacer(Modifier.height(MaterialTheme.spacing.large))
   Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
     TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
   }
@@ -715,12 +715,12 @@ private fun ErrorContent(state: State.Error, onDismiss: () -> Unit) {
 
 @Composable
 private fun SectionLabel(text: String) {
-  HorizontalDivider(modifier = Modifier.padding(top = 16.dp, bottom = 12.dp))
+  HorizontalDivider(modifier = Modifier.padding(top = MaterialTheme.spacing.medium, bottom = MaterialTheme.spacing.small))
   Text(
     text = text,
     style = MaterialTheme.typography.labelLarge,
     color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.padding(bottom = 8.dp),
+    modifier = Modifier.padding(bottom = MaterialTheme.spacing.smaller),
   )
 }
 

@@ -85,7 +85,7 @@ fun PlaybackSpeedSheet(
     Column(
       modifier
         .verticalScroll(rememberScrollState())
-        .padding(vertical = 8.dp),
+        .padding(vertical = MaterialTheme.spacing.smaller),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
       
@@ -189,20 +189,20 @@ fun PlaybackSpeedSheet(
                      Button(
                         onClick = { onRemoveSpeedPreset(speed) },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.smaller, vertical = 0.dp),
                         modifier = buttonModifier
                     ) {
-                       Icon(Icons.Default.Remove, null, modifier = Modifier.size(16.dp).padding(end = 4.dp))
+                       Icon(Icons.Default.Remove, null, modifier = Modifier.size(16.dp).padding(end = MaterialTheme.spacing.extraSmall))
                        Text(stringResource(R.string.remove))
                     }
                 }
             } else {
                  Button(
                     onClick = { onAddSpeedPreset(speed) },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.smaller, vertical = 0.dp),
                     modifier = buttonModifier
                 ) {
-                  Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp).padding(end = 4.dp))
+                  Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp).padding(end = MaterialTheme.spacing.extraSmall))
                   Text(stringResource(R.string.add))
                 }
             }
@@ -226,7 +226,7 @@ fun PlaybackSpeedSheet(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+            Column(modifier = Modifier.weight(1f).padding(end = MaterialTheme.spacing.medium)) {
                 Text(
                     text = stringResource(id = R.string.pref_audio_pitch_correction_title),
                     style = MaterialTheme.typography.bodyMediumEmphasized

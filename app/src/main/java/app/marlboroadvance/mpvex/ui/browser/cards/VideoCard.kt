@@ -5,6 +5,7 @@
 
 package app.marlboroadvance.mpvex.ui.browser.cards
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -834,7 +835,7 @@ private fun formatDate(timestampSeconds: Long): String {
 fun VideoCardDefaultPreview() {
   val sampleVideo = getSampleVideo()
   MaterialTheme {
-    Box(modifier = Modifier.padding(16.dp)) {
+    Box(modifier = Modifier.padding(MaterialTheme.spacing.medium)) {
       VideoCard(video = sampleVideo, settings = VideoCardSettings(), onClick = {})
     }
   }
@@ -845,7 +846,7 @@ fun VideoCardDefaultPreview() {
 fun VideoCardSelectedPreview() {
   val sampleVideo = getSampleVideo()
   MaterialTheme {
-    Box(modifier = Modifier.padding(16.dp)) {
+    Box(modifier = Modifier.padding(MaterialTheme.spacing.medium)) {
       VideoCard(video = sampleVideo, settings = VideoCardSettings(), onClick = {}, isSelected = true)
     }
   }
@@ -856,7 +857,7 @@ fun VideoCardSelectedPreview() {
 fun VideoCardFullPreview() {
   val sampleVideo = getSampleVideo()
   MaterialTheme {
-    Box(modifier = Modifier.padding(16.dp)) {
+    Box(modifier = Modifier.padding(MaterialTheme.spacing.medium)) {
       VideoCard(
         video = sampleVideo,
         settings = VideoCardSettings(),
@@ -873,7 +874,7 @@ fun VideoCardFullPreview() {
 fun VideoCardContinueWatchingPreview() {
   val sampleVideo = getSampleVideo()
   MaterialTheme {
-    Box(modifier = Modifier.padding(16.dp)) {
+    Box(modifier = Modifier.padding(MaterialTheme.spacing.medium)) {
       VideoCard(
         video = sampleVideo,
         settings = VideoCardSettings(),
@@ -891,7 +892,7 @@ fun VideoCardLongTitlePreview() {
     displayName = "This is a very very long video title that should definitely truncate after two lines of text in the information panel.mp4"
   )
   MaterialTheme {
-    Box(modifier = Modifier.padding(16.dp)) {
+    Box(modifier = Modifier.padding(MaterialTheme.spacing.medium)) {
       VideoCard(video = sampleVideo, settings = VideoCardSettings(), onClick = {})
     }
   }

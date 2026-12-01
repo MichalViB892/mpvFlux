@@ -88,7 +88,7 @@ fun UpdateSettingsCard(onClick: () -> Unit) {
         Text(
           summary,
           style = MaterialTheme.typography.bodyMedium,
-          color = LocalContentColor.current.copy(alpha = 0.75f),
+          color = LocalContentColor.current,
         )
       }
     }

@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.preferences
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.material3.LoadingIndicator
 import android.content.Context
 import android.content.Intent
@@ -379,7 +380,7 @@ object SubtitlesPreferencesScreen : Screen {
                     modifier = Modifier
                       .fillMaxWidth()
                       .clickable(role = Role.Button) { showAdvanced = !showAdvanced }
-                      .padding(horizontal = 16.dp, vertical = 12.dp),
+                      .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                   ) {
@@ -449,8 +450,8 @@ object SubtitlesPreferencesScreen : Screen {
               Row(
                 modifier = Modifier
                   .fillMaxWidth()
-                  .padding(horizontal = PreferenceHeaderStartInsetNoIcon, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                  .padding(horizontal = PreferenceHeaderStartInsetNoIcon, vertical = MaterialTheme.spacing.smaller),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
                 verticalAlignment = Alignment.CenterVertically,
               ) {
                 Text(
@@ -516,7 +517,7 @@ object SubtitlesPreferencesScreen : Screen {
                 Column(
                   modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
                 ) {
                   Text(
                     stringResource(R.string.pref_subtitles_clear_downloads),
@@ -527,7 +528,7 @@ object SubtitlesPreferencesScreen : Screen {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.outline,
                   )
-                  Spacer(modifier = Modifier.height(12.dp))
+                  Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
                   FilledTonalButton(
                     onClick = { showClearDialog = true },
                     enabled = subtitleSaveFolder.isNotBlank(),
@@ -612,7 +613,7 @@ object SubtitlesPreferencesScreen : Screen {
             Row(
               modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall),
               horizontalArrangement = Arrangement.SpaceBetween,
               verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -630,7 +631,7 @@ object SubtitlesPreferencesScreen : Screen {
                   contentDescription = null,
                   modifier = Modifier.size(18.dp),
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(MaterialTheme.spacing.smaller))
                 Text(stringResource(R.string.add_font))
               }
             }
@@ -679,7 +680,7 @@ object SubtitlesPreferencesScreen : Screen {
                           modifier = Modifier
                             .fillMaxSize()
                             .background(MaterialTheme.colorScheme.errorContainer)
-                            .padding(end = 24.dp),
+                            .padding(end = MaterialTheme.spacing.large),
                           contentAlignment = Alignment.CenterEnd,
                         ) {
                           Icon(
@@ -694,7 +695,7 @@ object SubtitlesPreferencesScreen : Screen {
                         modifier = Modifier
                           .fillMaxWidth()
                           .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                          .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+                          .padding(start = MaterialTheme.spacing.medium, end = MaterialTheme.spacing.extraSmall, top = MaterialTheme.spacing.small, bottom = MaterialTheme.spacing.small),
                         verticalAlignment = Alignment.CenterVertically,
                       ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -722,7 +723,7 @@ object SubtitlesPreferencesScreen : Screen {
                     }
                     HorizontalDivider()
                   }
-                  item { Spacer(Modifier.height(32.dp)) }
+                  item { Spacer(Modifier.height(MaterialTheme.spacing.larger)) }
                 }
               }
 
@@ -826,7 +827,7 @@ fun MultiChoicePreference(
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(horizontal = 16.dp, vertical = 4.dp),
+          .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
@@ -841,7 +842,7 @@ fun MultiChoicePreference(
         onValueChange = { query = it },
         modifier = Modifier
           .fillMaxWidth()
-          .padding(horizontal = 16.dp, vertical = 8.dp),
+          .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.smaller),
         placeholder = { Text(stringResource(R.string.search)) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = {
@@ -865,8 +866,8 @@ fun MultiChoicePreference(
           modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.smaller),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
         ) {
           selectedEntries.forEach { (key, label) ->
             InputChip(
@@ -916,7 +917,7 @@ fun MultiChoicePreference(
               onToggle = { toggle(entry.key) },
             )
           }
-          item { Spacer(Modifier.height(32.dp)) }
+          item { Spacer(Modifier.height(MaterialTheme.spacing.larger)) }
         }
       }
     }
@@ -933,11 +934,11 @@ private fun SelectionRow(
     modifier = Modifier
       .fillMaxWidth()
       .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
-      .padding(horizontal = 16.dp, vertical = 12.dp),
+      .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Checkbox(checked = checked, onCheckedChange = null)
-    Spacer(modifier = Modifier.width(16.dp))
+    Spacer(modifier = Modifier.width(MaterialTheme.spacing.medium))
     Text(text = label, style = MaterialTheme.typography.bodyLarge)
   }
 }

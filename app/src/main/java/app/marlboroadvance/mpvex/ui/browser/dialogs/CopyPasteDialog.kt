@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -82,8 +83,8 @@ fun FileOperationProgressDialog(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 24.dp)
-        .padding(bottom = 32.dp),
+        .padding(horizontal = MaterialTheme.spacing.large)
+        .padding(bottom = MaterialTheme.spacing.larger),
       verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
       // Header Section
@@ -160,7 +161,7 @@ fun FileOperationProgressDialog(
       // Progress Content
       Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
       ) {
         when {
           progress.error != null -> {
@@ -191,7 +192,7 @@ fun FileOperationProgressDialog(
             // Active operation: fixed-size LoadingIndicator + current file name
             Row(
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(12.dp),
+              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
             ) {
               LoadingIndicator(
                 modifier = Modifier.size(40.dp),
@@ -216,7 +217,7 @@ fun FileOperationProgressDialog(
         }
 
         if (isOperationComplete) {
-          Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
             SummaryRow(
               label = stringResource(R.string.copy_op_total_files),
               value = progress.totalFiles.toString(),
@@ -248,10 +249,10 @@ fun LoadingDialog(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(24.dp)
-        .padding(bottom = 16.dp),
+        .padding(MaterialTheme.spacing.large)
+        .padding(bottom = MaterialTheme.spacing.medium),
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       LoadingIndicator(
         modifier = Modifier.size(64.dp),
@@ -281,7 +282,7 @@ private fun StatusCard(
     Row(
       modifier = Modifier.padding(20.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp)
+      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
       if (icon != null) {
         Icon(icon, null, tint = contentColor)
@@ -303,13 +304,13 @@ private fun ProgressSection(
   progressProvider: () -> Float,
   detailsProvider: () -> String
 ) {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.Bottom
     ) {
-      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
         Text(
           text = label,
           style = MaterialTheme.typography.labelLarge,
@@ -321,7 +322,7 @@ private fun ProgressSection(
         Text(
           text = percentageText,
           style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+          color = MaterialTheme.colorScheme.primary,
           fontWeight = FontWeight.SemiBold
         )
       }

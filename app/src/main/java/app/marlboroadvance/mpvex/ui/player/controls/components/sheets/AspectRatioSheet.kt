@@ -260,7 +260,7 @@ private fun AddCustomRatioRow(
         text = msg,
         color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.padding(start = MaterialTheme.spacing.small, top = 4.dp),
+        modifier = Modifier.padding(start = MaterialTheme.spacing.small, top = MaterialTheme.spacing.extraSmall),
       )
     }
   }

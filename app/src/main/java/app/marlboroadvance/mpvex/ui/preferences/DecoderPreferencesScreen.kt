@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.preferences
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -138,7 +139,7 @@ object DecoderPreferencesScreen : Screen {
                   title = {
                     Row(
                       verticalAlignment = Alignment.CenterVertically,
-                      horizontalArrangement = Arrangement.spacedBy(8.dp),
+                      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
                     ) {
                       Text(text = stringResource(R.string.pref_decoder_vulkan_title))
                       ExperimentalBadge()
@@ -212,7 +213,7 @@ object DecoderPreferencesScreen : Screen {
           onDismissRequest = { showGpuNextWarning = false },
           title = { Text(stringResource(R.string.pref_decoder_gpu_next_enable_title)) },
           text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
               Text(stringResource(R.string.pref_decoder_gpu_next_warning), style = MaterialTheme.typography.bodyMedium)
               Text(stringResource(R.string.pref_decoder_gpu_next_purple_screen_fix), style = MaterialTheme.typography.bodyMedium)
             }
@@ -248,7 +249,7 @@ private fun ExperimentalBadge() {
     Text(
       text = stringResource(R.string.pref_experimental_badge),
       style = MaterialTheme.typography.labelSmall,
-      modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+      modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller, vertical = 2.dp),
     )
   }
 }

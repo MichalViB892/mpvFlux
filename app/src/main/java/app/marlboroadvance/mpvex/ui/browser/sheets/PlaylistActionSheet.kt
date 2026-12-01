@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.sheets
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.ui.res.stringResource
 import app.marlboroadvance.mpvex.R
 import android.widget.Toast
@@ -146,9 +147,9 @@ private fun MainOptionsContent(
     modifier =
     Modifier
       .fillMaxWidth()
-      .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 32.dp)
+      .padding(start = MaterialTheme.spacing.large, end = MaterialTheme.spacing.large, top = MaterialTheme.spacing.smaller, bottom = MaterialTheme.spacing.larger)
       .verticalScroll(rememberScrollState()),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
   ) {
     Text(
       text = stringResource(R.string.playlist_options),
@@ -156,7 +157,7 @@ private fun MainOptionsContent(
       color = MaterialTheme.colorScheme.onSurface,
     )
 
-    Spacer(modifier = Modifier.height(4.dp))
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
 
     Card(
       onClick = onCreateClick,
@@ -171,8 +172,8 @@ private fun MainOptionsContent(
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+          .padding(MaterialTheme.spacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Icon(
@@ -207,9 +208,9 @@ private fun CreatePlaylistContent(
   Column(
     modifier = Modifier
       .fillMaxWidth()
-      .padding(horizontal = 24.dp)
-      .padding(bottom = 32.dp),
-    verticalArrangement = Arrangement.spacedBy(16.dp),
+      .padding(horizontal = MaterialTheme.spacing.large)
+      .padding(bottom = MaterialTheme.spacing.larger),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),

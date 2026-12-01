@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.folderlist
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -602,7 +603,7 @@ private fun FolderListContent(
           action = {
             Column(
               horizontalAlignment = Alignment.CenterHorizontally,
-              verticalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
             ) {
               FilledTonalButton(onClick = onRescan) {
                 Text(stringResource(R.string.empty_folders_rescan))
@@ -619,9 +620,9 @@ private fun FolderListContent(
             state = listState,
             modifier = Modifier.fillMaxSize().readableContentWidth(),
             contentPadding = PaddingValues(
-              start = 8.dp,
-              end = 8.dp,
-              top = 12.dp,
+              start = MaterialTheme.spacing.smaller,
+              end = MaterialTheme.spacing.smaller,
+              top = MaterialTheme.spacing.small,
               bottom = bottomPadding,
             ),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),

@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.theme.spacing
 
@@ -532,8 +531,6 @@ fun preferenceListContentPadding(scaffoldPadding: PaddingValues): PaddingValues 
 /** Expanded height of the large settings bar; shorter than the M3 default to keep the title close to the back button. */
 val LargeTitleBarExpandedHeight = 96.dp
 
-private val LargeTitleExpandedSize = 36.sp
-private val LargeTitleCollapsedSize = 22.sp
 
 /**
  * Scales the large-bar title between its expanded and collapsed size with the scroll, so every
@@ -547,7 +544,7 @@ fun ProvideLargeTitleStyle(
     content: @Composable () -> Unit,
 ) {
     val fraction = scrollBehavior?.state?.collapsedFraction ?: 0f
-    val size = lerp(LargeTitleExpandedSize, LargeTitleCollapsedSize, fraction)
+    val size = lerp(MaterialTheme.typography.headlineLarge.fontSize, MaterialTheme.typography.titleLarge.fontSize, fraction)
     ProvideTextStyle(
         value = LocalTextStyle.current.copy(fontSize = size, lineHeight = size * 1.2f),
         content = content,

@@ -1,5 +1,7 @@
 package app.marlboroadvance.mpvex.ui.preferences.components
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
+import app.marlboroadvance.mpvex.ui.theme.Alpha
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.res.stringResource
@@ -25,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.rotate
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.PlayerButton
@@ -58,7 +59,7 @@ fun PlayerButtonChip(
   val minSize = if (compact) 46.dp else 56.dp
   val horizontalPadding = if (compact) 10.dp else 12.dp
   val iconSize = if (compact) 20.dp else 24.dp
-  val textSize = if (compact) 13.sp else 15.sp
+  val textStyle = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
 
   Box(
     // Room around the tile so the corner badge is never cut off.
@@ -79,13 +80,13 @@ fun PlayerButtonChip(
             if (enabled) {
               MaterialTheme.colorScheme.surfaceContainerHighest
             } else {
-              MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f)
+              MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = Alpha.disabled)
             },
           contentColor =
             if (enabled) {
               MaterialTheme.colorScheme.onSurface
             } else {
-              MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+              MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = Alpha.disabled)
             },
         ),
       onClick = { onClick?.invoke() },
@@ -95,16 +96,15 @@ fun PlayerButtonChip(
         modifier =
           Modifier
             .defaultMinSize(minWidth = minSize, minHeight = minSize)
-            .padding(horizontal = horizontalPadding, vertical = 8.dp),
+            .padding(horizontal = horizontalPadding, vertical = MaterialTheme.spacing.smaller),
         contentAlignment = Alignment.Center,
       ) {
         when (button) {
           PlayerButton.VIDEO_TITLE -> {
             Text(
               text = stringResource(R.string.player_button_video_title),
-              fontSize = textSize,
+              style = textStyle,
               textAlign = TextAlign.Center,
-              lineHeight = 14.sp,
             )
           }
           PlayerButton.CURRENT_CHAPTER -> {
@@ -119,10 +119,9 @@ fun PlayerButtonChip(
               )
               Text(
                 text = stringResource(R.string.player_button_chapter_preview),
-                fontSize = textSize,
+                style = textStyle,
                 textAlign = TextAlign.Center,
-                lineHeight = 14.sp,
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier.padding(start = MaterialTheme.spacing.smaller),
               )
             }
           }

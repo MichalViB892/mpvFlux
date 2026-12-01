@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.preferences
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
@@ -193,7 +194,7 @@ object PlayerControlsPreferencesScreen : Screen {
 
               // The style picker with its live preview is one card; the remaining seekbar options
               // form a second card right below it.
-              Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+              Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
               PreferenceCard {
                 // The three styles as connected buttons, with a live preview of the selected
                 // one on a tonal surface. The preview crossfades on style change and drops its
@@ -210,7 +211,7 @@ object PlayerControlsPreferencesScreen : Screen {
                       label = "seekbar_style_preview",
                     ) { style ->
                       Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.small),
                         contentAlignment = Alignment.Center,
                       ) {
                         SeekbarStylePreview(
@@ -324,7 +325,7 @@ object PlayerControlsPreferencesScreen : Screen {
                   title = { Text(text = stringResource(R.string.pref_player_display_hide_player_control_time)) },
                   text = {
                     Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                      Text(text = stringResource(R.string.dialog_custom_hide_time), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 16.dp))
+                      Text(text = stringResource(R.string.dialog_custom_hide_time), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = MaterialTheme.spacing.medium))
                       val customTimeInvalid = (customTimeValue.toIntOrNull() ?: 0) < 100
                       OutlinedTextField(
                         value = customTimeValue,
@@ -393,7 +394,7 @@ object PlayerControlsPreferencesScreen : Screen {
             // The first few placed buttons sit directly on the card, with no tile behind them;
             // the rest are summed up in a "+N" pill.
             FlowRow(
-              modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+              modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.smaller),
               horizontalArrangement = Arrangement.spacedBy(10.dp),
               verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
             ) {
@@ -416,7 +417,7 @@ object PlayerControlsPreferencesScreen : Screen {
                     text = "+${buttons.size - MaxRegionChips}",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.smaller),
                   )
                 }
               }

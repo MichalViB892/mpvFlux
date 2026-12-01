@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.player.controls
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.MarqueeSpacing
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
@@ -187,7 +187,7 @@ fun RenderPlayerButton(
           }
       }
 
-      val capsuleShape = RoundedCornerShape(28.dp)
+      val capsuleShape = MaterialTheme.shapes.extraLarge
       val interactionSource = remember { MutableInteractionSource() }
 
       // Width cap for the whole capsule. Without it a long filename stretched the pill
@@ -238,7 +238,7 @@ fun RenderPlayerButton(
               bottom = 8.dp,
             ),
           verticalAlignment     = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
         ) {
           // Latch overflow per (title, width cap, orientation): ellipsis first, then
           // marquee. Latch-only within a key so the two layout passes can't oscillate;
@@ -826,7 +826,7 @@ internal fun PlayerValueChip(
     },
   ) {
     Row(
-      modifier              = Modifier.padding(start = 12.dp, end = 16.dp),
+      modifier              = Modifier.padding(start = MaterialTheme.spacing.small, end = MaterialTheme.spacing.medium),
       verticalAlignment     = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {

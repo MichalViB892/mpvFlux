@@ -67,7 +67,7 @@ fun CurrentChapter(
     border =
         BorderStroke(
           1.dp,
-          MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+          MaterialTheme.colorScheme.outlineVariant,
         ),
   ) {
     AnimatedContent(

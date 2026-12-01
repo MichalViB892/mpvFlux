@@ -123,7 +123,7 @@ fun ReleaseNotes(
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         ) {
           block.rows.forEachIndexed { index, cells ->
-            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
               cells.forEach { cell ->
                 Text(

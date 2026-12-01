@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.annotation.PluralsRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,9 +52,9 @@ fun DeleteConfirmationDialog(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 24.dp)
-        .padding(bottom = 32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+        .padding(horizontal = MaterialTheme.spacing.large)
+        .padding(bottom = MaterialTheme.spacing.larger),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       // Title. The confirm action now lives in a labelled button row at the bottom
       // (a corner icon read as "close" and made permanent delete easy to mis-tap).
@@ -66,7 +67,7 @@ fun DeleteConfirmationDialog(
       Card(
         colors =
           CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+            containerColor = MaterialTheme.colorScheme.errorContainer,
           ),
         shape = MaterialTheme.shapes.extraLarge,
         modifier = Modifier.fillMaxWidth(),
@@ -76,7 +77,7 @@ fun DeleteConfirmationDialog(
           style = MaterialTheme.typography.bodyLarge,
           fontWeight = FontWeight.Medium,
           color = MaterialTheme.colorScheme.onErrorContainer,
-          modifier = Modifier.padding(16.dp),
+          modifier = Modifier.padding(MaterialTheme.spacing.medium),
         )
       }
 
@@ -85,13 +86,13 @@ fun DeleteConfirmationDialog(
         Card(
           colors =
             CardDefaults.cardColors(
-              containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+              containerColor = MaterialTheme.colorScheme.primaryContainer,
             ),
           shape = MaterialTheme.shapes.extraLarge,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(MaterialTheme.spacing.medium),
           ) {
             val scrollState = rememberScrollState()
 
@@ -152,8 +153,8 @@ internal fun DeleteActionRow(
   Row(
     modifier = Modifier
       .fillMaxWidth()
-      .padding(top = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+      .padding(top = MaterialTheme.spacing.smaller),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
   ) {
     OutlinedButton(
       onClick = onCancel,

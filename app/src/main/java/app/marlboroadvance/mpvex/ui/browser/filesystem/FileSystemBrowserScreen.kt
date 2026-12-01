@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.filesystem
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -1016,9 +1017,9 @@ private fun FileSystemBrowserContent(
             state = listState,
             modifier = Modifier.fillMaxSize().readableContentWidth(),
             contentPadding = PaddingValues(
-              top = 8.dp,
-              start = 8.dp,
-              end = 8.dp,
+              top = MaterialTheme.spacing.smaller,
+              start = MaterialTheme.spacing.smaller,
+              end = MaterialTheme.spacing.smaller,
               bottom = navigationBarHeight
             ),
             // Segmented gap so rows join into groups; the breadcrumb and last folder add their own 6dp.
@@ -1280,14 +1281,14 @@ private fun BreadcrumbNavigation(
   androidx.compose.foundation.lazy.LazyRow(
     modifier = Modifier
       .fillMaxWidth()
-      .padding(vertical = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
+      .padding(vertical = MaterialTheme.spacing.smaller),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
     verticalAlignment = Alignment.CenterVertically
   ) {
     items(breadcrumbs, key = { it.fullPath }) { component ->
       androidx.compose.material3.TextButton(
         onClick = { onBreadcrumbClick(component) },
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.smaller, vertical = MaterialTheme.spacing.extraSmall),
         shape = MaterialTheme.shapes.small,
         colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
           contentColor = MaterialTheme.colorScheme.primary
@@ -1305,7 +1306,7 @@ private fun BreadcrumbNavigation(
           imageVector = Icons.Default.PlayArrow, // Using PlayArrow as a simple chevron
           contentDescription = null,
           modifier = Modifier.size(12.dp),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+          tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
       }
     }

@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.components
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -197,7 +198,7 @@ private fun ActionFeedbackPopup(
     Box(
       modifier = Modifier
         // The padding also leaves room for the shadow and the spring overshoot.
-        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = navBarInset + TOAST_BOTTOM_GAP)
+        .padding(start = MaterialTheme.spacing.medium, end = MaterialTheme.spacing.medium, top = MaterialTheme.spacing.medium, bottom = navBarInset + TOAST_BOTTOM_GAP)
         // Gesture modifiers sit before graphicsLayer on purpose: inside the moving layer
         // the finger position would be measured relative to the pill it is moving.
         .pointerInput(Unit) {
@@ -284,7 +285,7 @@ private fun ActionFeedbackPopup(
               bottom = 8.dp,
             ),
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         ) {
           Surface(
             shape = CircleShape,
@@ -313,7 +314,7 @@ private fun ActionFeedbackPopup(
                 toast.onUndo.invoke()
                 dismiss()
               },
-              contentPadding = PaddingValues(horizontal = 16.dp),
+              contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.medium),
               modifier = Modifier.height(36.dp),
             ) {
               Text(

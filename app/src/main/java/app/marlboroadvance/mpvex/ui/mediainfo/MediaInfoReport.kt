@@ -5,6 +5,7 @@
 
 package app.marlboroadvance.mpvex.ui.mediainfo
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -98,14 +99,14 @@ internal fun MediaInfoReport(sections: List<ReportSection>, copyActions: CopyAct
 
   LazyColumn(
     modifier = Modifier.fillMaxSize().readableContentWidth(),
-    contentPadding = PaddingValues(top = 12.dp, bottom = bottomPadding),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    contentPadding = PaddingValues(top = MaterialTheme.spacing.small, bottom = bottomPadding),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
   ) {
     item(key = "search") {
       OutlinedTextField(
         value = query,
         onValueChange = { query = it },
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
         placeholder = { Text(stringResource(R.string.media_info_search_hint)) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = {
@@ -128,7 +129,7 @@ internal fun MediaInfoReport(sections: List<ReportSection>, copyActions: CopyAct
 
     if (!searching && sections.isNotEmpty()) {
       item(key = "expand_all") {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp), contentAlignment = Alignment.CenterEnd) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.smaller), contentAlignment = Alignment.CenterEnd) {
           TextButton(
             onClick = {
               expanded.clear()
@@ -139,7 +140,7 @@ internal fun MediaInfoReport(sections: List<ReportSection>, copyActions: CopyAct
               imageVector = if (allExpanded) Icons.Filled.UnfoldLess else Icons.Filled.UnfoldMore,
               contentDescription = null,
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(MaterialTheme.spacing.smaller))
             Text(
               stringResource(if (allExpanded) R.string.media_info_collapse_all else R.string.media_info_expand_all),
             )
@@ -154,7 +155,7 @@ internal fun MediaInfoReport(sections: List<ReportSection>, copyActions: CopyAct
           text = stringResource(R.string.media_info_no_matches, trimmedQuery),
           style = MaterialTheme.typography.bodyLarge,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.fillMaxWidth().padding(32.dp),
+          modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.larger),
         )
       }
     }
@@ -192,12 +193,12 @@ private fun ReportSectionCard(
   val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
   Card(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
     shape = RoundedCornerShape(24.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
   ) {
     Row(
-      modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 20.dp, vertical = 16.dp),
+      modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 20.dp, vertical = MaterialTheme.spacing.medium),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
@@ -211,7 +212,7 @@ private fun ReportSectionCard(
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      Spacer(Modifier.width(8.dp))
+      Spacer(Modifier.width(MaterialTheme.spacing.smaller))
       Icon(
         Icons.Filled.ExpandMore,
         contentDescription = null,
@@ -224,13 +225,13 @@ private fun ReportSectionCard(
       enter = expandVertically(spatial) + fadeIn(effects),
       exit = shrinkVertically(spatial) + fadeOut(effects),
     ) {
-      Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+      Column(Modifier.padding(start = MaterialTheme.spacing.small, end = MaterialTheme.spacing.small, bottom = MaterialTheme.spacing.small)) {
         section.properties.forEachIndexed { index, field ->
           if (index > 0) {
             HorizontalDivider(
-              modifier = Modifier.padding(horizontal = 8.dp),
+              modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller),
               thickness = 0.5.dp,
-              color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+              color = MaterialTheme.colorScheme.outlineVariant,
             )
           }
           ReportRow(field, copyActions)
@@ -251,8 +252,8 @@ private fun ReportRow(field: InfoField, copyActions: CopyActions) {
           onClick = {},
           onLongClick = { copyActions.copyValue(field.label, field.value) },
         )
-        .padding(horizontal = 8.dp, vertical = 10.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+        .padding(horizontal = MaterialTheme.spacing.smaller, vertical = 10.dp),
+    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
   ) {
     Text(
       text = field.label,
