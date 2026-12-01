@@ -1,104 +1,76 @@
 package app.marlboroadvance.mpvex.ui.browser.components
 
-import app.marlboroadvance.mpvex.ui.theme.spacing
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarVisuals
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import app.marlboroadvance.mpvex.R
-import kotlin.math.abs
-import kotlin.math.sign
+import app.marlboroadvance.mpvex.ui.theme.spacing
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 // ---------------------------------------------------------------------------------------
-// Shared action feedback pill: one look for every video/folder action (mark, delete, hide...)
+// Shared action feedback: one M3 Snackbar for every video/folder action (mark, delete, hide...)
 // ---------------------------------------------------------------------------------------
 
-/** How long the pill stays up (and how long the countdown bar runs). */
-private const val TOAST_DURATION_MS = 4000
-
-/** Gap between the pill and the navigation bar. */
-private val TOAST_BOTTOM_GAP: Dp = 16.dp
-
-/** One message to show. Built by [ActionFeedbackState.show]; [onUndo] is null when not reversible. */
+/** Snackbar payload: the message plus the icon and error flag the host needs to draw it. */
 @Immutable
-class ActionFeedback internal constructor(
-  internal val id: Long,
-  internal val message: String,
-  internal val icon: ImageVector,
-  internal val isError: Boolean,
-  internal val onUndo: (() -> Unit)?,
-)
+private class ActionFeedbackVisuals(
+  override val message: String,
+  override val actionLabel: String?,
+  val icon: ImageVector,
+  val isError: Boolean,
+) : SnackbarVisuals {
+  override val withDismissAction: Boolean = false
+  override val duration: SnackbarDuration = SnackbarDuration.Long
+}
 
 /**
  * Holds the message currently shown. A new [show] replaces the previous one, so a batch action
- * produces exactly one pill and messages never stack or overlap.
+ * produces exactly one snackbar and messages never queue or stack.
  */
 @Stable
-class ActionFeedbackState {
-  internal var current by mutableStateOf<ActionFeedback?>(null)
+class ActionFeedbackState internal constructor(
+  private val scope: CoroutineScope,
+  private val undoLabel: String,
+) {
+  internal val hostState = SnackbarHostState()
+  private var job: Job? = null
 
   /** Undo must only be passed when the action is genuinely reversible. */
   fun show(
@@ -107,30 +79,93 @@ class ActionFeedbackState {
     isError: Boolean = false,
     onUndo: (() -> Unit)? = null,
   ) {
-    current = ActionFeedback(System.nanoTime(), message, icon, isError, onUndo)
+    job?.cancel()
+    hostState.currentSnackbarData?.dismiss()
+    val visuals = ActionFeedbackVisuals(
+      message = message,
+      actionLabel = if (onUndo != null) undoLabel else null,
+      icon = icon,
+      isError = isError,
+    )
+    job = scope.launch {
+      val result = hostState.showSnackbar(visuals)
+      if (result == SnackbarResult.ActionPerformed) onUndo?.invoke()
+    }
   }
 
   fun dismiss() {
-    current = null
+    job?.cancel()
+    hostState.currentSnackbarData?.dismiss()
   }
 }
 
 @Composable
-fun rememberActionFeedbackState(): ActionFeedbackState = remember { ActionFeedbackState() }
+fun rememberActionFeedbackState(): ActionFeedbackState {
+  val scope = rememberCoroutineScope()
+  val undoLabel = stringResource(R.string.mark_as_undo)
+  return remember(scope, undoLabel) { ActionFeedbackState(scope, undoLabel) }
+}
 
 /**
- * Draws the pill. Place it once per screen, outside any `if (selectionMode)` block, so the
+ * Draws the snackbar. Place it once per screen, outside any `if (selectionMode)` block, so the
  * message survives clearing the selection.
  */
 @Composable
 fun ActionFeedbackHost(state: ActionFeedbackState) {
-  val current = state.current ?: return
-  // key() gives every message fresh animation state, so a new one replaces the old pill.
-  key(current.id) {
-    ActionFeedbackPopup(
-      toast = current,
-      onDismissed = { if (state.current?.id == current.id) state.current = null },
-    )
+  if (state.hostState.currentSnackbarData == null) return
+  // Read outside the Popup: insets are not reliable inside a popup window.
+  val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+  Popup(
+    popupPositionProvider = BottomCenterOfWindow,
+    properties = PopupProperties(focusable = false),
+  ) {
+    SnackbarHost(
+      hostState = state.hostState,
+      modifier = Modifier.padding(
+        start = MaterialTheme.spacing.medium,
+        end = MaterialTheme.spacing.medium,
+        bottom = navBarInset + MaterialTheme.spacing.medium,
+      ),
+    ) { data ->
+      val visuals = data.visuals as? ActionFeedbackVisuals
+      val isError = visuals?.isError == true
+      val container = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+      val content = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+      val swipeState = rememberSwipeToDismissBoxState()
+      // A completed swipe in either direction dismisses; the popup closes once the data is gone.
+      LaunchedEffect(swipeState.currentValue) {
+        if (swipeState.currentValue != SwipeToDismissBoxValue.Settled) data.dismiss()
+      }
+      SwipeToDismissBox(
+        state = swipeState,
+        backgroundContent = { Box(Modifier) },
+      ) {
+        Snackbar(
+          shape = MaterialTheme.shapes.small,
+          containerColor = container,
+          contentColor = content,
+          actionContentColor = content,
+          action = data.visuals.actionLabel?.let { label ->
+            { TextButton(onClick = { data.performAction() }) { Text(label) } }
+          },
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+          ) {
+            if (visuals != null) {
+              Icon(imageVector = visuals.icon, contentDescription = null)
+            }
+            Text(
+              text = data.visuals.message,
+              style = MaterialTheme.typography.bodyMedium,
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        }
+      }
+    }
   }
 }
 
@@ -145,186 +180,4 @@ private object BottomCenterOfWindow : PopupPositionProvider {
     x = (windowSize.width - popupContentSize.width) / 2,
     y = windowSize.height - popupContentSize.height,
   )
-}
-
-@Composable
-private fun ActionFeedbackPopup(
-  toast: ActionFeedback,
-  onDismissed: () -> Unit,
-) {
-  val scope = rememberCoroutineScope()
-  val appear = remember { Animatable(0f) } // 0 = hidden, 1 = resting; the spring overshoots
-  val countdown = remember { Animatable(1f) } // 1 = full bar, 0 = time is up
-  // Swipe offset in px. Plain state (not an Animatable) so drag updates are applied
-  // synchronously and can never interrupt the fling-out animation.
-  var dragX by remember { mutableFloatStateOf(0f) }
-  var touching by remember { mutableStateOf(false) } // finger down: countdown is paused
-  var flinging by remember { mutableStateOf(false) } // flying off: ignore further drags
-  var settleJob by remember { mutableStateOf<Job?>(null) } // spring-back after a short drag
-  var pillWidth by remember { mutableIntStateOf(0) }
-  val message = toast.message
-
-  // Read outside the Popup: insets are not reliable inside a popup window.
-  val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-
-  LaunchedEffect(Unit) {
-    appear.animateTo(
-      targetValue = 1f,
-      animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
-    )
-  }
-
-  // Restarts whenever the finger goes down or up, so the countdown pauses while touching
-  // and resumes with the time that was left.
-  LaunchedEffect(touching) {
-    if (touching) return@LaunchedEffect
-    val remainingMs = (TOAST_DURATION_MS * countdown.value).toInt()
-    countdown.animateTo(0f, tween(remainingMs, easing = LinearEasing))
-    appear.animateTo(0f, tween(180))
-    onDismissed()
-  }
-
-  fun dismiss() {
-    scope.launch {
-      appear.animateTo(0f, tween(160))
-      onDismissed()
-    }
-  }
-
-  Popup(
-    popupPositionProvider = BottomCenterOfWindow,
-    properties = PopupProperties(focusable = false),
-  ) {
-    Box(
-      modifier = Modifier
-        // The padding also leaves room for the shadow and the spring overshoot.
-        .padding(start = MaterialTheme.spacing.medium, end = MaterialTheme.spacing.medium, top = MaterialTheme.spacing.medium, bottom = navBarInset + TOAST_BOTTOM_GAP)
-        // Gesture modifiers sit before graphicsLayer on purpose: inside the moving layer
-        // the finger position would be measured relative to the pill it is moving.
-        .pointerInput(Unit) {
-          awaitEachGesture {
-            awaitFirstDown(requireUnconsumed = false)
-            touching = true
-            try {
-              do {
-                val event = awaitPointerEvent()
-              } while (event.changes.any { it.pressed })
-            } finally {
-              touching = false
-            }
-          }
-        }
-        .draggable(
-          orientation = Orientation.Horizontal,
-          state = rememberDraggableState { delta -> if (!flinging) dragX += delta },
-          onDragStarted = { settleJob?.cancel() },
-          onDragStopped = { velocity ->
-            if (!flinging) {
-              val far = abs(dragX) > pillWidth * 0.2f
-              val fast = abs(velocity) > 600f
-              if (pillWidth > 0 && (far || fast)) {
-                flinging = true
-                val direction = if (fast) sign(velocity) else sign(dragX)
-                // Launched in the popup's own scope so nothing in the gesture can cancel it.
-                scope.launch {
-                  animate(dragX, direction * pillWidth * 1.2f, animationSpec = tween(160)) { value, _ ->
-                    dragX = value
-                  }
-                  onDismissed()
-                }
-              } else {
-                settleJob = scope.launch {
-                  animate(
-                    initialValue = dragX,
-                    targetValue = 0f,
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                  ) { value, _ -> dragX = value }
-                }
-              }
-            }
-          },
-        )
-        .graphicsLayer {
-          val a = appear.value
-          val swiped = if (pillWidth > 0) (abs(dragX) / pillWidth).coerceIn(0f, 1f) else 0f
-          translationX = dragX
-          translationY = (1f - a) * 56.dp.toPx()
-          scaleX = 0.85f + 0.15f * a
-          scaleY = 0.85f + 0.15f * a
-          alpha = a.coerceIn(0f, 1f) * (1f - swiped)
-        },
-    ) {
-      val barColor = MaterialTheme.colorScheme.primary
-      Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shadowElevation = 6.dp,
-        modifier = Modifier
-          .widthIn(max = 480.dp)
-          .onSizeChanged { pillWidth = it.width }
-          .semantics { liveRegion = LiveRegionMode.Polite },
-      ) {
-        Row(
-          modifier = Modifier
-            .defaultMinSize(minHeight = 56.dp)
-            .drawWithContent {
-              drawContent()
-              // Countdown bar along the bottom edge; the pill shape clips its ends.
-              val barHeight = 3.dp.toPx()
-              drawRect(
-                color = barColor,
-                topLeft = Offset(0f, size.height - barHeight),
-                size = Size(size.width * countdown.value, barHeight),
-              )
-            }
-            .padding(
-              start = 8.dp,
-              end = if (toast.onUndo != null) 10.dp else 22.dp,
-              top = 8.dp,
-              bottom = 8.dp,
-            ),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-        ) {
-          Surface(
-            shape = CircleShape,
-            color = if (toast.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSecondaryContainer,
-            contentColor = if (toast.isError) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.secondaryContainer,
-            modifier = Modifier.size(40.dp),
-          ) {
-            Box(contentAlignment = Alignment.Center) {
-              Icon(
-                imageVector = toast.icon,
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-              )
-            }
-          }
-          Text(
-            text = message,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-          )
-          if (toast.onUndo != null) {
-            Button(
-              onClick = {
-                toast.onUndo.invoke()
-                dismiss()
-              },
-              contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.medium),
-              modifier = Modifier.height(36.dp),
-            ) {
-              Text(
-                text = stringResource(R.string.mark_as_undo),
-                style = MaterialTheme.typography.labelLarge,
-              )
-            }
-          }
-        }
-      }
-    }
-  }
 }

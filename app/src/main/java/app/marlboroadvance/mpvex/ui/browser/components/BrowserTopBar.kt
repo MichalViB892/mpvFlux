@@ -74,7 +74,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.preferences.ProvideLargeTitleStyle
@@ -464,7 +464,7 @@ private fun SelectionTopBar(
         Icon(
           Icons.Rounded.Close,
           contentDescription = stringResource(R.string.generic_cancel),
-          modifier = Modifier.size(28.dp)
+          modifier = Modifier.size(MaterialTheme.spacing.large)
         )
       }
     },

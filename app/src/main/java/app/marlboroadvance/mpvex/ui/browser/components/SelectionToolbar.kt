@@ -69,7 +69,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.Spacing
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 
 /**
@@ -92,7 +93,7 @@ object SelectionToolbarDefaults {
   const val MaxVisibleActions = 4
 
   /** Space a list needs at the bottom so its last item can scroll above the toolbar. */
-  val ContentClearance: Dp = 64.dp + FloatingToolbarDefaults.ScreenOffset + 16.dp
+  val ContentClearance: Dp = Spacing().largest + FloatingToolbarDefaults.ScreenOffset + Spacing().medium
 
   /** [ContentClearance] plus the system navigation bar inset. */
   @Composable
@@ -283,7 +284,7 @@ private fun ToolbarLabeledButton(action: SelectionAction) {
     onClick = action.onClick,
     enabled = action.enabled,
     colors = colors,
-    modifier = Modifier.padding(horizontal = 2.dp),
+    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.extraSmall / 2),
   ) {
     // The text already names the action, so the icon is decorative here.
     Icon(action.icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
@@ -343,7 +344,7 @@ private fun ToolbarTooltip(
 fun Modifier.selectionToolbarScroll(
   onExpand: () -> Unit,
   onCollapse: () -> Unit,
-  threshold: Dp = 24.dp,
+  threshold: Dp = MaterialTheme.spacing.large,
 ): Modifier {
   val thresholdPx = with(LocalDensity.current) { threshold.toPx() }
   val currentOnExpand by rememberUpdatedState(onExpand)
