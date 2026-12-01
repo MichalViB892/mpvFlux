@@ -3,8 +3,6 @@ package app.marlboroadvance.mpvex.ui.browser
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
@@ -18,7 +16,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -34,6 +31,7 @@ import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -56,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.BrowserPreferences
@@ -75,6 +74,7 @@ import org.koin.compose.koinInject
 object MainScreen : Screen {
   private var persistentSelectedTab: Int = 0
 
+  @OptIn(ExperimentalMaterial3ExpressiveApi::class)
   @Composable
   override fun Content() {
     val browserPreferences = koinInject<BrowserPreferences>()
@@ -116,24 +116,35 @@ object MainScreen : Screen {
     // then disappears on the permission-denied screen.
     val showNavigation = NavigationBarState.isNavigationBarVisible
 
+    // Standard motion for navigation chrome (no bounce); unselected colours are M3 defaults.
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val primary = MaterialTheme.colorScheme.primary
+    val onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+    val barItemColors = NavigationBarItemDefaults.colors(
+      selectedIconColor = onPrimaryContainer,
+      selectedTextColor = primary,
+      indicatorColor = primaryContainer,
+    )
+    val railItemColors = NavigationRailItemDefaults.colors(
+      selectedIconColor = onPrimaryContainer,
+      selectedTextColor = primary,
+      indicatorColor = primaryContainer,
+    )
+
     Scaffold(
       modifier = Modifier.fillMaxSize(),
       contentWindowInsets = WindowInsets(0, 0, 0, 0),
       bottomBar = {
         AnimatedVisibility(
           visible = !useRail && showNavigation,
-          enter = fadeIn() + slideInVertically(
-            animationSpec = spring(
-              dampingRatio = Spring.DampingRatioNoBouncy,
-              stiffness = Spring.StiffnessMedium
-            ),
+          enter = fadeIn(effectsSpec) + slideInVertically(
+            animationSpec = spatialSpec,
             initialOffsetY = { fullHeight -> fullHeight }
           ),
           exit = slideOutVertically(
-            animationSpec = spring(
-              dampingRatio = Spring.DampingRatioNoBouncy,
-              stiffness = Spring.StiffnessMedium
-            ),
+            animationSpec = spatialSpec,
             targetOffsetY = { fullHeight -> fullHeight }
           )
         ) {
@@ -146,11 +157,9 @@ object MainScreen : Screen {
             Surface(
               modifier = Modifier.fillMaxWidth(),
               shape = CircleShape,
-              color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f),
-              shadowElevation = 8.dp,
+              color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
               NavigationBar(
-                modifier = Modifier.height(72.dp),
                 containerColor = Color.Transparent,
                 tonalElevation = 0.dp,
                 windowInsets = WindowInsets(0, 0, 0, 0)
@@ -173,13 +182,7 @@ object MainScreen : Screen {
                     label = { Text(stringResource(item.labelRes)) },
                     // Material 3: navigation bar destinations always show their label.
                     alwaysShowLabel = true,
-                    colors = NavigationBarItemDefaults.colors(
-                      selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                      selectedTextColor = MaterialTheme.colorScheme.primary,
-                      indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                      unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                      unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    colors = barItemColors
                   )
                 }
               }
@@ -201,18 +204,12 @@ object MainScreen : Screen {
         Row(modifier = Modifier.fillMaxSize()) {
           AnimatedVisibility(
             visible = useRail && showNavigation,
-            enter = fadeIn() + slideInHorizontally(
-              animationSpec = spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessMedium
-              ),
+            enter = fadeIn(effectsSpec) + slideInHorizontally(
+              animationSpec = spatialSpec,
               initialOffsetX = { fullWidth -> -fullWidth }
             ),
             exit = slideOutHorizontally(
-              animationSpec = spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessMedium
-              ),
+              animationSpec = spatialSpec,
               targetOffsetX = { fullWidth -> -fullWidth }
             )
           ) {
@@ -237,13 +234,7 @@ object MainScreen : Screen {
                   },
                   label = { Text(stringResource(item.labelRes)) },
                   alwaysShowLabel = true,
-                  colors = NavigationRailItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                  )
+                  colors = railItemColors
                 )
               }
               Spacer(Modifier.weight(1f))
