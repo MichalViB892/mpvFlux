@@ -74,7 +74,7 @@ fun MarkAsSheet(
       Column(modifier = Modifier.padding(start = MaterialTheme.spacing.smaller, end = MaterialTheme.spacing.smaller, bottom = MaterialTheme.spacing.medium)) {
         Text(
           text = stringResource(R.string.mark_as_title),
-          style = MaterialTheme.typography.headlineSmallEmphasized,
+          style = MaterialTheme.typography.titleLarge,
         )
         Text(
           text = pluralStringResource(R.plurals.mark_as_selected_count, selectedCount, selectedCount),
@@ -98,7 +98,7 @@ fun MarkAsSheet(
         )
       }
 
-      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall / 2)) {
         options.forEachIndexed { index, option ->
           MarkOptionRow(
             option = option,
@@ -184,14 +184,15 @@ private class MarkOption(
 )
 
 /** Larger outer corners on the first and last tile, small corners between tiles. */
+@Composable
 private fun segmentShape(index: Int, count: Int): RoundedCornerShape {
-  val outer = 20.dp
-  val inner = 4.dp
+  val outer = MaterialTheme.shapes.large
+  val inner = MaterialTheme.shapes.extraSmall
   return RoundedCornerShape(
-    topStart = if (index == 0) outer else inner,
-    topEnd = if (index == 0) outer else inner,
-    bottomStart = if (index == count - 1) outer else inner,
-    bottomEnd = if (index == count - 1) outer else inner,
+    topStart = if (index == 0) outer.topStart else inner.topStart,
+    topEnd = if (index == 0) outer.topEnd else inner.topEnd,
+    bottomStart = if (index == count - 1) outer.bottomStart else inner.bottomStart,
+    bottomEnd = if (index == count - 1) outer.bottomEnd else inner.bottomEnd,
   )
 }
 
@@ -211,7 +212,7 @@ private fun MarkOptionRow(
   ) {
     Row(
       modifier = Modifier
-        .padding(horizontal = MaterialTheme.spacing.medium, vertical = 14.dp)
+        .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.medium)
         .alpha(if (option.enabled) 1f else 0.38f),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),

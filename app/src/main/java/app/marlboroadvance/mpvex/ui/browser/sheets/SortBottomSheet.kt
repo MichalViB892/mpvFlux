@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -58,19 +57,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.isSpecified
-import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.browser.dialogs.VisibilityToggle
 import app.marlboroadvance.mpvex.ui.preferences.LocalPreferenceAmoled
 
 // ── Layout constants ──
-private val SheetHorizontalPadding = 24.dp
-private val CardPadding = 16.dp
-private val SectionSpacing = 16.dp
-private val ItemSpacing = 8.dp
-private val CardContentSpacing = 12.dp
 private const val SortTypeColumns = 2
 private const val ViewOptionColumns = 2
 
@@ -172,14 +163,14 @@ fun SortBottomSheet(
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(start = SheetHorizontalPadding, end = MaterialTheme.spacing.medium, top = MaterialTheme.spacing.smaller, bottom = MaterialTheme.spacing.medium),
+          .padding(start = MaterialTheme.spacing.large, end = MaterialTheme.spacing.medium, top = MaterialTheme.spacing.smaller, bottom = MaterialTheme.spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = title,
-            style = MaterialTheme.typography.headlineSmallEmphasized,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
           )
           Text(
@@ -209,9 +200,9 @@ fun SortBottomSheet(
         modifier = Modifier
           .weight(1f, fill = false)
           .verticalScroll(rememberScrollState())
-          .padding(horizontal = SheetHorizontalPadding)
-          .padding(bottom = SheetHorizontalPadding),
-        verticalArrangement = Arrangement.spacedBy(SectionSpacing),
+          .padding(horizontal = MaterialTheme.spacing.large)
+          .padding(bottom = MaterialTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
       ) {
         if (showSortOptions) {
           SortCard(
@@ -294,8 +285,8 @@ private fun SectionContainer(
     color = cardColor,
   ) {
     Column(
-      modifier = Modifier.padding(CardPadding),
-      verticalArrangement = Arrangement.spacedBy(CardContentSpacing),
+      modifier = Modifier.padding(MaterialTheme.spacing.medium),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     ) {
       Text(
         text = title,
@@ -324,13 +315,13 @@ private fun SortCard(
   SectionContainer(title = stringResource(R.string.sort_by)) {
     Column(
       modifier = Modifier.fillMaxWidth(),
-      verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
     ) {
       val optionRows = remember(options) { options.chunked(SortTypeColumns) }
       optionRows.forEach { rowOptions ->
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
         ) {
           rowOptions.forEach { option ->
             val checked = option.key == sortType
@@ -381,13 +372,13 @@ private fun ViewOptionsCard(
   SectionContainer(title = stringResource(R.string.view_options)) {
     Column(
       modifier = Modifier.fillMaxWidth(),
-      verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
     ) {
       val toggleRows = remember(toggles) { toggles.chunked(ViewOptionColumns) }
       toggleRows.forEach { rowToggles ->
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
         ) {
           rowToggles.forEach { toggle ->
             // Off: rounded rectangle on a neutral container. On: full pill in primary.
@@ -420,9 +411,10 @@ private fun ViewOptionsCard(
 // ── Shared building blocks ──
 
 /** Off: rounded rectangle. On: full pill. Shared by sort types and view options. */
+@Composable
 private fun optionShapes() = ToggleButtonShapes(
-  shape = RoundedCornerShape(16.dp),
-  pressedShape = RoundedCornerShape(12.dp),
+  shape = MaterialTheme.shapes.large,
+  pressedShape = MaterialTheme.shapes.medium,
   checkedShape = CircleShape,
 )
 
@@ -457,16 +449,15 @@ private fun ToggleContent(
   }
 }
 
-/** One-line label that shrinks (down to 12sp) rather than truncating or wrapping. */
+/** One-line label that shrinks (down to labelMedium size) rather than truncating or wrapping. */
 @Composable
 private fun FitLabel(text: String) {
   val style = MaterialTheme.typography.labelLargeEmphasized
-  val maxSize = if (style.fontSize.isSpecified) style.fontSize else 14.sp
   Text(
     text = text,
     style = style,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
-    autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = maxSize),
+    autoSize = TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.labelMedium.fontSize, maxFontSize = style.fontSize),
   )
 }

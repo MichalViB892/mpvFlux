@@ -236,7 +236,7 @@ private fun StopConfirmContent(state: State.Running, onKeepGoing: () -> Unit, on
     }
     Spacer(Modifier.width(MaterialTheme.spacing.medium))
     Column(Modifier.weight(1f)) {
-      Text(stringResource(R.string.extract_audio_stop_title), style = MaterialTheme.typography.headlineSmall)
+      Text(stringResource(R.string.extract_audio_stop_title), style = MaterialTheme.typography.titleLarge)
       Text(
         text = state.videoName,
         style = MaterialTheme.typography.bodyMedium,
@@ -265,7 +265,7 @@ private fun StopConfirmContent(state: State.Running, onKeepGoing: () -> Unit, on
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     modifier = Modifier.padding(top = MaterialTheme.spacing.smaller),
   )
-  Spacer(Modifier.height(20.dp))
+  Spacer(Modifier.height(MaterialTheme.spacing.large))
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller, Alignment.End),
@@ -319,7 +319,7 @@ private fun PickContent(
 
   Text(
     text = stringResource(R.string.extract_audio),
-    style = MaterialTheme.typography.headlineSmall,
+    style = MaterialTheme.typography.titleLarge,
   )
   Text(
     text = video.displayName,
@@ -363,7 +363,7 @@ private fun PickContent(
   when (val p = probe) {
     ProbeResult.Loading -> Row(
       verticalAlignment = Alignment.CenterVertically,
-      modifier = Modifier.padding(top = 20.dp),
+      modifier = Modifier.padding(top = MaterialTheme.spacing.large),
     ) {
       LoadingIndicator(modifier = Modifier.size(32.dp))
       Spacer(Modifier.width(MaterialTheme.spacing.small))
@@ -446,14 +446,14 @@ private fun PickContent(
 
 @Composable
 private fun RunningContent(state: State.Running, onCancel: () -> Unit) {
-  Text(stringResource(R.string.extract_audio_extracting), style = MaterialTheme.typography.headlineSmall)
+  Text(stringResource(R.string.extract_audio_extracting), style = MaterialTheme.typography.titleLarge)
   Text(
     text = state.videoName,
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     maxLines = 2,
     overflow = TextOverflow.Ellipsis,
-    modifier = Modifier.padding(top = MaterialTheme.spacing.extraSmall, bottom = 20.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.extraSmall, bottom = MaterialTheme.spacing.large),
   )
   if (state.progress >= 0f) {
     LinearWavyProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
@@ -475,14 +475,14 @@ private fun RunningContent(state: State.Running, onCancel: () -> Unit) {
 /** Shown from the moment Stop is confirmed until the partial file is deleted. */
 @Composable
 private fun CancellingContent(state: State.Cancelling) {
-  Text(stringResource(R.string.extract_audio_stopping), style = MaterialTheme.typography.headlineSmall)
+  Text(stringResource(R.string.extract_audio_stopping), style = MaterialTheme.typography.titleLarge)
   Text(
     text = state.videoName,
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     maxLines = 2,
     overflow = TextOverflow.Ellipsis,
-    modifier = Modifier.padding(top = MaterialTheme.spacing.extraSmall, bottom = 20.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.extraSmall, bottom = MaterialTheme.spacing.large),
   )
   LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
   Spacer(Modifier.height(MaterialTheme.spacing.medium))
@@ -533,7 +533,7 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
     }
     Spacer(Modifier.width(MaterialTheme.spacing.medium))
     Column(Modifier.weight(1f)) {
-      Text(stringResource(R.string.extract_audio_done), style = MaterialTheme.typography.headlineSmall)
+      Text(stringResource(R.string.extract_audio_done), style = MaterialTheme.typography.titleLarge)
       Text(
         text = state.fileName,
         style = MaterialTheme.typography.bodyMedium,
@@ -545,7 +545,7 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
   }
 
   Row(
-    modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+    modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.large),
     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
   ) {
     stats.forEach { StatTile(it, Modifier.weight(1f)) }
@@ -564,7 +564,7 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
         modifier = Modifier
           .clip(CircleShape)
           .background(MaterialTheme.colorScheme.secondaryContainer)
-          .padding(horizontal = MaterialTheme.spacing.small, vertical = 6.dp),
+          .padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.extraSmall),
       )
     }
   }
@@ -582,7 +582,7 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
     DetailLine(Icons.Rounded.Folder, folderLabel, state.folderName)
   }
 
-  Spacer(Modifier.height(20.dp))
+  Spacer(Modifier.height(MaterialTheme.spacing.large))
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller, Alignment.End),
@@ -610,7 +610,7 @@ private fun CancelledContent(state: State.Cancelled) {
     }
     Spacer(Modifier.width(MaterialTheme.spacing.medium))
     Column(Modifier.weight(1f)) {
-      Text(stringResource(R.string.extract_audio_stopped_title), style = MaterialTheme.typography.headlineSmall)
+      Text(stringResource(R.string.extract_audio_stopped_title), style = MaterialTheme.typography.titleLarge)
       Text(
         text = state.videoName,
         style = MaterialTheme.typography.bodyMedium,
@@ -700,7 +700,7 @@ private fun ErrorContent(state: State.Error, onDismiss: () -> Unit) {
   Row(verticalAlignment = Alignment.CenterVertically) {
     Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
     Spacer(Modifier.width(MaterialTheme.spacing.small))
-    Text(stringResource(R.string.extract_audio), style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(R.string.extract_audio), style = MaterialTheme.typography.titleLarge)
   }
   Text(
     text = state.message,
@@ -730,7 +730,7 @@ private fun ErrorLine(text: String) {
     text = text,
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.error,
-    modifier = Modifier.padding(top = 20.dp),
+    modifier = Modifier.padding(top = MaterialTheme.spacing.large),
   )
 }
 

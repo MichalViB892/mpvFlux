@@ -153,7 +153,7 @@ private fun MainOptionsContent(
   ) {
     Text(
       text = stringResource(R.string.playlist_options),
-      style = MaterialTheme.typography.headlineSmallEmphasized,
+      style = MaterialTheme.typography.titleLarge,
       color = MaterialTheme.colorScheme.onSurface,
     )
 
@@ -223,7 +223,7 @@ private fun CreatePlaylistContent(
       
       Text(
         text = stringResource(R.string.create_playlist),
-        style = MaterialTheme.typography.headlineSmallEmphasized,
+        style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.weight(1f)
       )
 
