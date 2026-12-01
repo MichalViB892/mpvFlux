@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
@@ -32,7 +31,7 @@ fun LoadingState(
   Column(
     modifier = modifier
       .fillMaxSize()
-      .padding(horizontal = 48.dp),
+      .padding(horizontal = MaterialTheme.spacing.extraLarge),
     verticalArrangement = Arrangement.Center,
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -67,7 +66,6 @@ fun LoadingState(
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
       )
     }
   }

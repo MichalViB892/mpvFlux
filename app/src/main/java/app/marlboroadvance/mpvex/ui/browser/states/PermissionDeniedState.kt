@@ -95,7 +95,7 @@ fun PermissionDeniedState(
         )
       }
 
-      Spacer(modifier = Modifier.height(40.dp))
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
 
       // Title
       Text(
@@ -115,7 +115,7 @@ fun PermissionDeniedState(
         textAlign = TextAlign.Center,
       )
 
-      Spacer(modifier = Modifier.height(48.dp))
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
 
       // Grant Access Button (large, shape morphs on press)
       Button(
@@ -199,7 +199,7 @@ fun PermissionDeniedState(
       title = {
         Text(
           text = stringResource(R.string.perm_why_title),
-          style = MaterialTheme.typography.headlineSmall,
+          style = MaterialTheme.typography.titleLarge,
         )
       },
       text = {
