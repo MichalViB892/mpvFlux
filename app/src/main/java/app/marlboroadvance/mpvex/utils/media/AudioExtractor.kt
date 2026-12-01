@@ -183,13 +183,15 @@ object AudioExtractor {
 
   /**
    * Copies [track] from [source] into the already created document [output].
-   * [onProgress] gets 0..1, or -1 when the duration is unknown. Cancellable.
+   * [onProgress] gets 0..1, or -1 when the duration is unknown. Cancellable and pausable ([isPaused]).
    */
   suspend fun extract(
     context: Context,
     source: Uri,
     track: AudioTrack,
     output: Uri,
+    /** While this returns true the copy waits (still cancellable) and resumes from the same spot. */
+    isPaused: () -> Boolean = { false },
     onProgress: (Float) -> Unit,
   ) = withContext(Dispatchers.IO) {
     val format = track.output ?: error("Unsupported audio format: ${track.mime}")
@@ -218,6 +220,10 @@ object AudioExtractor {
             val bytes = ByteArray(bufferSize)
             while (true) {
               ensureActive()
+              while (isPaused()) {
+                ensureActive()
+                Thread.sleep(PAUSE_POLL_MS)
+              }
               buffer.clear()
               val size = extractor.readSampleData(buffer, 0)
               if (size < 0) break
@@ -257,6 +263,10 @@ object AudioExtractor {
               var opusUs = 0L
               while (true) {
                 ensureActive()
+                while (isPaused()) {
+                  ensureActive()
+                  Thread.sleep(PAUSE_POLL_MS)
+                }
                 buffer.clear()
                 val size = extractor.readSampleData(buffer, 0)
                 if (size < 0) break
@@ -303,6 +313,7 @@ object AudioExtractor {
     IllegalStateException("Extracted length ${actualUs / 1000} ms, expected ${expectedUs / 1000} ms")
 
   private const val MAX_DURATION_MISMATCH = 0.02
+  private const val PAUSE_POLL_MS = 50L
 
   private val AAC_SAMPLE_RATES = intArrayOf(
     96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350,

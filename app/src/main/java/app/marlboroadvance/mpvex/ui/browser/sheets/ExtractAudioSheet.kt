@@ -6,8 +6,12 @@ import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,15 +23,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.VideoFile
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +61,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,9 +78,11 @@ import app.marlboroadvance.mpvex.utils.media.AudioExtractionManager.State
 import app.marlboroadvance.mpvex.utils.media.AudioExtractor
 import app.marlboroadvance.mpvex.utils.media.MediaUtils
 import app.marlboroadvance.mpvex.utils.storage.AudioFolderStore
+import app.marlboroadvance.mpvex.utils.storage.VideoScanUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
+import java.util.Locale
 
 /**
  * Opens the system folder picker (starting at Music) and stores the chosen folder as the
@@ -94,8 +112,8 @@ class ExtractAudioController internal constructor(
   /** Video whose sheet is open, or null. */
   var video by mutableStateOf<Video?>(null)
 
-  /** True while an extraction runs anywhere in the app (the button is disabled then). */
-  val isRunning: Boolean get() = managerState.value is State.Running
+  /** True while an extraction runs or is being cancelled anywhere in the app (the button is disabled then). */
+  val isRunning: Boolean get() = managerState.value.let { it is State.Running || it is State.Cancelling }
 
   /** Opens the sheet for [video] when it is a local file; returns true when opened. */
   fun open(video: Video?): Boolean {
@@ -128,8 +146,14 @@ fun ExtractAudioHost(
   video: Video?,
   onDismiss: () -> Unit,
 ) {
+  val context = LocalContext.current
   val state by AudioExtractionManager.state.collectAsStateWithLifecycle()
+
+  // Delete a file left behind if the app was killed during an earlier extraction.
+  LaunchedEffect(Unit) { AudioExtractionManager.recoverInterrupted(context) }
+
   if (video == null && state is State.Idle) return
+
   ExtractAudioSheet(
     video = video,
     state = state,
@@ -153,16 +177,21 @@ private fun ExtractAudioSheet(
   state: State,
   onDismiss: () -> Unit,
 ) {
-  val running = state is State.Running
-  val latestRunning by rememberUpdatedState(running)
+  val busy = state is State.Running || state is State.Cancelling
+  val latestBusy by rememberUpdatedState(busy)
+
   val sheetState = rememberModalBottomSheetState(
     skipPartiallyExpanded = true,
-    // While extracting, the sheet can only be closed with Cancel.
-    confirmValueChange = { it != SheetValue.Hidden || !latestRunning },
+    // While extracting, the sheet can't be swiped away; it closes via Cancel or after finishing.
+    confirmValueChange = { it != SheetValue.Hidden || !latestBusy },
   )
 
   ModalBottomSheet(
-    onDismissRequest = { if (!running) onDismiss() },
+    onDismissRequest = {
+      // Back / tap outside while extracting pauses it and asks before stopping; while
+      // stopping it does nothing.
+      if (state is State.Running) AudioExtractionManager.pause() else if (!busy) onDismiss()
+    },
     sheetState = sheetState,
   ) {
     Column(
@@ -172,12 +201,83 @@ private fun ExtractAudioSheet(
         .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
     ) {
       when (state) {
-        is State.Running -> RunningContent(state)
+        is State.Running ->
+          if (state.paused) {
+            StopConfirmContent(
+              state = state,
+              onKeepGoing = { AudioExtractionManager.resume() },
+              onStop = { AudioExtractionManager.cancel() },
+            )
+          } else {
+            RunningContent(state, onCancel = { AudioExtractionManager.pause() })
+          }
+        is State.Cancelling -> CancellingContent(state)
+        is State.Cancelled -> CancelledContent(state)
         is State.Done -> DoneContent(state, onDismiss)
         is State.Error -> ErrorContent(state, onDismiss)
         State.Idle -> if (video != null) PickContent(video, onDismiss)
       }
     }
+  }
+}
+
+/** Shown inside the sheet while the extraction is paused, waiting for "Keep going" or "Stop". */
+@Composable
+private fun StopConfirmContent(state: State.Running, onKeepGoing: () -> Unit, onStop: () -> Unit) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Box(
+      modifier = Modifier
+        .size(48.dp)
+        .clip(CircleShape)
+        .background(MaterialTheme.colorScheme.errorContainer),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(Icons.Rounded.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+    }
+    Spacer(Modifier.width(16.dp))
+    Column(Modifier.weight(1f)) {
+      Text(stringResource(R.string.extract_audio_stop_title), style = MaterialTheme.typography.headlineSmall)
+      Text(
+        text = state.videoName,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+  Text(
+    text = stringResource(R.string.extract_audio_stop_message),
+    style = MaterialTheme.typography.bodyMedium,
+    modifier = Modifier.padding(top = 16.dp),
+  )
+  // Static (not wavy) bar so it reads as paused.
+  if (state.progress >= 0f) {
+    LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
+  }
+  Text(
+    text = if (state.progress >= 0f) {
+      stringResource(R.string.extract_audio_paused_at, (state.progress * 100).toInt())
+    } else {
+      stringResource(R.string.extract_audio_paused)
+    },
+    style = MaterialTheme.typography.labelLarge,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.padding(top = 8.dp),
+  )
+  Spacer(Modifier.height(20.dp))
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+  ) {
+    TextButton(onClick = onKeepGoing) { Text(stringResource(R.string.extract_audio_keep_going)) }
+    Button(
+      onClick = onStop,
+      colors = ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.error,
+        contentColor = MaterialTheme.colorScheme.onError,
+      ),
+    ) { Text(stringResource(R.string.extract_audio_stop)) }
   }
 }
 
@@ -345,7 +445,7 @@ private fun PickContent(
 }
 
 @Composable
-private fun RunningContent(state: State.Running) {
+private fun RunningContent(state: State.Running, onCancel: () -> Unit) {
   Text(stringResource(R.string.extract_audio_extracting), style = MaterialTheme.typography.headlineSmall)
   Text(
     text = state.videoName,
@@ -368,32 +468,121 @@ private fun RunningContent(state: State.Running) {
   }
   Spacer(Modifier.height(16.dp))
   Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-    TextButton(onClick = { AudioExtractionManager.cancel() }) { Text(stringResource(R.string.generic_cancel)) }
+    TextButton(onClick = onCancel) { Text(stringResource(R.string.generic_cancel)) }
   }
 }
 
+/** Shown from the moment Stop is confirmed until the partial file is deleted. */
+@Composable
+private fun CancellingContent(state: State.Cancelling) {
+  Text(stringResource(R.string.extract_audio_stopping), style = MaterialTheme.typography.headlineSmall)
+  Text(
+    text = state.videoName,
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    maxLines = 2,
+    overflow = TextOverflow.Ellipsis,
+    modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
+  )
+  LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+  Spacer(Modifier.height(16.dp))
+  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+    TextButton(onClick = {}, enabled = false) { Text(stringResource(R.string.generic_cancel)) }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
   val context = LocalContext.current
-  Row(verticalAlignment = Alignment.CenterVertically) {
-    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.width(12.dp))
-    Text(stringResource(R.string.extract_audio_done), style = MaterialTheme.typography.headlineSmall)
+
+  val sizeLabel = stringResource(R.string.extract_audio_info_size)
+  val durationLabel = stringResource(R.string.extract_audio_info_duration)
+  val timeLabel = stringResource(R.string.extract_audio_info_time)
+  val sourceLabel = stringResource(R.string.extract_audio_info_source)
+  val folderLabel = stringResource(R.string.extract_audio_info_folder)
+
+  // Three headline numbers, shown side by side.
+  val stats = remember(state) {
+    listOfNotNull(
+      state.sizeBytes.takeIf { it > 0 }
+        ?.let { StatItem(Icons.Rounded.Storage, sizeLabel, VideoScanUtils.formatFileSize(it)) },
+      state.durationUs.takeIf { it > 0 }
+        ?.let { StatItem(Icons.Rounded.Schedule, durationLabel, formatDuration(it)) },
+      StatItem(Icons.Rounded.Timer, timeLabel, formatElapsed(state.elapsedMs)),
+    )
   }
-  Text(
-    text = stringResource(R.string.extract_audio_saved_to, state.folderName),
-    style = MaterialTheme.typography.bodyMedium,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = Modifier.padding(top = 12.dp),
-  )
-  Text(
-    text = state.fileName,
-    style = MaterialTheme.typography.bodyLarge,
-    maxLines = 2,
-    overflow = TextOverflow.Ellipsis,
-    modifier = Modifier.padding(top = 4.dp),
-  )
-  Spacer(Modifier.height(24.dp))
+  // Format details as small chips: "M4A · AAC", "Stereo", "Japanese".
+  val chips = remember(state) {
+    listOfNotNull(
+      "${state.format} · ${state.codec}",
+      state.channels.takeIf { it.isNotEmpty() },
+      state.language,
+    )
+  }
+
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Box(
+      modifier = Modifier
+        .size(48.dp)
+        .clip(CircleShape)
+        .background(MaterialTheme.colorScheme.primaryContainer),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+    }
+    Spacer(Modifier.width(16.dp))
+    Column(Modifier.weight(1f)) {
+      Text(stringResource(R.string.extract_audio_done), style = MaterialTheme.typography.headlineSmall)
+      Text(
+        text = state.fileName,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    stats.forEach { StatTile(it, Modifier.weight(1f)) }
+  }
+
+  FlowRow(
+    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    chips.forEach { label ->
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier
+          .clip(CircleShape)
+          .background(MaterialTheme.colorScheme.secondaryContainer)
+          .padding(horizontal = 12.dp, vertical = 6.dp),
+      )
+    }
+  }
+
+  Column(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(top = 12.dp)
+      .clip(RoundedCornerShape(16.dp))
+      .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+      .padding(horizontal = 16.dp, vertical = 12.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    DetailLine(Icons.Rounded.VideoFile, sourceLabel, state.videoName)
+    DetailLine(Icons.Rounded.Folder, folderLabel, state.folderName)
+  }
+
+  Spacer(Modifier.height(20.dp))
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -403,6 +592,106 @@ private fun DoneContent(state: State.Done, onDismiss: () -> Unit) {
       MediaUtils.playFile(state.fileUri, context, "extract_audio")
       onDismiss()
     }) { Text(stringResource(R.string.generic_open)) }
+  }
+}
+
+/** Result of a stopped extraction. No buttons: the sheet closes with the drag handle or back. */
+@Composable
+private fun CancelledContent(state: State.Cancelled) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Box(
+      modifier = Modifier
+        .size(48.dp)
+        .clip(CircleShape)
+        .background(MaterialTheme.colorScheme.secondaryContainer),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(Icons.Rounded.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+    Spacer(Modifier.width(16.dp))
+    Column(Modifier.weight(1f)) {
+      Text(stringResource(R.string.extract_audio_stopped_title), style = MaterialTheme.typography.headlineSmall)
+      Text(
+        text = state.videoName,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+  Text(
+    text = stringResource(R.string.extract_audio_stopped_message),
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+  )
+}
+
+private data class StatItem(val icon: ImageVector, val label: String, val value: String)
+
+@Composable
+private fun StatTile(item: StatItem, modifier: Modifier = Modifier) {
+  Column(
+    modifier = modifier
+      .clip(RoundedCornerShape(16.dp))
+      .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+      .padding(horizontal = 12.dp, vertical = 12.dp),
+  ) {
+    Icon(
+      item.icon,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.primary,
+      modifier = Modifier.size(20.dp),
+    )
+    Text(
+      text = item.value,
+      style = MaterialTheme.typography.titleMedium,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.padding(top = 8.dp),
+    )
+    Text(
+      text = item.label,
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 1,
+    )
+  }
+}
+
+@Composable
+private fun DetailLine(icon: ImageVector, label: String, value: String) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+    Spacer(Modifier.width(12.dp))
+    Column(Modifier.weight(1f)) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(text = value, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+  }
+}
+
+/** "3:05" or "1:23:45". */
+private fun formatDuration(us: Long): String {
+  val totalSeconds = us / 1_000_000
+  val h = totalSeconds / 3600
+  val m = (totalSeconds % 3600) / 60
+  val s = totalSeconds % 60
+  return if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, m, s) else String.format(Locale.ROOT, "%d:%02d", m, s)
+}
+
+/** "<1 s", "42 s" or "2 min 5 s". */
+private fun formatElapsed(ms: Long): String {
+  val seconds = ms / 1000
+  return when {
+    seconds < 1 -> "<1 s"
+    seconds < 60 -> "$seconds s"
+    else -> "${seconds / 60} min ${seconds % 60} s"
   }
 }
 

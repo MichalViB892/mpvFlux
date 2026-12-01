@@ -28,6 +28,8 @@ fun UnifiedChip(
   // Filled with the theme's tertiary colour (used for the subtitles chip).
   isTertiary: Boolean = false,
   bold: Boolean = false,
+  // On a selected row the row's own container is tinted, so chips re-pair onto surface/primary.
+  isSelected: Boolean = false,
   // Optional explicit colours; they replace the ones picked by the flags above.
   containerOverride: Color? = null,
   contentOverride: Color? = null,
@@ -36,12 +38,16 @@ fun UnifiedChip(
   val colors = MaterialTheme.colorScheme
   val containerColor = containerOverride ?: when {
     isOutlined -> Color.Transparent
+    isSelected && isAccent -> colors.primary
+    isSelected -> colors.surface
     isTertiary -> colors.tertiary
     isPrimary -> colors.primaryContainer
     isAccent -> colors.secondaryContainer
     else -> colors.surfaceContainerHighest
   }
   val labelColor = contentOverride ?: when {
+    isSelected && isAccent && !isOutlined -> colors.onPrimary
+    isSelected && !isOutlined -> colors.onSurface
     isTertiary && !isOutlined -> colors.onTertiary
     isPrimary -> colors.onPrimaryContainer
     isAccent -> colors.onSecondaryContainer
