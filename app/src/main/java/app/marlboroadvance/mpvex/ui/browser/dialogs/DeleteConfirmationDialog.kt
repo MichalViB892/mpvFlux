@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.annotation.PluralsRes
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +61,7 @@ fun DeleteConfirmationDialog(
       // (a corner icon read as "close" and made permanent delete easy to mis-tap).
       Text(
         text = pluralStringResource(titleRes, itemCount, itemCount),
-        style = MaterialTheme.typography.headlineSmallEmphasized,
+        style = MaterialTheme.typography.titleLarge,
       )
 
       // Warning Card
@@ -99,9 +100,9 @@ fun DeleteConfirmationDialog(
             Column(
               modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 200.dp)
+                .heightIn(max = ComponentSize.previewHeight)
                 .verticalScroll(scrollState),
-              verticalArrangement = Arrangement.spacedBy(10.dp),
+              verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
             ) {
               itemNames.forEachIndexed { index, name ->
                 Row(
@@ -160,7 +161,7 @@ internal fun DeleteActionRow(
       onClick = onCancel,
       modifier = Modifier
         .weight(1f)
-        .height(48.dp),
+        .height(ComponentSize.containerLarge),
     ) {
       Text(stringResource(R.string.generic_cancel))
     }
@@ -168,7 +169,7 @@ internal fun DeleteActionRow(
       onClick = onConfirm,
       modifier = Modifier
         .weight(1f)
-        .height(48.dp),
+        .height(ComponentSize.containerLarge),
       colors = if (destructive) {
         ButtonDefaults.buttonColors(
           containerColor = MaterialTheme.colorScheme.errorContainer,

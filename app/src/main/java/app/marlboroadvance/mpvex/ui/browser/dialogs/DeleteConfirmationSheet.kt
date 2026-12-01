@@ -68,7 +68,7 @@ fun DeleteConfirmationSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(if (deleteFiles) R.string.delete_sheet_title_files else R.string.delete_sheet_title_history),
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
                         text = pluralStringResource(R.plurals.delete_sheet_selected_count, selectedCount, selectedCount),

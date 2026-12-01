@@ -1,5 +1,7 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -151,7 +153,7 @@ fun RenameDialog(
       ) {
         Text(
           text = stringResource(titleRes),
-          style = MaterialTheme.typography.headlineSmallEmphasized,
+          style = MaterialTheme.typography.titleLarge,
           modifier = Modifier.weight(1f)
         )
 
@@ -162,12 +164,12 @@ fun RenameDialog(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
           ),
-          modifier = Modifier.size(56.dp)
+          modifier = Modifier.size(ComponentSize.containerHero)
         ) {
           Icon(
             imageVector = Icons.Default.Check,
             contentDescription = stringResource(R.string.rename_confirm),
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(IconSize.extraLarge)
           )
         }
       }
@@ -196,7 +198,7 @@ fun RenameDialog(
         keyboardActions = KeyboardActions(
           onDone = { validateAndConfirm() },
         ),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.medium,
       )
     }
   }

@@ -1,5 +1,7 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -85,7 +87,7 @@ fun FileOperationProgressDialog(
         .fillMaxWidth()
         .padding(horizontal = MaterialTheme.spacing.large)
         .padding(bottom = MaterialTheme.spacing.larger),
-      verticalArrangement = Arrangement.spacedBy(20.dp),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
     ) {
       // Header Section
       Row(
@@ -96,7 +98,7 @@ fun FileOperationProgressDialog(
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = operationName,
-            style = MaterialTheme.typography.headlineSmallEmphasized,
+            style = MaterialTheme.typography.titleLarge,
           )
           if (!isOperationComplete) {
             Text(
@@ -111,7 +113,7 @@ fun FileOperationProgressDialog(
         if (!isOperationComplete) {
           IconButton(
             onClick = onCancel,
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(ComponentSize.containerLarge)
           ) {
             Icon(
               imageVector = Icons.Default.Close,
@@ -134,19 +136,19 @@ fun FileOperationProgressDialog(
                   containerColor = MaterialTheme.colorScheme.primaryContainer,
                   contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier.size(ComponentSize.containerHero)
               ) {
                 Icon(
                   imageVector = Icons.Default.Check,
                   contentDescription = stringResource(R.string.done),
-                  modifier = Modifier.size(32.dp)
+                  modifier = Modifier.size(IconSize.extraLarge)
                 )
               }
             }
           } else {
             IconButton(
               onClick = onDismiss,
-              modifier = Modifier.size(48.dp)
+              modifier = Modifier.size(ComponentSize.containerLarge)
             ) {
               Icon(
                 imageVector = Icons.Default.Close,
@@ -175,8 +177,8 @@ fun FileOperationProgressDialog(
           progress.isCancelled -> {
             StatusCard(
               message = stringResource(R.string.copy_op_cancelled),
-              containerColor = MaterialTheme.colorScheme.surfaceVariant,
-              contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+              containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+              contentColor = MaterialTheme.colorScheme.onSurface,
               icon = Icons.Default.Info
             )
           }
@@ -195,12 +197,12 @@ fun FileOperationProgressDialog(
               horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
             ) {
               LoadingIndicator(
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(ComponentSize.container),
                 color = MaterialTheme.colorScheme.primary,
               )
               Text(
                 text = progress.currentFile,
-                style = MaterialTheme.typography.titleMediumEmphasized,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -255,7 +257,7 @@ fun LoadingDialog(
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       LoadingIndicator(
-        modifier = Modifier.size(64.dp),
+        modifier = Modifier.size(ComponentSize.containerHero),
         color = MaterialTheme.colorScheme.primary,
       )
       Text(
@@ -277,10 +279,10 @@ private fun StatusCard(
 ) {
   Card(
     colors = CardDefaults.cardColors(containerColor = containerColor),
-    shape = MaterialTheme.shapes.extraLarge,
+    shape = MaterialTheme.shapes.medium,
   ) {
     Row(
-      modifier = Modifier.padding(20.dp),
+      modifier = Modifier.padding(MaterialTheme.spacing.large),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {

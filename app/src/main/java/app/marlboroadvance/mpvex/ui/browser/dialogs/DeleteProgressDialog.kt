@@ -1,5 +1,7 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import app.marlboroadvance.mpvex.ui.theme.spacing
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -65,7 +67,7 @@ fun DeleteProgressDialog(
     // Fixed-size slot so the indicator never shifts the dialog layout.
     icon = {
       LoadingIndicator(
-        modifier = Modifier.size(48.dp),
+        modifier = Modifier.size(ComponentSize.containerLarge),
         color = MaterialTheme.colorScheme.error,
       )
     },
@@ -82,12 +84,12 @@ fun DeleteProgressDialog(
     text = {
       Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
       ) {
         Row(verticalAlignment = Alignment.Bottom) {
           Text(
             text = progress.completed.toString(),
-            style = MaterialTheme.typography.headlineMediumEmphasized,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
           )
           Text(

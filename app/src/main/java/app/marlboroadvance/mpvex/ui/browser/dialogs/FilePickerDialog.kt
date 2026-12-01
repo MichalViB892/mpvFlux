@@ -1,5 +1,8 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import androidx.compose.foundation.shape.CircleShape
+import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.content.Context
 import android.content.res.Configuration
@@ -182,8 +185,7 @@ fun FilePickerDialog(
       Surface(
           modifier = modifier.fillMaxWidth(if (isPortrait) 0.9f else 0.50f),
           shape = MaterialTheme.shapes.extraLarge,
-          color = MaterialTheme.colorScheme.surface,
-          tonalElevation = 6.dp,
+          color = MaterialTheme.colorScheme.surfaceContainerHigh,
       ) {
           Column(
               modifier = Modifier.padding(MaterialTheme.spacing.large),
@@ -196,7 +198,7 @@ fun FilePickerDialog(
                   Column(modifier = Modifier.fillMaxWidth()) {
                       Text(
                         text = stringResource(R.string.select_subtitle),
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        style = MaterialTheme.typography.titleLarge,
                       )
                       Text(
                         text = displayName,
@@ -219,8 +221,8 @@ fun FilePickerDialog(
                       onBack = { selectedPath = currentDir?.parent },
                       onHome = { selectedPath = Environment.getExternalStorageDirectory().absolutePath },
                       onSystemPicker = onSystemPickerRequest,
-                      buttonSize = 48.dp,
-                      iconSize = 26.dp,
+                      buttonSize = ComponentSize.containerLarge,
+                      iconSize = IconSize.large,
                     )
                   }
                 }
@@ -235,7 +237,7 @@ fun FilePickerDialog(
                       Column(modifier = Modifier.weight(1f)) {
                           Text(
                             text = stringResource(R.string.select_subtitle),
-                            style = MaterialTheme.typography.headlineMediumEmphasized,
+                            style = MaterialTheme.typography.titleLarge,
                           )
                           Text(
                             text = displayName,
@@ -255,8 +257,8 @@ fun FilePickerDialog(
                           onBack = { selectedPath = currentDir?.parent },
                           onHome = { selectedPath = Environment.getExternalStorageDirectory().absolutePath },
                           onSystemPicker = onSystemPickerRequest,
-                          buttonSize = 40.dp,
-                          iconSize = 24.dp,
+                          buttonSize = ComponentSize.container,
+                          iconSize = IconSize.medium,
                         )
                       }
                   }
@@ -273,7 +275,7 @@ fun FilePickerDialog(
                   modifier =
                     Modifier
                       .fillMaxWidth()
-                      .height(400.dp),
+                      .height(ComponentSize.sheetListHeightTall),
                   verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
                 ) {
                   if (showStorageRoot) {
@@ -325,7 +327,7 @@ fun FilePickerDialog(
               ) {
                   TextButton(
                     onClick = onDismiss,
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = CircleShape,
                     // Reduced padding for the button itself if needed, or rely on Row padding
                   ) {
                     Text(stringResource(R.string.generic_cancel), fontWeight = FontWeight.Medium)
@@ -368,10 +370,10 @@ private fun StorageVolumeItem(
       imageVector = icon,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.size(32.dp),
+      modifier = Modifier.size(IconSize.extraLarge),
     )
     Column(
-      verticalArrangement = Arrangement.spacedBy(2.dp),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
     ) {
       Text(
         text = description,
@@ -410,7 +412,7 @@ private fun FolderItem(
       imageVector = Icons.Default.Folder,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.size(28.dp),
+      modifier = Modifier.size(IconSize.large),
     )
     Text(
       text = folder.name,
@@ -445,7 +447,7 @@ private fun FileItem(
       imageVector = Icons.AutoMirrored.Filled.InsertDriveFile,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.secondary,
-      modifier = Modifier.size(28.dp),
+      modifier = Modifier.size(IconSize.large),
     )
     Text(
       text = file.name,

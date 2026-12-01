@@ -1,5 +1,8 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import androidx.compose.foundation.shape.CircleShape
+import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -129,7 +132,7 @@ fun AddToPlaylistDialog(
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = stringResource(R.string.add_to_playlist),
-            style = MaterialTheme.typography.headlineSmallEmphasized,
+            style = MaterialTheme.typography.titleLarge,
           )
           Text(
             text = pluralStringResource(R.plurals.add_to_playlist_adding, videos.size, videos.size),
@@ -143,12 +146,12 @@ fun AddToPlaylistDialog(
       OutlinedButton(
         onClick = { showCreateDialog = true },
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = CircleShape,
       ) {
         Icon(
           imageVector = Icons.Filled.Add,
           contentDescription = null,
-          modifier = Modifier.size(20.dp),
+          modifier = Modifier.size(IconSize.small),
         )
         Spacer(modifier = Modifier.width(MaterialTheme.spacing.smaller))
         Text(
@@ -161,12 +164,12 @@ fun AddToPlaylistDialog(
       if (playlists.isNotEmpty()) {
         Text(
           text = stringResource(R.string.existing_playlists),
-          style = MaterialTheme.typography.labelLargeEmphasized,
+          style = MaterialTheme.typography.labelLarge,
           color = MaterialTheme.colorScheme.primary,
         )
 
         LazyColumn(
-          modifier = Modifier.heightIn(max = 400.dp),
+          modifier = Modifier.heightIn(max = ComponentSize.sheetListHeightTall),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
           contentPadding = PaddingValues(vertical = MaterialTheme.spacing.extraSmall),
         ) {
@@ -210,7 +213,7 @@ private fun PlaylistItemCard(
       .clickable(onClick = onClick),
     shape = MaterialTheme.shapes.medium,
     colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceVariant,
+      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ),
   ) {
     Row(
@@ -222,7 +225,7 @@ private fun PlaylistItemCard(
       Icon(
         imageVector = Icons.AutoMirrored.Filled.PlaylistPlay,
         contentDescription = null,
-        modifier = Modifier.size(40.dp),
+        modifier = Modifier.size(ComponentSize.container),
         tint = MaterialTheme.colorScheme.primary,
       )
       Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
@@ -231,11 +234,11 @@ private fun PlaylistItemCard(
       ) {
         Text(
           text = playlist.name,
-          style = MaterialTheme.typography.titleMediumEmphasized,
+          style = MaterialTheme.typography.titleMedium,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
         Text(
           text = stringResource(
             R.string.playlist_row_subtitle,
@@ -269,12 +272,12 @@ private fun EmptyPlaylistsMessage() {
       Icon(
         imageVector = Icons.AutoMirrored.Outlined.PlaylistAdd,
         contentDescription = null,
-        modifier = Modifier.size(48.dp),
+        modifier = Modifier.size(ComponentSize.containerLarge),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Text(
         text = stringResource(R.string.no_playlists_yet),
-        style = MaterialTheme.typography.titleMediumEmphasized,
+        style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Text(
@@ -345,7 +348,7 @@ private fun CreatePlaylistDialog(
       ) {
         Text(
           text = stringResource(R.string.create_new_playlist),
-          style = MaterialTheme.typography.headlineSmallEmphasized,
+          style = MaterialTheme.typography.titleLarge,
           modifier = Modifier.weight(1f)
         )
 
@@ -360,12 +363,12 @@ private fun CreatePlaylistDialog(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
           ),
-          modifier = Modifier.size(56.dp)
+          modifier = Modifier.size(ComponentSize.containerHero)
         ) {
           Icon(
             imageVector = Icons.Default.Check,
             contentDescription = stringResource(R.string.create_playlist),
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(IconSize.extraLarge)
           )
         }
       }
@@ -376,7 +379,7 @@ private fun CreatePlaylistDialog(
         label = { Text(stringResource(R.string.playlist_name_label), fontWeight = FontWeight.Medium) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.medium,
       )
     }
   }

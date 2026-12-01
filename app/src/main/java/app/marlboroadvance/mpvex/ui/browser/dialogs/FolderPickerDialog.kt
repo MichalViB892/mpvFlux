@@ -1,5 +1,8 @@
 package app.marlboroadvance.mpvex.ui.browser.dialogs
 
+import androidx.compose.foundation.shape.CircleShape
+import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import androidx.compose.ui.res.stringResource
@@ -133,7 +136,7 @@ fun FolderPickerDialog(
         .fillMaxWidth()
         .padding(horizontal = MaterialTheme.spacing.large)
         .padding(bottom = MaterialTheme.spacing.larger),
-      verticalArrangement = Arrangement.spacedBy(20.dp),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
     ) {
       // Modern Header Section
       Row(
@@ -150,7 +153,7 @@ fun FolderPickerDialog(
           )
           Text(
             text = displayName,
-            style = MaterialTheme.typography.headlineSmallEmphasized,
+            style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
             modifier = Modifier.basicMarquee()
           )
@@ -163,12 +166,12 @@ fun FolderPickerDialog(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
           ),
-          modifier = Modifier.size(56.dp)
+          modifier = Modifier.size(ComponentSize.containerHero)
         ) {
           Icon(
             imageVector = Icons.Default.Check,
             contentDescription = stringResource(R.string.confirm_selection),
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(IconSize.extraLarge)
           )
         }
       }
@@ -189,7 +192,7 @@ fun FolderPickerDialog(
         if (selectedPath != null) {
           FilledTonalIconButton(
             onClick = { selectedPath = currentDir?.parent },
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(ComponentSize.containerLarge),
             colors = IconButtonDefaults.filledTonalIconButtonColors(
               containerColor = MaterialTheme.colorScheme.secondaryContainer,
             )
@@ -200,7 +203,7 @@ fun FolderPickerDialog(
 
         FilledTonalIconButton(
           onClick = { selectedPath = Environment.getExternalStorageDirectory().absolutePath },
-          modifier = Modifier.size(48.dp),
+          modifier = Modifier.size(ComponentSize.containerLarge),
           colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
           )
@@ -211,7 +214,7 @@ fun FolderPickerDialog(
         FilledTonalIconButton(
           onClick = { showCreateFolderDialog = true },
           enabled = selectedPath != null,
-          modifier = Modifier.size(48.dp),
+          modifier = Modifier.size(ComponentSize.containerLarge),
           colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
           )
@@ -224,7 +227,7 @@ fun FolderPickerDialog(
       LazyColumn(
         modifier = Modifier
           .fillMaxWidth()
-          .height(300.dp),
+          .height(ComponentSize.sheetListHeight),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
       ) {
         if (showStorageRoot) {
@@ -292,7 +295,7 @@ private fun StorageVolumeItem(
       imageVector = icon,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.size(32.dp),
+      modifier = Modifier.size(IconSize.extraLarge),
     )
     Column {
       Text(
@@ -317,7 +320,7 @@ private fun FolderItem(
     modifier = Modifier
       .fillMaxWidth()
       .clickable(onClick = onClick)
-      .padding(vertical = 10.dp),
+      .padding(vertical = MaterialTheme.spacing.small),
     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -325,7 +328,7 @@ private fun FolderItem(
       imageVector = Icons.Default.Folder,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.size(28.dp),
+      modifier = Modifier.size(IconSize.large),
     )
     Text(
       text = folder.name,
@@ -361,7 +364,7 @@ private fun CreateFolderDialog(
           singleLine = true,
           isError = error != null,
           modifier = Modifier.fillMaxWidth(),
-          shape = MaterialTheme.shapes.extraLarge,
+          shape = MaterialTheme.shapes.medium,
         )
         if (error != null) {
           Text(
@@ -384,7 +387,7 @@ private fun CreateFolderDialog(
           if (newFolder.mkdirs()) onFolderCreated(newFolder.absolutePath)
           else error = folderCreateError
         },
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = CircleShape,
       ) {
         Text(stringResource(R.string.create), fontWeight = FontWeight.Bold)
       }
