@@ -395,8 +395,8 @@ object PlayerControlsPreferencesScreen : Screen {
             // the rest are summed up in a "+N" pill.
             FlowRow(
               modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.smaller),
-              horizontalArrangement = Arrangement.spacedBy(10.dp),
-              verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+              verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller, Alignment.CenterVertically),
             ) {
               buttons.take(MaxRegionChips).forEach { button ->
                 PlayerButtonChip(

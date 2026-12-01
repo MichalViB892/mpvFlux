@@ -43,6 +43,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.preferences.PreferenceCard
@@ -160,10 +162,10 @@ private fun TonalIcon(icon: Int) {
     shape = CircleShape,
     color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    modifier = Modifier.size(40.dp),
+    modifier = Modifier.size(ComponentSize.container),
   ) {
     Box(contentAlignment = Alignment.Center) {
-      Icon(ImageVector.vectorResource(icon), contentDescription = null, modifier = Modifier.size(22.dp))
+      Icon(ImageVector.vectorResource(icon), contentDescription = null, modifier = Modifier.size(IconSize.medium))
     }
   }
 }
@@ -191,7 +193,7 @@ private fun CodecRow(entry: DeviceCodecReport.Entry) {
       .fillMaxWidth()
       .clickable(role = Role.Button) { expanded = !expanded }
       .semantics { stateDescription = stateText }
-      .padding(start = 20.dp, end = MaterialTheme.spacing.small, top = MaterialTheme.spacing.small, bottom = MaterialTheme.spacing.small),
+      .padding(start = MaterialTheme.spacing.medium, end = MaterialTheme.spacing.small, top = MaterialTheme.spacing.small, bottom = MaterialTheme.spacing.small),
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Column(modifier = Modifier.weight(1f)) {
@@ -207,7 +209,7 @@ private fun CodecRow(entry: DeviceCodecReport.Entry) {
         imageVector = ImageVector.vectorResource(R.drawable.ic_sym_expand_more),
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = MaterialTheme.spacing.extraSmall).size(24.dp).rotate(arrowRotation),
+        modifier = Modifier.padding(start = MaterialTheme.spacing.extraSmall).size(IconSize.medium).rotate(arrowRotation),
       )
     }
 

@@ -49,6 +49,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.Alpha
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.core.net.toUri
 import app.marlboroadvance.mpvex.BuildConfig
@@ -228,15 +231,15 @@ object AboutScreen : Screen {
             },
             modifier = Modifier
               .fillMaxWidth()
-              .height(56.dp),
+              .height(ComponentSize.containerHero),
             shape = CircleShape,
           ) {
             Icon(
               imageVector = Icons.Outlined.ContentCopy,
               contentDescription = null,
-              modifier = Modifier.size(20.dp),
+              modifier = Modifier.size(IconSize.small),
             )
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(MaterialTheme.spacing.smaller))
             Text(
               text = stringResource(R.string.about_copy_debug_info),
               style = MaterialTheme.typography.titleMedium,
@@ -287,9 +290,9 @@ object AboutScreen : Screen {
         Image(
           painter = painterResource(id = R.drawable.ic_about_logo),
           contentDescription = stringResource(R.string.about_app_icon),
-          modifier = Modifier.size(104.dp),
+          modifier = Modifier.size(ComponentSize.logo),
         )
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
         Text(
           text = "mpvFlux",
           style = MaterialTheme.typography.headlineLargeEmphasized,
@@ -308,7 +311,7 @@ object AboutScreen : Screen {
             contentColor = colors.onSecondaryContainer,
           )
         }
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
         Text(
           text = stringResource(R.string.about_description),
           style = MaterialTheme.typography.bodyMedium,
@@ -333,7 +336,7 @@ object AboutScreen : Screen {
       Text(
         text = text,
         style = MaterialTheme.typography.labelLargeEmphasized,
-        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium, vertical = 6.dp),
+        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.smaller),
       )
     }
   }
@@ -424,14 +427,14 @@ object AboutScreen : Screen {
       ) {
         Box(
           modifier = Modifier
-            .size(44.dp)
-            .background(contentColor.copy(alpha = 0.12f), CircleShape),
+            .size(ComponentSize.containerLarge)
+            .background(contentColor.copy(alpha = Alpha.iconContainer), CircleShape),
           contentAlignment = Alignment.Center,
         ) {
           Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(IconSize.medium),
           )
         }
         Spacer(modifier = Modifier.weight(1f))
@@ -460,7 +463,7 @@ object AboutScreen : Screen {
           LinkRow(link = link)
           if (index != links.lastIndex) {
             HorizontalDivider(
-              modifier = Modifier.padding(start = 72.dp, end = MaterialTheme.spacing.medium),
+              modifier = Modifier.padding(start = MaterialTheme.spacing.medium + ComponentSize.container + MaterialTheme.spacing.medium, end = MaterialTheme.spacing.medium),
               color = MaterialTheme.colorScheme.outlineVariant,
             )
           }
@@ -481,7 +484,7 @@ object AboutScreen : Screen {
     ) {
       Box(
         modifier = Modifier
-          .size(40.dp)
+          .size(ComponentSize.container)
           .background(
             color = MaterialTheme.colorScheme.secondaryContainer,
             shape = MaterialTheme.shapes.medium,
@@ -492,7 +495,7 @@ object AboutScreen : Screen {
           imageVector = link.icon,
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onSecondaryContainer,
-          modifier = Modifier.size(22.dp),
+          modifier = Modifier.size(IconSize.medium),
         )
       }
       Text(
@@ -505,7 +508,7 @@ object AboutScreen : Screen {
         imageVector = Icons.Outlined.ChevronRight,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(22.dp),
+        modifier = Modifier.size(IconSize.medium),
       )
     }
   }
@@ -551,13 +554,13 @@ object AboutScreen : Screen {
       color = preferenceCardColor(),
     ) {
       Row(
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+        modifier = Modifier.padding(MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
       ) {
         Box(
           modifier = Modifier
-            .size(36.dp)
+            .size(ComponentSize.container)
             .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
           contentAlignment = Alignment.Center,
         ) {
@@ -565,7 +568,7 @@ object AboutScreen : Screen {
             imageVector = metric.icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(IconSize.small),
           )
         }
         Column(modifier = Modifier.weight(1f)) {

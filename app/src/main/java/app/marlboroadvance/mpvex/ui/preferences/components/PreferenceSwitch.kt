@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import app.marlboroadvance.mpvex.ui.preferences.PreferenceTitle
+import app.marlboroadvance.mpvex.ui.theme.Alpha
 
 /**
  * Material 3 switch that shows a check when on and a cross when off.
@@ -73,7 +74,7 @@ fun SwitchPreference(
         trailingContent = { PreferenceSwitch(checked = value, onCheckedChange = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = modifier
-            .alpha(if (enabled) 1f else 0.38f)
+            .alpha(if (enabled) 1f else Alpha.disabled)
             .toggleable(
                 value = value,
                 enabled = enabled,

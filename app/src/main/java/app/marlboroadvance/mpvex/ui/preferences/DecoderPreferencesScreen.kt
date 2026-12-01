@@ -249,7 +249,7 @@ private fun ExperimentalBadge() {
     Text(
       text = stringResource(R.string.pref_experimental_badge),
       style = MaterialTheme.typography.labelSmall,
-      modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller, vertical = 2.dp),
+      modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller, vertical = MaterialTheme.spacing.extraSmall),
     )
   }
 }

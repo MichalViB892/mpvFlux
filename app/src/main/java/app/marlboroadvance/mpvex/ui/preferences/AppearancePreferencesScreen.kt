@@ -12,15 +12,15 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -36,8 +36,10 @@ import app.marlboroadvance.mpvex.preferences.ThumbnailPosition
 import app.marlboroadvance.mpvex.preferences.preference.collectAsState
 import app.marlboroadvance.mpvex.presentation.Screen
 import app.marlboroadvance.mpvex.ui.preferences.components.ListPreference
+import app.marlboroadvance.mpvex.ui.preferences.components.PreferenceChoice
 import app.marlboroadvance.mpvex.ui.preferences.components.SwitchPreference
 import app.marlboroadvance.mpvex.ui.preferences.components.ThemePicker
+import app.marlboroadvance.mpvex.ui.theme.Alpha
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.ui.theme.DarkMode
 import app.marlboroadvance.mpvex.ui.utils.LocalBackStack
@@ -82,9 +84,11 @@ object AppearancePreferencesScreen : Screen {
                             startInset = PreferenceHeaderStartInsetNoIcon,
                         ) {
                           PreferenceCard {
-                              DarkModeSegmentedRow(
+                              PreferenceChoice(
+                                  options = DarkMode.entries,
                                   selected = darkMode,
                                   onSelect = { preferences.darkMode.set(it) },
+                                  label = { stringResource(it.titleRes) },
                               )
 
                               ThemePicker(
@@ -253,36 +257,12 @@ object AppearancePreferencesScreen : Screen {
     }
 }
 
-/** Dark mode picker as an M3 single-choice segmented button row (System / Light / Dark). */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DarkModeSegmentedRow(
-    selected: DarkMode,
-    onSelect: (DarkMode) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val modes = DarkMode.entries
-    SingleChoiceSegmentedButtonRow(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
-    ) {
-        modes.forEachIndexed { index, mode ->
-            SegmentedButton(
-                selected = mode == selected,
-                onClick = { onSelect(mode) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
-                label = { Text(text = stringResource(mode.titleRes)) },
-            )
-        }
-    }
-}
-
 /**
  * Stepped slider row on the shared preference [ListItem] geometry: title, a live value label that
  * follows the thumb while dragging, and an M3 [Slider] with tick marks for every step. The value
  * is committed only when the drag finishes.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PreferenceStepSlider(
     value: Int,
@@ -295,24 +275,39 @@ private fun PreferenceStepSlider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    var dragValue by remember(value) { mutableStateOf(value.toFloat()) }
+    val sliderState = remember(min, max, step) {
+        SliderState(
+            value = value.toFloat(),
+            steps = ((max - min) / step - 1).coerceAtLeast(0),
+            trackRange = min.toFloat()..max.toFloat(),
+        )
+    }
+    var dragging by remember { mutableStateOf(false) }
+    val currentOnFinished by rememberUpdatedState(onValueChangeFinished)
+    LaunchedEffect(value, sliderState) {
+        if (!dragging) sliderState.value = value.toFloat()
+    }
 
     ListItem(
         headlineContent = { PreferenceTitle(title) },
         supportingContent = {
             Column {
-                Text(text = valueLabel(dragValue.roundToInt()))
+                Text(text = valueLabel(sliderState.value.roundToInt()))
                 Slider(
-                    value = dragValue,
-                    onValueChange = { dragValue = it },
-                    onValueChangeFinished = { onValueChangeFinished(dragValue.roundToInt()) },
-                    valueRange = min.toFloat()..max.toFloat(),
-                    steps = ((max - min) / step - 1).coerceAtLeast(0),
+                    state = sliderState,
+                    onValueChange = {
+                        dragging = true
+                        sliderState.value = it
+                    },
+                    onValueChangeFinished = {
+                        dragging = false
+                        currentOnFinished(sliderState.value.roundToInt())
+                    },
                     enabled = enabled,
                 )
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = modifier.alpha(if (enabled) 1f else 0.38f),
+        modifier = modifier.alpha(if (enabled) 1f else Alpha.disabled),
     )
 }

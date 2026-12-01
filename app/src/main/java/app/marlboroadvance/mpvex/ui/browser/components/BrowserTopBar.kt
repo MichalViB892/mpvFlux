@@ -76,7 +76,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
-import app.marlboroadvance.mpvex.ui.preferences.LargeTitleBarExpandedHeight
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.preferences.ProvideLargeTitleStyle
 
 /**
@@ -340,7 +340,7 @@ private fun NormalTopBar(
   if (useLarge) {
     LargeTopAppBar(
       title = { ProvideLargeTitleStyle(scrollBehavior) { titleContent() } },
-      expandedHeight = LargeTitleBarExpandedHeight,
+      expandedHeight = ComponentSize.largeTitleBarHeight,
       navigationIcon = navigationIconContent,
       actions = actionsContent,
       colors = colors,

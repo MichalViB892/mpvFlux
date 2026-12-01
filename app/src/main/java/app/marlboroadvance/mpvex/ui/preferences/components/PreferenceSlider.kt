@@ -2,20 +2,24 @@ package app.marlboroadvance.mpvex.ui.preferences.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import app.marlboroadvance.mpvex.ui.preferences.PreferenceTitle
+import app.marlboroadvance.mpvex.ui.theme.Alpha
 import kotlin.math.roundToInt
 
 /**
@@ -26,6 +30,7 @@ import kotlin.math.roundToInt
  * keeps showing the real saved value until then. [onValueChangeFinished] gets the snapped value
  * when a drag ends. [trailing] is an optional action next to the title.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PreferenceSlider(
     value: Int,
@@ -46,13 +51,17 @@ fun PreferenceSlider(
     fun snap(raw: Float): Int =
         (min + ((raw - minF) / step).roundToInt() * step).coerceIn(min, max)
 
+    val sliderState = remember(minF, maxF, steps) {
+        SliderState(value = value.toFloat().coerceIn(minF, maxF), steps = steps, trackRange = minF..maxF)
+    }
     var dragging by remember { mutableStateOf(false) }
-    var draft by remember { mutableFloatStateOf(value.toFloat()) }
+    val currentOnFinished by rememberUpdatedState(onValueChangeFinished)
 
-    // While dragging the thumb follows the draft; otherwise it follows the saved value,
-    // so external changes sync automatically.
-    val sliderValue = if (dragging) draft else value.toFloat().coerceIn(minF, maxF)
-    val shown = if (dragging) snap(draft) else value
+    // Follow the saved value whenever the user is not dragging, so external changes sync.
+    LaunchedEffect(value, sliderState) {
+        if (!dragging) sliderState.value = value.toFloat().coerceIn(minF, maxF)
+    }
+    val shown = if (dragging) snap(sliderState.value) else value
 
     ListItem(
         headlineContent = { PreferenceTitle(title) },
@@ -60,18 +69,15 @@ fun PreferenceSlider(
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(text = valueLabel(shown))
                 Slider(
-                    value = sliderValue,
+                    state = sliderState,
                     onValueChange = {
                         dragging = true
-                        draft = it
+                        sliderState.value = it
                     },
                     onValueChangeFinished = {
-                        val snapped = snap(draft)
                         dragging = false
-                        onValueChangeFinished(snapped)
+                        currentOnFinished(snap(sliderState.value))
                     },
-                    valueRange = minF..maxF,
-                    steps = steps,
                     enabled = enabled,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -79,6 +85,6 @@ fun PreferenceSlider(
         },
         trailingContent = trailing,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = modifier.alpha(if (enabled) 1f else 0.38f),
+        modifier = modifier.alpha(if (enabled) 1f else Alpha.disabled),
     )
 }

@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.IconSize
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.presentation.Screen
 import app.marlboroadvance.mpvex.ui.preferences.components.CodecGroupCard
@@ -48,7 +48,7 @@ object DeviceCodecSupportScreen : Screen {
     ) { padding ->
       if (entries == null) {
         Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          LoadingIndicator(modifier = Modifier.size(48.dp))
+          LoadingIndicator(modifier = Modifier.size(IconSize.hero))
         }
         return@PreferenceScreenScaffold
       }

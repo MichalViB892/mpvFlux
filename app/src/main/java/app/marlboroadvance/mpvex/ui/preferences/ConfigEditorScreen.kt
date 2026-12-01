@@ -25,6 +25,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.Stroke
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
@@ -161,7 +163,7 @@ data class ConfigEditorScreen(
               Icons.Outlined.Check,
               contentDescription = stringResource(R.string.save),
               tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(28.dp),
+              modifier = Modifier.size(IconSize.large),
             )
           }
         }
@@ -180,7 +182,7 @@ data class ConfigEditorScreen(
                 .padding(MaterialTheme.spacing.small),
             shape = MaterialTheme.shapes.extraLarge,
             color = preferenceCardColor(),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            border = BorderStroke(Stroke.thin,MaterialTheme.colorScheme.outlineVariant)
         ) {
             BasicTextField(
               value = configText,

@@ -57,6 +57,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.UpdatePreferences
@@ -244,8 +246,8 @@ private fun StatusBody(
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       if (kind == StatusKind.Checking) {
-        Box(modifier = Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-          LoadingIndicator(modifier = Modifier.size(48.dp))
+        Box(modifier = Modifier.size(ComponentSize.containerHero), contentAlignment = Alignment.Center) {
+          LoadingIndicator(modifier = Modifier.size(IconSize.hero))
         }
       } else {
         TonalBadge(
@@ -253,8 +255,8 @@ private fun StatusBody(
           containerColor = badgeColor,
           contentColor = onBadgeColor,
           shape = statusShape(kind),
-          size = 56.dp,
-          iconSize = 28.dp,
+          size = ComponentSize.containerHero,
+          iconSize = IconSize.large,
         )
       }
 
@@ -305,7 +307,7 @@ private fun StatusBody(
           ) {
             Text(stringResource(R.string.update_view_on_github))
             Spacer(Modifier.width(MaterialTheme.spacing.smaller))
-            Icon(ImageVector.vectorResource(R.drawable.ic_sym_open_in_new), null, Modifier.size(18.dp))
+            Icon(ImageVector.vectorResource(R.drawable.ic_sym_open_in_new), null, Modifier.size(IconSize.small))
           }
           TextButton(onClick = { manager.check() }) {
             Text(stringResource(R.string.update_check_now))
@@ -315,7 +317,7 @@ private fun StatusBody(
 
       else -> {
         Button(onClick = { manager.check() }, colors = actionColors) {
-          Icon(ImageVector.vectorResource(R.drawable.ic_sym_sync), null, Modifier.size(18.dp))
+          Icon(ImageVector.vectorResource(R.drawable.ic_sym_sync), null, Modifier.size(IconSize.small))
           Spacer(Modifier.width(MaterialTheme.spacing.smaller))
           Text(stringResource(R.string.update_check_now))
         }
@@ -364,8 +366,8 @@ private fun ReleaseNotesCard(release: ReleaseInfo) {
           containerColor = MaterialTheme.colorScheme.secondaryContainer,
           contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
           shape = CircleShape,
-          size = 40.dp,
-          iconSize = 22.dp,
+          size = ComponentSize.container,
+          iconSize = IconSize.medium,
         )
         Text(
           text = stringResource(R.string.update_whats_new_in, release.version.toString()),
@@ -473,8 +475,8 @@ private fun SwitchRow(
       containerColor = MaterialTheme.colorScheme.secondaryContainer,
       contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
       shape = CircleShape,
-      size = 40.dp,
-      iconSize = 22.dp,
+      size = ComponentSize.container,
+      iconSize = IconSize.medium,
     )
     Spacer(Modifier.width(MaterialTheme.spacing.medium))
     Column(modifier = Modifier.weight(1f).padding(end = MaterialTheme.spacing.small)) {

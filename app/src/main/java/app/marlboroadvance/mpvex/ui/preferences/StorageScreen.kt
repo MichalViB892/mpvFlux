@@ -15,8 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.domain.thumbnail.ThumbnailRepository
@@ -329,7 +329,7 @@ private fun ThumbnailStorageCard(
         progress = { animatedFraction },
         modifier = Modifier
           .fillMaxWidth()
-          .height(8.dp),
+          .height(ComponentSize.progressTrack),
         strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
       )
 
@@ -375,8 +375,7 @@ private fun CacheSizeRow(
       Text(
         text = bytes?.let { CacheSizeUtils.formatBytes(it) }
           ?: stringResource(R.string.pref_storage_size_unknown),
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.Medium,
+        style = MaterialTheme.typography.bodyMediumEmphasized,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     },

@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.DpOffset
 import app.marlboroadvance.mpvex.ui.preferences.PreferenceTitle
 import app.marlboroadvance.mpvex.ui.theme.Alpha
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.spacing
 
 /**
  * Drop-in replacement for me.zhanghai's `ListPreference` (same parameters used by the settings
@@ -78,8 +80,8 @@ fun <T> ListPreference(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.widthIn(min = 200.dp),
-            offset = DpOffset(x = 16.dp, y = 0.dp),
+            modifier = Modifier.widthIn(min = ComponentSize.menuMinWidth),
+            offset = DpOffset(x = MaterialTheme.spacing.medium, y = 0.dp),
             shape = MaterialTheme.shapes.large,
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {

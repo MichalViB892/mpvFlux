@@ -68,6 +68,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import app.marlboroadvance.mpvex.R
+import app.marlboroadvance.mpvex.ui.theme.Alpha
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 
 /**
@@ -89,19 +92,19 @@ fun PreferenceIcon(
             imageVector = imageVector,
             contentDescription = contentDescription,
             tint = if (iconColor.isSpecified) iconColor else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(IconSize.medium),
         )
     }
 }
 
 /** Fixed square the row icon is centered in, so icons line up in one column. */
-private val PreferenceIconSlot = 40.dp
+private val PreferenceIconSlot = ComponentSize.container
 
 /** Start inset of section headers above rows with icons: the left edge of the row icons (card margin + row padding + icon slot inset). */
-private val PreferenceHeaderStartInset = 40.dp
+private val PreferenceHeaderStartInset = ComponentSize.container
 
 /** Start inset of section headers above rows without icons: the left edge of the row text (card margin + row padding). */
-val PreferenceHeaderStartInsetNoIcon = 32.dp
+val PreferenceHeaderStartInsetNoIcon = IconSize.extraLarge
 
 /**
  * Whether the theme is in AMOLED mode. Provide this from the theme so [PreferenceCard] does not
@@ -294,7 +297,7 @@ fun Preference(
         trailingContent = trailingContent,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = modifier
-            .alpha(if (enabled) 1f else 0.38f)
+            .alpha(if (enabled) 1f else Alpha.disabled)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     )
 }
@@ -356,10 +359,10 @@ fun PreferenceSectionHeader(
 }
 
 /** Width from which a section shows its title in a left column instead of above the cards. */
-private val SectionSideLabelBreakpoint = 600.dp
+private val SectionSideLabelBreakpoint = ComponentSize.sideLabelBreakpoint
 
 /** Width of the left title column of a [PreferenceSection] on wide windows. */
-private val SectionSideLabelWidth = 160.dp
+private val SectionSideLabelWidth = ComponentSize.sectionLabelWidth
 
 /**
  * A titled group of [PreferenceCard]s. On narrow windows the title sits above the cards
@@ -439,7 +442,7 @@ fun PreferenceTopBar(
     if (large) {
         LargeTopAppBar(
             title = { ProvideLargeTitleStyle(scrollBehavior) { title() } },
-            expandedHeight = LargeTitleBarExpandedHeight,
+            expandedHeight = ComponentSize.largeTitleBarHeight,
             modifier = modifier,
             navigationIcon = navigationIcon,
             actions = actions,
@@ -528,10 +531,6 @@ fun preferenceListContentPadding(scaffoldPadding: PaddingValues): PaddingValues 
     bottom = scaffoldPadding.calculateBottomPadding() + MaterialTheme.spacing.large,
 )
 
-/** Expanded height of the large settings bar; shorter than the M3 default to keep the title close to the back button. */
-val LargeTitleBarExpandedHeight = 96.dp
-
-
 /**
  * Scales the large-bar title between its expanded and collapsed size with the scroll, so every
  * large-title screen (settings and sub-screens) uses the same title size. The scroll fraction is
@@ -544,9 +543,13 @@ fun ProvideLargeTitleStyle(
     content: @Composable () -> Unit,
 ) {
     val fraction = scrollBehavior?.state?.collapsedFraction ?: 0f
-    val size = lerp(MaterialTheme.typography.headlineLarge.fontSize, MaterialTheme.typography.titleLarge.fontSize, fraction)
+    val expanded = MaterialTheme.typography.headlineLarge
+    val collapsed = MaterialTheme.typography.titleLarge
     ProvideTextStyle(
-        value = LocalTextStyle.current.copy(fontSize = size, lineHeight = size * 1.2f),
+        value = LocalTextStyle.current.copy(
+            fontSize = lerp(expanded.fontSize, collapsed.fontSize, fraction),
+            lineHeight = lerp(expanded.lineHeight, collapsed.lineHeight, fraction),
+        ),
         content = content,
     )
 }

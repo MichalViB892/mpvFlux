@@ -8,7 +8,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOff
@@ -35,8 +33,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,6 +67,8 @@ import app.marlboroadvance.mpvex.ui.browser.selection.SelectionState
 import app.marlboroadvance.mpvex.ui.browser.states.EmptyState
 import app.marlboroadvance.mpvex.ui.utils.LocalBackStack
 import app.marlboroadvance.mpvex.ui.theme.Alpha
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.ui.utils.readableContentWidth
 import kotlinx.coroutines.Dispatchers
@@ -332,14 +330,9 @@ private fun AddFolderBottomSheet(
   sheetState: androidx.compose.material3.SheetState,
 ) {
   var selectionState by remember { mutableStateOf(SelectionState<String>()) }
-  var showDropdown by remember { mutableStateOf(false) }
 
   val availableFolders = remember(folders, blacklistedFolders) {
     folders.filter { it.path !in blacklistedFolders }
-  }
-
-  val availableFolderPaths = remember(availableFolders) {
-    availableFolders.map { it.path }
   }
 
   ModalBottomSheet(
@@ -362,9 +355,6 @@ private fun AddFolderBottomSheet(
       ) {
         Row(
           verticalAlignment = Alignment.CenterVertically,
-          modifier = Modifier.clickable(enabled = !isLoading && availableFolders.isNotEmpty()) {
-            showDropdown = true
-          },
         ) {
           Text(
             text = if (selectionState.isInSelectionMode) {
@@ -377,41 +367,6 @@ private fun AddFolderBottomSheet(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false)
           )
-          if (!isLoading && availableFolders.isNotEmpty()) {
-            Icon(
-              Icons.Outlined.ArrowDropDown,
-              contentDescription = stringResource(R.string.selection_options),
-              modifier = Modifier.size(28.dp),
-              tint = MaterialTheme.colorScheme.primary
-            )
-          }
-
-          DropdownMenu(
-            expanded = showDropdown,
-            onDismissRequest = { showDropdown = false },
-          ) {
-            DropdownMenuItem(
-              text = { Text(stringResource(R.string.select_all)) },
-              onClick = {
-                selectionState = selectionState.selectAll(availableFolderPaths)
-                showDropdown = false
-              },
-            )
-            DropdownMenuItem(
-              text = { Text(stringResource(R.string.invert_selection)) },
-              onClick = {
-                selectionState = selectionState.invertSelection(availableFolderPaths)
-                showDropdown = false
-              },
-            )
-            DropdownMenuItem(
-              text = { Text(stringResource(R.string.deselect_all)) },
-              onClick = {
-                selectionState = selectionState.clear()
-                showDropdown = false
-              },
-            )
-          }
         }
 
         IconButton(
@@ -429,7 +384,7 @@ private fun AddFolderBottomSheet(
             } else {
               MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.disabled)
             },
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(IconSize.extraLarge)
           )
         }
       }
@@ -440,7 +395,7 @@ private fun AddFolderBottomSheet(
         Box(
           modifier = Modifier
             .fillMaxWidth()
-            .height(300.dp),
+            .height(ComponentSize.sheetListHeight),
           contentAlignment = Alignment.Center,
         ) {
           Text(stringResource(R.string.pref_folders_loading), style = MaterialTheme.typography.bodyLarge)
@@ -449,7 +404,7 @@ private fun AddFolderBottomSheet(
         Box(
           modifier = Modifier
             .fillMaxWidth()
-            .height(300.dp),
+            .height(ComponentSize.sheetListHeight),
           contentAlignment = Alignment.Center,
         ) {
           Text(stringResource(R.string.pref_folders_no_folders), style = MaterialTheme.typography.bodyLarge)
@@ -458,7 +413,7 @@ private fun AddFolderBottomSheet(
         LazyColumn(
           modifier = Modifier
             .fillMaxWidth()
-            .height(400.dp),
+            .height(ComponentSize.sheetListHeightTall),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)
         ) {
           items(availableFolders) { folder ->

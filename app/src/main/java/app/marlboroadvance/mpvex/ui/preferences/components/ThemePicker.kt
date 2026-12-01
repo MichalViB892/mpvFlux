@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
@@ -45,10 +44,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.ui.theme.AppTheme
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.Stroke
 
 /**
  * Horizontal carousel of theme swatches. Every card is painted with the theme's own colors
@@ -87,7 +88,7 @@ fun ThemePicker(
       modifier = Modifier.fillMaxWidth(),
       state = listState,
       contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.medium),
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
+      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
     ) {
       items(themes, key = { it.name }) { theme ->
         ThemeSwatchCard(
@@ -140,7 +141,7 @@ private fun ThemeSwatchCard(
     label = "swatchBorderColor",
   )
   val borderWidth by animateDpAsState(
-    targetValue = if (isSelected) 3.dp else 1.dp,
+    targetValue = if (isSelected) Stroke.thick else Stroke.thin,
     label = "swatchBorderWidth",
   )
   val checkProgress by animateFloatAsState(
@@ -151,23 +152,23 @@ private fun ThemeSwatchCard(
   Surface(
     onClick = onClick,
     modifier = Modifier
-      .width(104.dp)
+      .width(ComponentSize.themeCardWidth)
       .semantics {
         role = Role.RadioButton
         selected = isSelected
       },
-    shape = RoundedCornerShape(24.dp),
+    shape = MaterialTheme.shapes.extraLarge,
     color = colors.background,
     border = BorderStroke(borderWidth, borderColor),
   ) {
     Column(
       modifier = Modifier.padding(MaterialTheme.spacing.small),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
     ) {
       Box(
         modifier = Modifier
           .fillMaxWidth()
-          .height(32.dp)
+          .height(MaterialTheme.spacing.larger)
           .background(colors.primary, MaterialTheme.shapes.medium),
         contentAlignment = Alignment.Center,
       ) {
@@ -177,7 +178,7 @@ private fun ThemeSwatchCard(
           contentDescription = null,
           tint = colors.primary.readableOn(),
           modifier = Modifier
-            .size(18.dp)
+            .size(IconSize.small)
             .graphicsLayer {
               val scale = 0.6f + 0.4f * checkProgress
               scaleX = scale
@@ -186,9 +187,9 @@ private fun ThemeSwatchCard(
             },
         )
       }
-      Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(24.dp).background(colors.secondary, CircleShape))
-        Box(Modifier.size(24.dp).background(colors.tertiary, CircleShape))
+      Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
+        Box(Modifier.size(IconSize.medium).background(colors.secondary, CircleShape))
+        Box(Modifier.size(IconSize.medium).background(colors.tertiary, CircleShape))
       }
       Text(
         text = stringResource(theme.titleRes),

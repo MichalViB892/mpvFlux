@@ -2,6 +2,9 @@ package app.marlboroadvance.mpvex.ui.preferences.components
 
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.ui.theme.Alpha
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.Stroke
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.res.stringResource
@@ -55,10 +58,10 @@ fun PlayerButtonChip(
   val label = getPlayerButtonLabel(button) // Kept for accessibility
   val shape = MaterialTheme.shapes.large
   // Compact chips are used in the layout overview, where no badge is shown.
-  val outerPadding = if (compact) 0.dp else 6.dp
-  val minSize = if (compact) 46.dp else 56.dp
-  val horizontalPadding = if (compact) 10.dp else 12.dp
-  val iconSize = if (compact) 20.dp else 24.dp
+  val outerPadding = if (compact) 0.dp else MaterialTheme.spacing.smaller
+  val minSize = if (compact) ComponentSize.containerLarge else ComponentSize.containerHero
+  val horizontalPadding = if (compact) MaterialTheme.spacing.smaller else MaterialTheme.spacing.small
+  val iconSize = if (compact) IconSize.small else IconSize.medium
   val textStyle = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
 
   Box(
@@ -70,8 +73,8 @@ fun PlayerButtonChip(
       shape = shape,
       // A brighter tile plus a thin outline keeps the edges visible on dark and black themes.
       border = BorderStroke(
-        1.dp,
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (enabled) 1f else 0.4f),
+        Stroke.thin,
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (enabled) 1f else Alpha.disabledOutline),
       ),
       elevation = CardDefaults.cardElevation(defaultElevation = elevation),
       colors =
@@ -148,10 +151,10 @@ fun PlayerButtonChip(
         modifier =
           Modifier
             .align(Alignment.BottomEnd)
-            .offset(x = 4.dp, y = 4.dp)
-            .size(22.dp)
+            .offset(x = MaterialTheme.spacing.extraSmall, y = MaterialTheme.spacing.extraSmall)
+            .size(IconSize.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow, CircleShape)
-            .padding(1.dp),
+            .padding(Stroke.thin),
       )
     }
   }

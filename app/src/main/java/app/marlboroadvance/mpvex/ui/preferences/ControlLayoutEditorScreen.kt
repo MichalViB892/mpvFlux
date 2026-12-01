@@ -47,11 +47,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.ui.theme.Alpha
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.Stroke
 import app.marlboroadvance.mpvex.ui.theme.spacing
-import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.AppearancePreferences
 import app.marlboroadvance.mpvex.preferences.PlayerButton
@@ -187,7 +188,7 @@ data class ControlLayoutEditorScreen(
 
           LazyVerticalGrid(
               state = gridState,
-              columns = GridCells.Adaptive(minSize = 80.dp),
+              columns = GridCells.Adaptive(minSize = ComponentSize.gridCellMin),
               contentPadding = PaddingValues(
                   top = padding.calculateTopPadding() + MaterialTheme.spacing.medium,
                   bottom = padding.calculateBottomPadding() + MaterialTheme.spacing.larger,
@@ -210,10 +211,10 @@ data class ControlLayoutEditorScreen(
               if (selectedButtons.isEmpty()) {
                    item(span = { GridItemSpan(maxLineSpan) }) {
                        Surface(
-                           modifier = Modifier.fillMaxWidth().height(160.dp),
+                           modifier = Modifier.fillMaxWidth().height(ComponentSize.previewHeight),
                            shape = MaterialTheme.shapes.extraLarge,
                            color = preferenceCardColor(),
-                           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                           border = BorderStroke(Stroke.thin,MaterialTheme.colorScheme.outlineVariant),
                        ) {
                            Column(
                                modifier = Modifier.fillMaxSize(),
@@ -223,7 +224,7 @@ data class ControlLayoutEditorScreen(
                                Icon(
                                    imageVector = Icons.Outlined.AddCircle,
                                    contentDescription = null,
-                                   modifier = Modifier.size(48.dp).padding(bottom = MaterialTheme.spacing.small),
+                                   modifier = Modifier.size(IconSize.hero).padding(bottom = MaterialTheme.spacing.small),
                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                )
                                Text(
@@ -278,7 +279,7 @@ data class ControlLayoutEditorScreen(
               }
 
               item(span = { GridItemSpan(maxLineSpan) }) {
-                  Spacer(modifier = Modifier.height(48.dp)) 
+                  Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
               }
 
               item(span = { GridItemSpan(maxLineSpan) }) {
@@ -333,11 +334,11 @@ private fun IconsLegend() {
         modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.larger),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = preferenceCardColor()),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(Stroke.thin,MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
         ) {
             Text(
                 text = stringResource(R.string.icons_legend),
@@ -353,7 +354,7 @@ private fun IconsLegend() {
                 allPlayerButtons.forEach { button ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
                         modifier = Modifier.wrapContentWidth()
                     ) {
                         val iconModifier = if (button == PlayerButton.VERTICAL_FLIP) Modifier.rotate(90f) else Modifier
@@ -361,20 +362,19 @@ private fun IconsLegend() {
                         Surface(
                             shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.secondaryContainer,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(IconSize.extraLarge)
                         ) {
                             Icon(
                                 imageVector = button.icon,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(6.dp).then(iconModifier)
+                                modifier = Modifier.padding(MaterialTheme.spacing.extraSmall).then(iconModifier)
                             )
                         }
                         
                         Text(
                             text = app.marlboroadvance.mpvex.preferences.getPlayerButtonLabel(button),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Medium,
+                            style = MaterialTheme.typography.labelLargeEmphasized,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }

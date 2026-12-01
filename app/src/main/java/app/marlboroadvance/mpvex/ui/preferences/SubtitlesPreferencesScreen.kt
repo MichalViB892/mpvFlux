@@ -1,5 +1,7 @@
 package app.marlboroadvance.mpvex.ui.preferences
 
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.material3.LoadingIndicator
 import android.content.Context
@@ -461,9 +463,8 @@ object SubtitlesPreferencesScreen : Screen {
                 )
                 Text(
                   text = stringResource(R.string.wyzie_host),
-                  style = MaterialTheme.typography.bodySmall,
+                  style = MaterialTheme.typography.bodySmallEmphasized,
                   color = MaterialTheme.colorScheme.primary,
-                  fontWeight = FontWeight.Bold,
                   modifier = Modifier.clickable(role = Role.Button) {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.wyzie_url)))
                     runCatching { context.startActivity(intent) }.onFailure {
@@ -629,7 +630,7 @@ object SubtitlesPreferencesScreen : Screen {
                 Icon(
                   Icons.Default.Add,
                   contentDescription = null,
-                  modifier = Modifier.size(18.dp),
+                  modifier = Modifier.size(IconSize.small),
                 )
                 Spacer(modifier = Modifier.width(MaterialTheme.spacing.smaller))
                 Text(stringResource(R.string.add_font))
@@ -641,7 +642,7 @@ object SubtitlesPreferencesScreen : Screen {
                 Box(
                   modifier = Modifier
                     .fillMaxWidth()
-                    .height(160.dp),
+                    .height(ComponentSize.previewHeight),
                   contentAlignment = Alignment.Center,
                 ) {
                   LoadingIndicator()
@@ -650,7 +651,7 @@ object SubtitlesPreferencesScreen : Screen {
                 Box(
                   modifier = Modifier
                     .fillMaxWidth()
-                    .height(160.dp),
+                    .height(ComponentSize.previewHeight),
                   contentAlignment = Alignment.Center,
                 ) {
                   Text(
@@ -899,7 +900,7 @@ fun MultiChoicePreference(
         Box(
           modifier = Modifier
             .fillMaxWidth()
-            .height(120.dp),
+            .height(ComponentSize.previewHeightSmall),
           contentAlignment = Alignment.Center,
         ) {
           Text(

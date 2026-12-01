@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.preferences.components
 
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -74,9 +75,9 @@ fun LanguagePickerPreference(
       text = {
         LazyColumn(
           modifier = Modifier
-            .heightIn(max = 480.dp)
+            .heightIn(max = ComponentSize.menuMaxHeight)
             .selectableGroup(),
-          verticalArrangement = Arrangement.spacedBy(2.dp),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
         ) {
           if (showOffOption) {
             item {
@@ -137,7 +138,7 @@ private fun LanguageOption(
       .fillMaxWidth()
       .clip(CircleShape)
       .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-      .padding(horizontal = MaterialTheme.spacing.extraSmall, vertical = 6.dp),
+      .padding(horizontal = MaterialTheme.spacing.extraSmall, vertical = MaterialTheme.spacing.smaller),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     RadioButton(selected = selected, onClick = null)
