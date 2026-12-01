@@ -35,17 +35,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -54,7 +53,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -64,6 +67,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.domain.media.model.VideoFolder
 import app.marlboroadvance.mpvex.utils.storage.VideoScanUtils
@@ -132,7 +136,7 @@ fun FolderCard(
             overflow = TextOverflow.Ellipsis,
           )
         }
-        FolderMetadataChips(folder, settings, customChipContent, dimens)
+        FolderMetadataChips(folder, settings, customChipContent, dimens, isSelected)
       }
     },
   ) {
@@ -168,14 +172,33 @@ private fun FolderIconContainer(
   ) { selected ->
     if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
   }
+  // Inset outline ring that fades in with the selection.
+  val ringColor by selectionTransition.animateColor(
+    transitionSpec = { tween(durationMillis = BrowserCardMotion.SelectionMillis) },
+    label = "folder_tile_ring",
+  ) { selected ->
+    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    if (selected) onPrimary else onPrimary.copy(alpha = 0f)
+  }
   val selectLabel = stringResource(R.string.select)
+  val tileShape = RoundedCornerShape(16.dp)
 
   Box(
     modifier = Modifier
       // Tile is 48dp or more on every size tier; the floor keeps it a valid touch target.
       .size(maxOf(dimens.folderTileSize, BrowserCardMotion.MinTouchTarget))
-      .clip(MaterialShapes.Cookie9Sided.toShape())
-      .drawBehind { drawRect(tileColor) }
+      .clip(tileShape)
+      .drawBehind {
+        drawRect(tileColor)
+        val inset = 3.dp.toPx()
+        drawRoundRect(
+          color = ringColor,
+          topLeft = Offset(inset, inset),
+          size = Size(size.width - inset * 2, size.height - inset * 2),
+          cornerRadius = CornerRadius(13.dp.toPx()),
+          style = Stroke(width = 2.dp.toPx()),
+        )
+      }
       .combinedClickable(
         onClick = onThumbClick,
         onClickLabel = selectLabel,
@@ -207,7 +230,7 @@ private fun FolderIconContainer(
       label = "folder_tile_icon",
     ) { selected ->
       Icon(
-        imageVector = if (selected) Icons.Filled.Check else customIcon ?: Icons.Filled.Folder,
+        imageVector = if (selected) Icons.Rounded.Check else customIcon ?: Icons.Filled.Folder,
         // The row itself already reports "selected" to screen readers.
         contentDescription = null,
         modifier = Modifier.size(dimens.folderIconSize),
@@ -224,6 +247,7 @@ private fun FolderMetadataChips(
   settings: FolderCardSettings,
   customChipContent: (@Composable () -> Unit)?,
   dimens: BrowserCardDimens,
+  isSelected: Boolean,
 ) {
   val context = LocalContext.current
 
@@ -258,6 +282,7 @@ private fun FolderMetadataChips(
       UnifiedChip(
         text = pluralStringResource(R.plurals.card_video_count, folder.videoCount, folder.videoCount),
         isAccent = true,
+        isSelected = isSelected,
         size = dimens.chipSize,
       )
     }
@@ -265,15 +290,15 @@ private fun FolderMetadataChips(
     customChipContent?.invoke()
 
     if (sizeText != null) {
-      UnifiedChip(text = sizeText, size = dimens.chipSize)
+      UnifiedChip(text = sizeText, isSelected = isSelected, size = dimens.chipSize)
     }
 
     if (durationText != null) {
-      UnifiedChip(text = durationText, size = dimens.chipSize)
+      UnifiedChip(text = durationText, isSelected = isSelected, size = dimens.chipSize)
     }
 
     if (dateText != null) {
-      UnifiedChip(text = dateText, size = dimens.chipSize)
+      UnifiedChip(text = dateText, isSelected = isSelected, size = dimens.chipSize)
     }
   }
 }

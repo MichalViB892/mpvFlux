@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -25,8 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -35,7 +34,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.FilledTonalToggleButton
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -46,12 +45,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -61,13 +63,12 @@ import app.marlboroadvance.mpvex.ui.browser.dialogs.VisibilityToggle
 
 // ── Layout constants ──
 private val SheetHorizontalPadding = 24.dp
-private val CardShape = RoundedCornerShape(24.dp)
 private val CardPadding = 16.dp
 private val SectionSpacing = 16.dp
 private val ItemSpacing = 8.dp
 private val CardContentSpacing = 12.dp
 private const val SortTypeColumns = 2
-private const val ViewOptionColumns = 3
+private const val ViewOptionColumns = 2
 
 /**
  * A single sort choice. [key] is the stable identifier passed back through
@@ -158,10 +159,11 @@ fun SortBottomSheet(
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
+    modifier = modifier,
     sheetState = sheetState,
     contentWindowInsets = { WindowInsets.navigationBars },
   ) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxWidth()) {
       // ── Pinned header ──
       Row(
         modifier = Modifier
@@ -277,8 +279,8 @@ private fun SectionContainer(
 ) {
   Surface(
     modifier = Modifier.fillMaxWidth(),
-    shape = CardShape,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape = MaterialTheme.shapes.extraLarge,
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
   ) {
     Column(
       modifier = Modifier.padding(CardPadding),
@@ -306,6 +308,8 @@ private fun SortCard(
   ascLabel: String,
   descLabel: String,
 ) {
+  val haptic = LocalHapticFeedback.current
+
   SectionContainer(title = stringResource(R.string.sort_by)) {
     Column(
       modifier = Modifier.fillMaxWidth(),
@@ -313,28 +317,39 @@ private fun SortCard(
     ) {
       val optionRows = remember(options) { options.chunked(SortTypeColumns) }
       optionRows.forEach { rowOptions ->
-        ConnectedRow {
-          rowOptions.forEachIndexed { index, option ->
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
+        ) {
+          rowOptions.forEach { option ->
             val checked = option.key == sortType
-            FilledTonalToggleButton(
+            ToggleButton(
               checked = checked,
-              onCheckedChange = { if (it) onSortTypeChange(option.key) },
-              shapes = connectedShapes(index, rowOptions.size),
+              // Tapping the selected type flips direction; tapping another type selects it.
+              onCheckedChange = {
+                haptic.performHapticFeedback(HapticFeedbackType.ToggleOn)
+                if (checked) onSortOrderChange(!sortOrderAsc) else onSortTypeChange(option.key)
+              },
+              shapes = optionShapes(),
+              colors = optionColors(),
               modifier = Modifier
                 .weight(1f)
                 .minimumInteractiveComponentSize()
                 .semantics {
                   role = Role.RadioButton
                   selected = checked
+                  if (checked) stateDescription = if (sortOrderAsc) ascLabel else descLabel
                 },
             ) {
-              // The selected type shows the current direction in place of its own icon.
-              val icon = when {
-                checked && sortOrderAsc -> Icons.Filled.ArrowUpward
-                checked -> Icons.Filled.ArrowDownward
-                else -> option.icon
-              }
-              ToggleContent(icon = icon, label = option.label)
+              ToggleContent(
+                icon = option.icon,
+                label = option.label,
+                trailingIcon = when {
+                  !checked -> null
+                  sortOrderAsc -> Icons.Filled.ArrowUpward
+                  else -> Icons.Filled.ArrowDownward
+                },
+              )
             }
           }
           if (rowOptions.size < SortTypeColumns) {
@@ -343,55 +358,6 @@ private fun SortCard(
         }
       }
     }
-
-    Text(
-      text = stringResource(R.string.sort_order),
-      style = MaterialTheme.typography.labelLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-
-    ConnectedRow {
-      OrderToggle(
-        checked = sortOrderAsc,
-        onClick = { onSortOrderChange(true) },
-        icon = Icons.Filled.ArrowUpward,
-        label = ascLabel,
-        shapes = connectedShapes(0, 2),
-        modifier = Modifier.weight(1f),
-      )
-      OrderToggle(
-        checked = !sortOrderAsc,
-        onClick = { onSortOrderChange(false) },
-        icon = Icons.Filled.ArrowDownward,
-        label = descLabel,
-        shapes = connectedShapes(1, 2),
-        modifier = Modifier.weight(1f),
-      )
-    }
-  }
-}
-
-@Composable
-private fun OrderToggle(
-  checked: Boolean,
-  onClick: () -> Unit,
-  icon: ImageVector,
-  label: String,
-  shapes: ToggleButtonShapes,
-  modifier: Modifier = Modifier,
-) {
-  FilledTonalToggleButton(
-    checked = checked,
-    onCheckedChange = { if (it) onClick() },
-    shapes = shapes,
-    modifier = modifier
-      .minimumInteractiveComponentSize()
-      .semantics {
-        role = Role.RadioButton
-        selected = checked
-      },
-  ) {
-    ToggleContent(icon = icon, label = label)
   }
 }
 
@@ -399,6 +365,8 @@ private fun OrderToggle(
 private fun ViewOptionsCard(
   toggles: List<VisibilityToggle>,
 ) {
+  val haptic = LocalHapticFeedback.current
+
   SectionContainer(title = stringResource(R.string.view_options)) {
     Column(
       modifier = Modifier.fillMaxWidth(),
@@ -406,21 +374,27 @@ private fun ViewOptionsCard(
     ) {
       val toggleRows = remember(toggles) { toggles.chunked(ViewOptionColumns) }
       toggleRows.forEach { rowToggles ->
-        ConnectedRow {
-          rowToggles.forEachIndexed { index, toggle ->
-            FilledTonalToggleButton(
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
+        ) {
+          rowToggles.forEach { toggle ->
+            // Off: rounded rectangle on a neutral container. On: full pill in primary.
+            ToggleButton(
               checked = toggle.checked,
-              onCheckedChange = toggle.onCheckedChange,
-              shapes = connectedShapes(index, rowToggles.size),
+              onCheckedChange = {
+                haptic.performHapticFeedback(
+                  if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
+                )
+                toggle.onCheckedChange(it)
+              },
+              shapes = optionShapes(),
+              colors = optionColors(),
               modifier = Modifier
                 .weight(1f)
-                .minimumInteractiveComponentSize()
-                .semantics {
-                  role = Role.Checkbox
-                  selected = toggle.checked
-                },
+                .minimumInteractiveComponentSize(),
             ) {
-              ToggleContent(icon = null, label = toggle.label)
+              FitLabel(text = toggle.label)
             }
           }
           if (rowToggles.size < ViewOptionColumns) {
@@ -434,28 +408,24 @@ private fun ViewOptionsCard(
 
 // ── Shared building blocks ──
 
-/** A row whose buttons sit tightly together so connected shapes read as one group. */
-@Composable
-private fun ConnectedRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    content = content,
-  )
-}
+/** Off: rounded rectangle. On: full pill. Shared by sort types and view options. */
+private fun optionShapes() = ToggleButtonShapes(
+  shape = RoundedCornerShape(16.dp),
+  pressedShape = RoundedCornerShape(12.dp),
+  checkedShape = CircleShape,
+)
 
+/** Off: neutral container. On: primary. Shared by sort types and view options. */
 @Composable
-private fun connectedShapes(index: Int, count: Int): ToggleButtonShapes = when {
-  count <= 1 -> ToggleButtonDefaults.shapesFor(ButtonDefaults.MinHeight)
-  index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-  index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-  else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-}
+private fun optionColors() = ToggleButtonDefaults.colors(
+  containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+)
 
 @Composable
 private fun ToggleContent(
   icon: ImageVector?,
   label: String,
+  trailingIcon: ImageVector? = null,
 ) {
   if (icon != null) {
     Icon(
@@ -466,9 +436,17 @@ private fun ToggleContent(
     Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
   }
   FitLabel(text = label)
+  if (trailingIcon != null) {
+    Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
+    Icon(
+      imageVector = trailingIcon,
+      contentDescription = null,
+      modifier = Modifier.size(ToggleButtonDefaults.IconSize),
+    )
+  }
 }
 
-/** One-line label that shrinks (down to 10sp) rather than truncating or wrapping. */
+/** One-line label that shrinks (down to 12sp) rather than truncating or wrapping. */
 @Composable
 private fun FitLabel(text: String) {
   val style = MaterialTheme.typography.labelLargeEmphasized
@@ -478,6 +456,6 @@ private fun FitLabel(text: String) {
     style = style,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
-    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = maxSize),
+    autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = maxSize),
   )
 }
