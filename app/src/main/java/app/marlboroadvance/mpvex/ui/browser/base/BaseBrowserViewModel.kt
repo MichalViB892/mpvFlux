@@ -276,12 +276,15 @@ abstract class BaseBrowserViewModel(
     val oldPath = video.path
     val result = StorageOps.renameVideo(getApplication(), video, newDisplayName)
 
-    // Invalidate cache for old path (new path will be re-cached on next access)
     result.onSuccess {
+      val newPath = File(File(oldPath).parentFile, newDisplayName).absolutePath
+
+      // Carry the chip metadata to the new path (a rename keeps content), then drop any leftover
+      // old-path row so it can't linger.
+      runCatching { metadataCache.remapPath(oldPath, newPath) }
       metadataCache.invalidateVideo(oldPath)
 
       // Carry the thumbnail over to the new path so the renamed card doesn't flicker or regenerate.
-      val newPath = File(File(oldPath).parentFile, newDisplayName).absolutePath
       withContext(Dispatchers.IO) {
         thumbnailRepository.renameThumbnailKey(
           video,

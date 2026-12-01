@@ -28,6 +28,12 @@ interface VideoMetadataDao {
   ): VideoMetadataEntity?
 
   /**
+   * Get the cached row for a path regardless of size/modified time (used when a file is moved)
+   */
+  @Query("SELECT * FROM video_metadata_cache WHERE path = :path LIMIT 1")
+  suspend fun getByPath(path: String): VideoMetadataEntity?
+
+  /**
    * Get cached metadata for multiple videos at once
    */
   @Query("SELECT * FROM video_metadata_cache WHERE path IN (:paths)")

@@ -255,6 +255,7 @@ object CopyPasteOps {
               RecentlyPlayedOps.onVideoRenamed(oldPath, newPath)
               PlaybackStateOps.onVideoRenamed(oldPath, newPath)
               byPath[oldPath]?.let { remapThumbnail(it, newPath) }
+              remapMetadataCache(oldPath, newPath)
             }
             movedPaths
           } else {
@@ -527,7 +528,7 @@ object CopyPasteOps {
     throw IOException("Could not generate unique filename after $MAX_FILENAME_ATTEMPTS attempts")
   }
 
-  private fun performScopedCopyOperation(
+  private suspend fun performScopedCopyOperation(
     context: Context,
     videos: List<Video>,
     destinationPath: String,
@@ -631,6 +632,7 @@ object CopyPasteOps {
 
         val newPath = resolveOutputPath(relativePath, uniqueName)
         copiedFilePaths.add(newPath)
+        copyMetadataCache(video.path, newPath)
         processedBytes += video.size.coerceAtLeast(0L)
         Log.d(TAG, "✓ Copied (scoped): ${video.displayName} -> $uniqueName")
       } catch (e: Exception) {
@@ -693,6 +695,7 @@ object CopyPasteOps {
       if (newPath != null) {
         RecentlyPlayedOps.onVideoRenamed(video.path, newPath)
         PlaybackStateOps.onVideoRenamed(video.path, newPath)
+        remapMetadataCache(video.path, newPath)
       }
     }
 
@@ -753,7 +756,7 @@ object CopyPasteOps {
   // Private Helper - Copy Operation
   // ============================================================================
 
-  private fun performCopyOperation(
+  private suspend fun performCopyOperation(
     videos: List<Video>,
     destDir: File,
     totalBytes: Long,
@@ -795,9 +798,10 @@ object CopyPasteOps {
       }
 
       copiedFilePaths.add(finalDestFile.absolutePath)
+      copyMetadataCache(video.path, finalDestFile.absolutePath)
       processedBytes += video.size
 
-      Log.d(TAG, "✓ Copied: ${video.displayName} -> ${finalDestFile.name}")
+      Log.d(TAG, "✓ Copied:${video.displayName} -> ${finalDestFile.name}")
     }
 
     _operationProgress.value =
@@ -1093,6 +1097,34 @@ object CopyPasteOps {
   /** File paths plus their parent folders, so folder lists refresh too. */
   private fun withParents(paths: List<String>): List<String> =
     (paths + paths.mapNotNull { File(it).parent }).distinct()
+
+  /** Re-key a moved video's cached chip metadata so the new folder doesn't re-extract it. */
+  private suspend fun remapMetadataCache(
+    oldPath: String,
+    newPath: String,
+  ) {
+    runCatching {
+      val repo =
+        org.koin.java.KoinJavaComponent.get<app.marlboroadvance.mpvex.database.repository.VideoMetadataCacheRepository>(
+          app.marlboroadvance.mpvex.database.repository.VideoMetadataCacheRepository::class.java,
+        )
+      repo.remapPath(oldPath, newPath)
+    }
+  }
+
+  /** Duplicate a copied video's cached chip metadata for the new file; the source row stays. */
+  private suspend fun copyMetadataCache(
+    oldPath: String,
+    newPath: String,
+  ) {
+    runCatching {
+      val repo =
+        org.koin.java.KoinJavaComponent.get<app.marlboroadvance.mpvex.database.repository.VideoMetadataCacheRepository>(
+          app.marlboroadvance.mpvex.database.repository.VideoMetadataCacheRepository::class.java,
+        )
+      repo.copyPath(oldPath, newPath)
+    }
+  }
 
   /** Re-key a moved video's thumbnail so its card keeps the bitmap under the new path. */
   private fun remapThumbnail(

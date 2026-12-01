@@ -304,6 +304,20 @@ data class VideoListScreen(
       }
     }
 
+    // The folder lost its last video (move/delete): it is gone from the folder list, so leave it.
+    // While the move/copy result dialog is open we wait: leaving happens when it is dismissed.
+    val leaveAfterOperationDialog = remember { mutableStateOf(false) }
+    LaunchedEffect(viewModel) {
+      viewModel.folderEmptied.collect {
+        if (operationType.value != null) {
+          leaveAfterOperationDialog.value = true
+        } else {
+          selectionManager.clear()
+          safeBack()
+        }
+      }
+    }
+
     BackHandler(enabled = selectionManager.isInSelectionMode) {
       selectionManager.clear()
     }
@@ -487,6 +501,12 @@ data class VideoListScreen(
         movingToPrivateSpace = movingToPrivateSpace,
         showPrivateSpaceCompletionDialog = showPrivateSpaceCompletionDialog,
         privateSpaceMovedCount = privateSpaceMovedCount,
+        onOperationDialogClosed = {
+          if (leaveAfterOperationDialog.value) {
+            leaveAfterOperationDialog.value = false
+            safeBack()
+          }
+        },
       )
 
       ActionFeedbackHost(feedback)
@@ -527,6 +547,7 @@ private fun VideoListDialogs(
   movingToPrivateSpace: androidx.compose.runtime.MutableState<Boolean>,
   showPrivateSpaceCompletionDialog: androidx.compose.runtime.MutableState<Boolean>,
   privateSpaceMovedCount: androidx.compose.runtime.MutableIntState,
+  onOperationDialogClosed: () -> Unit,
 ) {
   val context = LocalContext.current
   val coroutineScope = rememberCoroutineScope()
@@ -621,6 +642,7 @@ private fun VideoListDialogs(
         operationType.value = null
         selectionManager.clear()
         viewModel.refresh()
+        onOperationDialogClosed()
       },
     )
   }

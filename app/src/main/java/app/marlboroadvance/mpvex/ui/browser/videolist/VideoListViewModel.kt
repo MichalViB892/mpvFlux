@@ -17,7 +17,10 @@ import app.marlboroadvance.mpvex.utils.history.PlaybackHistoryCache
 import app.marlboroadvance.mpvex.utils.storage.FolderViewScanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -74,6 +77,17 @@ class VideoListViewModel(
 
   private val _isLoading = MutableStateFlow(true)
   val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+  // The spinner is for the first load only; an emptied folder is a finished result, not a load.
+  @Volatile private var hasLoadedOnce = false
+
+  // True while the list held videos, so only a real non-empty -> empty change leaves the screen.
+  @Volatile private var hadVideos = false
+
+  private val _folderEmptied = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+  /** One-shot: the folder this screen shows just lost its last video (confirmed after a rescan). */
+  val folderEmptied: SharedFlow<Unit> = _folderEmptied.asSharedFlow()
 
   // Recomputes when either the video list OR the recently-played history changes. Reading _videos
   // as a flow (not _videos.value snapshot inside the map) keeps the highlight correct after the
@@ -151,8 +165,8 @@ class VideoListViewModel(
   override fun refresh() {
     Log.d(tag, "Refreshing video list for bucket: $bucketId")
     
-    // Only show full loading state if we have no videos yet
-    if (_videos.value.isEmpty()) {
+    // Only show full loading state until the first load has finished
+    if (!hasLoadedOnce) {
       _isLoading.value = true
     }
     
@@ -233,6 +247,7 @@ class VideoListViewModel(
 
         // Show initial list immediately so thumbnails can start generating
         _videos.value = mergedList
+        if (mergedList.isNotEmpty()) hadVideos = true
         awaitPlaybackInfo(mergedList.size)
         _isLoading.value = false // Stop loading spinner as soon as we have the basic list
 
@@ -257,6 +272,13 @@ class VideoListViewModel(
           val retryVideoList = MediaFileRepository.getVideosInFolder(getApplication(), bucketId)
           _videos.value = retryVideoList
 
+          if (retryVideoList.isNotEmpty()) {
+            hadVideos = true
+          } else if (hadVideos) {
+            hadVideos = false
+            _folderEmptied.tryEmit(Unit)
+          }
+
           if (MetadataRetrieval.isVideoMetadataNeeded(browserPreferences) && retryVideoList.isNotEmpty()) {
             val enrichedRetryList = MetadataRetrieval.enrichVideosIfNeeded(
               context = getApplication(),
@@ -271,6 +293,7 @@ class VideoListViewModel(
         Log.e(tag, "Error loading videos for bucket $bucketId", e)
         _videos.value = emptyList()
       } finally {
+        hasLoadedOnce = true
         _isLoading.value = false
       }
     }

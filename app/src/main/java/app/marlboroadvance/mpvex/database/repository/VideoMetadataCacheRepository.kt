@@ -314,6 +314,44 @@ class VideoMetadataCacheRepository(
   }
 
   /**
+   * Re-key a cached row after the file moved, so the new location is a cache hit and the
+   * subtitle/decoder chips don't need another MediaInfo parse. The moved file's own size and
+   * modified time are stored so the hit check passes even if a copy+delete changed the mtime.
+   */
+  suspend fun remapPath(
+    oldPath: String,
+    newPath: String,
+  ) = carryOver(oldPath, newPath, removeOld = true)
+
+  /** Same as [remapPath] but keeps the old row, for a copy where the source file stays. */
+  suspend fun copyPath(
+    oldPath: String,
+    newPath: String,
+  ) = carryOver(oldPath, newPath, removeOld = false)
+
+  private suspend fun carryOver(
+    oldPath: String,
+    newPath: String,
+    removeOld: Boolean,
+  ) {
+    withContext(Dispatchers.IO) {
+      if (oldPath == newPath) return@withContext
+      val cached = dao.getByPath(oldPath) ?: return@withContext
+      val target = File(newPath)
+      if (!target.exists()) return@withContext
+      dao.insertMetadata(
+        cached.copy(
+          path = newPath,
+          size = target.length(),
+          dateModified = target.lastModified() / 1000,
+        ),
+      )
+      if (removeOld) dao.deleteByPath(oldPath)
+      Log.d(TAG, "Carried cache: $oldPath -> $newPath (removeOld=$removeOld)")
+    }
+  }
+
+  /**
    * Invalidate cache for multiple videos (batch operation)
    */
   suspend fun invalidateVideos(paths: List<String>) {
