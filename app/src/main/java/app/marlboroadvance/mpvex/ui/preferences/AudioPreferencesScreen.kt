@@ -116,6 +116,14 @@ object AudioPreferencesScreen : Screen {
                     text = stringResource(R.string.background_playback_title),
                   ) 
                 },
+                summary = {
+                  Text(
+                    text = stringResource(
+                      if (automaticBackgroundPlayback) R.string.pref_audio_background_summary_on
+                      else R.string.pref_audio_background_summary_off,
+                    ),
+                  )
+                },
               )
               
 
@@ -151,7 +159,11 @@ object AudioPreferencesScreen : Screen {
                   )
                 },
                 valueLabel = {
-                  if (it == 0) stringResource(R.string.generic_disabled) else it.toString()
+                  if (it == 0) {
+                    stringResource(R.string.pref_audio_boost_off)
+                  } else {
+                    stringResource(R.string.pref_audio_boost_summary, 100 + it)
+                  }
                 },
               )
             }

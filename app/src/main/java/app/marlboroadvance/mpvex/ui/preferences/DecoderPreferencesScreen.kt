@@ -82,7 +82,7 @@ object DecoderPreferencesScreen : Screen {
                   },
                   summary = {
                     Text(
-                      text = currentProfile.displayName,
+                      text = "${currentProfile.displayName} · ${stringResource(profileSummaryRes(currentProfile))}",
                     )
                   },
                 )
@@ -96,6 +96,11 @@ object DecoderPreferencesScreen : Screen {
                   title = {
                     Text(
                       text = stringResource(R.string.pref_decoder_try_hw_dec_title),
+                    )
+                  },
+                  summary = {
+                    Text(
+                      text = stringResource(if (tryHWDecoding) R.string.pref_decoder_hw_summary_on else R.string.pref_decoder_hw_summary_off),
                     )
                   },
                 )
@@ -167,7 +172,7 @@ object DecoderPreferencesScreen : Screen {
                   },
                   summary = {
                     Text(
-                      text = stringResource(debanding.titleRes),
+                      text = stringResource(debandingSummaryRes(debanding)),
                     )
                   },
                 )
@@ -236,6 +241,22 @@ object DecoderPreferencesScreen : Screen {
       }
     }
   }
+}
+
+/** What each mpv profile trades off, shown after its name. */
+private fun profileSummaryRes(profile: MPVProfile): Int = when (profile) {
+  MPVProfile.Fast -> R.string.pref_decoder_profile_fast
+  MPVProfile.Default -> R.string.pref_decoder_profile_default
+  MPVProfile.HighQuality -> R.string.pref_decoder_profile_high_quality
+  MPVProfile.GpuHQ -> R.string.pref_decoder_profile_gpu_hq
+  MPVProfile.LowLatency -> R.string.pref_decoder_profile_low_latency
+  MPVProfile.SwFast -> R.string.pref_decoder_profile_sw_fast
+}
+
+private fun debandingSummaryRes(debanding: Debanding): Int = when (debanding) {
+  Debanding.None -> R.string.pref_decoder_deband_summary_none
+  Debanding.CPU -> R.string.pref_decoder_deband_summary_cpu
+  Debanding.GPU -> R.string.pref_decoder_deband_summary_gpu
 }
 
 /** Small tertiary pill shown next to the title of experimental options. */

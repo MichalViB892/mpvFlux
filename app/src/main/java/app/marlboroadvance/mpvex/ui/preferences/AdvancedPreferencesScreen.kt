@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -191,9 +192,13 @@ object AdvancedPreferencesScreen : Screen {
                 TwoTargetIconButtonPreference(
                   title = { PreferenceTitle { Text(text = stringResource(R.string.pref_advanced_mpv_conf_storage_location)) } },
                   summary = {
-                    if (mpvConfStorageLocation.isNotBlank()) {
-                      Text(text = getSimplifiedPathFromUri(mpvConfStorageLocation), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Text(
+                      text = if (mpvConfStorageLocation.isNotBlank()) {
+                        getSimplifiedPathFromUri(mpvConfStorageLocation)
+                      } else {
+                        stringResource(R.string.pref_advanced_no_folder)
+                      },
+                    )
                   },
                   onClick = { locationPicker.launch(null) },
                   iconButtonIcon = { Icon(Icons.Outlined.Clear, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
@@ -204,14 +209,14 @@ object AdvancedPreferencesScreen : Screen {
 
                 PreferenceItem(
                   title = stringResource(R.string.pref_advanced_mpv_conf),
-                  summary = mpvConf.lines().firstOrNull()?.ifBlank { stringResource(R.string.tap_to_edit_configuration) } ?: stringResource(R.string.tap_to_edit_configuration),
+                  summary = configSummary(mpvConf),
                   onClick = { backStack.add(ConfigEditorScreen(ConfigEditorScreen.ConfigType.MPV_CONF)) },
                 )
 
 
                 PreferenceItem(
                   title = stringResource(R.string.pref_advanced_input_conf),
-                  summary = inputConf.lines().firstOrNull()?.ifBlank { stringResource(R.string.tap_to_edit_configuration) } ?: stringResource(R.string.tap_to_edit_configuration),
+                  summary = configSummary(inputConf),
                   onClick = { backStack.add(ConfigEditorScreen(ConfigEditorScreen.ConfigType.INPUT_CONF)) },
                 )
               }
@@ -298,6 +303,17 @@ object AdvancedPreferencesScreen : Screen {
       }
     }
   }
+}
+
+/** "12 lines · tap to edit", or a not-configured hint for an empty file. */
+@Composable
+private fun configSummary(content: String): String {
+    val lines = content.lines().count { it.isNotBlank() }
+    return if (lines == 0) {
+        stringResource(R.string.pref_advanced_conf_not_set)
+    } else {
+        pluralStringResource(R.plurals.pref_advanced_conf_lines, lines, lines)
+    }
 }
 
 private fun getSimplifiedPathFromUri(uriString: String): String {

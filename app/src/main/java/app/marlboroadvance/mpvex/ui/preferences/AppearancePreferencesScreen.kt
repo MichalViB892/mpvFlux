@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -194,7 +195,7 @@ object AppearancePreferencesScreen : Screen {
                                   step = 1,
                                   title = { Text(text = stringResource(R.string.pref_appearance_unplayed_old_video_days_title)) },
                                   valueLabel = {
-                                      stringResource(R.string.pref_appearance_unplayed_old_video_days_summary, it)
+                                      pluralStringResource(R.plurals.pref_appearance_new_label_days_summary, it, it)
                                   },
                                   enabled = showUnplayedOldVideoLabel,
                               )

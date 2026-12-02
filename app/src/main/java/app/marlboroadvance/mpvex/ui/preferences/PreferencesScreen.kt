@@ -48,7 +48,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
+import app.marlboroadvance.mpvex.preferences.AppearancePreferences
+import app.marlboroadvance.mpvex.preferences.AudioPreferences
+import app.marlboroadvance.mpvex.preferences.DecoderPreferences
+import app.marlboroadvance.mpvex.preferences.PlayerPreferences
+import app.marlboroadvance.mpvex.preferences.PreferredLanguage
+import app.marlboroadvance.mpvex.preferences.SubtitlesPreferences
+import app.marlboroadvance.mpvex.preferences.preference.collectAsState
 import app.marlboroadvance.mpvex.presentation.Screen
+import app.marlboroadvance.mpvex.ui.theme.DarkMode
 import app.marlboroadvance.mpvex.ui.utils.LocalBackStack
 import app.marlboroadvance.mpvex.ui.utils.readableContentWidth
 import app.marlboroadvance.mpvex.update.UpdateManager
@@ -106,6 +114,42 @@ object PreferencesScreen : Screen {
             else -> stringResource(R.string.update_card_up_to_date, updateManager.currentVersion)
         }
 
+        // Home rows echo the key current value of each section.
+        val darkMode by koinInject<AppearancePreferences>().darkMode.collectAsState()
+        val amoledMode by koinInject<AppearancePreferences>().amoledMode.collectAsState()
+        val appearanceSummary = stringResource(
+            if (amoledMode && darkMode != DarkMode.Light) {
+                R.string.pref_appearance_home_summary_amoled
+            } else {
+                R.string.pref_appearance_home_summary
+            },
+            stringResource(darkMode.titleRes),
+        )
+
+        val orientation by koinInject<PlayerPreferences>().orientation.collectAsState()
+        val playerSummary = stringResource(R.string.pref_player_home_summary, stringResource(orientation.titleRes))
+
+        val decoderPreferences = koinInject<DecoderPreferences>()
+        val tryHWDecoding by decoderPreferences.tryHWDecoding.collectAsState()
+        val gpuNext by decoderPreferences.gpuNext.collectAsState()
+        val useVulkan by decoderPreferences.useVulkan.collectAsState()
+        val decoderSummary = listOfNotNull(
+            stringResource(if (tryHWDecoding) R.string.pref_decoder_home_hw_on else R.string.pref_decoder_home_hw_off),
+            if (gpuNext) "gpu-next" else "gpu",
+            "Vulkan".takeIf { useVulkan },
+        ).joinToString(" · ")
+
+        val audioChannels by koinInject<AudioPreferences>().audioChannels.collectAsState()
+        val audioSummary = stringResource(R.string.pref_audio_home_summary, stringResource(audioChannels.title))
+
+        val subtitleLanguage by koinInject<SubtitlesPreferences>().preferredLanguages.collectAsState()
+        val subtitleLanguageRes = if (PreferredLanguage.isOff(subtitleLanguage)) {
+            R.string.lang_off
+        } else {
+            PreferredLanguage.fromStored(subtitleLanguage)?.title ?: R.string.lang_video_default
+        }
+        val subtitlesSummary = stringResource(R.string.pref_subtitles_home_summary, stringResource(subtitleLanguageRes))
+
         PreferenceScreenScaffold(
           title = { Text(text = stringResource(R.string.pref_settings_title)) },
           onBack = backstack::removeLastOrNull,
@@ -129,7 +173,7 @@ object PreferencesScreen : Screen {
                           PreferenceCard {
                               PreferenceItem(
                                   title = stringResource(R.string.pref_appearance_title),
-                                  summary = stringResource(R.string.pref_appearance_summary),
+                                  summary = appearanceSummary,
                                   icon = { PreferenceIcon(Icons.Outlined.Palette) },
                                   showChevron = true,
                                   onClick = { backstack.openSetting(AppearancePreferencesScreen) }
@@ -150,7 +194,7 @@ object PreferencesScreen : Screen {
                           PreferenceCard {
                               PreferenceItem(
                                   title = stringResource(R.string.pref_player),
-                                  summary = stringResource(R.string.pref_player_summary),
+                                  summary = playerSummary,
                                   icon = { PreferenceIcon(Icons.Outlined.PlayCircle) },
                                   showChevron = true,
                                   onClick = { backstack.openSetting(PlayerPreferencesScreen) }
@@ -164,21 +208,21 @@ object PreferencesScreen : Screen {
                               )
                               PreferenceItem(
                                   title = stringResource(R.string.pref_decoder),
-                                  summary = stringResource(R.string.pref_decoder_summary),
+                                  summary = decoderSummary,
                                   icon = { PreferenceIcon(Icons.Outlined.Memory) },
                                   showChevron = true,
                                   onClick = { backstack.openSetting(DecoderPreferencesScreen) }
                               )
                               PreferenceItem(
                                   title = stringResource(R.string.pref_audio),
-                                  summary = stringResource(R.string.pref_audio_summary),
+                                  summary = audioSummary,
                                   icon = { PreferenceIcon(Icons.Outlined.Audiotrack) },
                                   showChevron = true,
                                   onClick = { backstack.openSetting(AudioPreferencesScreen) }
                               )
                               PreferenceItem(
                                   title = stringResource(R.string.pref_subtitles),
-                                  summary = stringResource(R.string.pref_subtitles_summary),
+                                  summary = subtitlesSummary,
                                   icon = { PreferenceIcon(Icons.Outlined.Subtitles) },
                                   showChevron = true,
                                   onClick = { backstack.openSetting(SubtitlesPreferencesScreen) }

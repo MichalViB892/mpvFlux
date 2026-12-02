@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -100,8 +101,13 @@ object GesturePreferencesScreen : Screen {
                     ) 
                   },
                   summary = {
+                    val jumps = pluralStringResource(
+                      R.plurals.pref_gesture_seek_duration_summary,
+                      doubleTapSeekDuration,
+                      doubleTapSeekDuration,
+                    )
                     Text(
-                      text = if (isCustomValue) stringResource(R.string.custom_seconds_value, doubleTapSeekDuration) else "${doubleTapSeekDuration}s",
+                      text = if (isCustomValue) stringResource(R.string.pref_summary_custom_value, jumps) else jumps,
                     )
                   },
                 )

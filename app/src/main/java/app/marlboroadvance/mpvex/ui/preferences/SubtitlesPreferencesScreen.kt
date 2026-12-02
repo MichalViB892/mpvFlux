@@ -251,7 +251,6 @@ object SubtitlesPreferencesScreen : Screen {
                   summary = {
                     Text(
                       stringResource(R.string.pref_subtitles_autoload_summary),
-                      color = MaterialTheme.colorScheme.outline,
                     )
                   },
                 )
@@ -272,7 +271,6 @@ object SubtitlesPreferencesScreen : Screen {
                   summary = {
                     Text(
                       stringResource(R.string.pref_sub_phone_font_summary),
-                      color = MaterialTheme.colorScheme.outline,
                     )
                   },
                 )
@@ -286,7 +284,6 @@ object SubtitlesPreferencesScreen : Screen {
                   summary = {
                     Text(
                       stringResource(R.string.player_sheets_sub_override_ass_subtitle),
-                      color = MaterialTheme.colorScheme.outline,
                     )
                   },
                 )
@@ -300,7 +297,6 @@ object SubtitlesPreferencesScreen : Screen {
                   summary = {
                     Text(
                       stringResource(R.string.player_sheets_sub_scale_by_window_summary),
-                      color = MaterialTheme.colorScheme.outline,
                     )
                   },
                 )
@@ -321,7 +317,6 @@ object SubtitlesPreferencesScreen : Screen {
                         } else {
                           stringResource(R.string.fonts_loaded, customFontEntries.size)
                         },
-                      color = MaterialTheme.colorScheme.outline,
                     )
                   },
                   onClick = { showFontViewerSheet = true },
@@ -343,7 +338,6 @@ object SubtitlesPreferencesScreen : Screen {
                   summary = {
                     Text(
                       selectionSummary(wyzieSources, WyzieSources.ALL, allLabel),
-                      color = MaterialTheme.colorScheme.outline,
                     )
                   },
                   values = WyzieSources.ALL,
@@ -361,7 +355,6 @@ object SubtitlesPreferencesScreen : Screen {
                   summary = {
                     Text(
                       selectionSummary(subdlLanguages, WyzieLanguages.ALL, allLanguagesLabel),
-                      color = MaterialTheme.colorScheme.outline,
                     )
                   },
                   values = WyzieLanguages.SORTED,
@@ -409,7 +402,6 @@ object SubtitlesPreferencesScreen : Screen {
                         summary = {
                           Text(
                             stringResource(R.string.pref_subtitles_hearing_impaired_summary),
-                            color = MaterialTheme.colorScheme.outline,
                           )
                         }
                       )
@@ -420,7 +412,6 @@ object SubtitlesPreferencesScreen : Screen {
                         summary = {
                           Text(
                             selectionSummary(wyzieFormats, WyzieFormats.ALL, allLabel),
-                            color = MaterialTheme.colorScheme.outline,
                           )
                         },
                         values = WyzieFormats.ALL,
@@ -435,7 +426,6 @@ object SubtitlesPreferencesScreen : Screen {
                         summary = {
                           Text(
                             selectionSummary(wyzieEncodings, WyzieEncodings.ALL, allLabel),
-                            color = MaterialTheme.colorScheme.outline,
                           )
                         },
                         values = WyzieEncodings.ALL,
@@ -510,7 +500,7 @@ object SubtitlesPreferencesScreen : Screen {
                       style = MaterialTheme.typography.titleMediumEmphasized,
                     )
                   },
-                  summary = { Text(folderPath, color = MaterialTheme.colorScheme.outline) },
+                  summary = { Text(folderPath) },
                   onClick = { saveLocationPicker.launch(null) },
                 )
 
@@ -527,7 +517,7 @@ object SubtitlesPreferencesScreen : Screen {
                   Text(
                     stringResource(R.string.pref_subtitles_clear_downloads_summary),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
                   Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
                   FilledTonalButton(

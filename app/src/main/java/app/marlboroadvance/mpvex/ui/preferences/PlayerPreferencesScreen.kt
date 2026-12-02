@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -71,7 +70,6 @@ object PlayerPreferencesScreen : Screen {
                   summary = {
                     Text(
                       text = orientationNames[orientation] ?: "",
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   },
                 )
@@ -83,6 +81,11 @@ object PlayerPreferencesScreen : Screen {
                   title = {
                     Text(
                       text = stringResource(R.string.pref_player_remember_brightness),
+                    )
+                  },
+                  summary = {
+                    Text(
+                      text = stringResource(if (rememberBrightness) R.string.pref_player_remember_brightness_summary_on else R.string.pref_player_remember_brightness_summary_off),
                     )
                   },
                 )
@@ -102,7 +105,6 @@ object PlayerPreferencesScreen : Screen {
                         stringResource(R.string.pref_player_keep_screen_on_paused_summary_on)
                       else
                         stringResource(R.string.pref_player_keep_screen_on_paused_summary_off),
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   },
                 )
@@ -114,6 +116,11 @@ object PlayerPreferencesScreen : Screen {
                   title = {
                     Text(
                       text = stringResource(R.string.pref_player_display_reduce_player_animation),
+                    )
+                  },
+                  summary = {
+                    Text(
+                      text = stringResource(R.string.pref_player_reduce_animation_summary),
                     )
                   },
                 )
@@ -137,6 +144,11 @@ object PlayerPreferencesScreen : Screen {
                       text = stringResource(R.string.pref_player_save_position_on_quit),
                     )
                   },
+                  summary = {
+                    Text(
+                      text = stringResource(if (savePositionOnQuit) R.string.pref_player_save_position_summary_on else R.string.pref_player_save_position_summary_off),
+                    )
+                  },
                 )
 
                 val closeAfterEndOfVideo by preferences.closeAfterReachingEndOfVideo.collectAsState()
@@ -146,6 +158,11 @@ object PlayerPreferencesScreen : Screen {
                   title = {
                     Text(
                       text = stringResource(id = R.string.pref_player_close_after_eof),
+                    )
+                  },
+                  summary = {
+                    Text(
+                      text = stringResource(if (closeAfterEndOfVideo) R.string.pref_player_close_after_eof_summary_on else R.string.pref_player_close_after_eof_summary_off),
                     )
                   },
                 )
@@ -175,7 +192,6 @@ object PlayerPreferencesScreen : Screen {
                         stringResource(R.string.pref_autoplay_next_video_summary)
                       else
                         stringResource(R.string.pref_autoplay_next_video_summary_off),
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   },
                 )
@@ -195,7 +211,6 @@ object PlayerPreferencesScreen : Screen {
                         stringResource(R.string.pref_autoplay_summary)
                       else
                         stringResource(R.string.pref_autoplay_summary_off),
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   },
                 )
@@ -219,6 +234,11 @@ object PlayerPreferencesScreen : Screen {
                       text = stringResource(R.string.show_splash_ovals_on_double_tap_to_seek),
                     )
                   },
+                  summary = {
+                    Text(
+                      text = stringResource(R.string.pref_player_double_tap_ovals_summary),
+                    )
+                  },
                 )
 
                 val showSeekTimeWhileSeeking by preferences.showSeekTimeWhileSeeking.collectAsState()
@@ -230,6 +250,11 @@ object PlayerPreferencesScreen : Screen {
                       text = stringResource(R.string.show_time_on_double_tap_to_seek),
                     )
                   },
+                  summary = {
+                    Text(
+                      text = stringResource(R.string.pref_player_seek_time_summary),
+                    )
+                  },
                 )
 
                 val usePreciseSeeking by preferences.usePreciseSeeking.collectAsState()
@@ -239,6 +264,11 @@ object PlayerPreferencesScreen : Screen {
                   title = {
                     Text(
                       text = stringResource(R.string.pref_player_use_precise_seeking),
+                    )
+                  },
+                  summary = {
+                    Text(
+                      text = stringResource(if (usePreciseSeeking) R.string.pref_player_precise_seeking_summary_on else R.string.pref_player_precise_seeking_summary_off),
                     )
                   },
                 )
@@ -255,10 +285,7 @@ object PlayerPreferencesScreen : Screen {
                   valueRange = 5f..180f,
                   summary = {
                     Text(
-                      text = stringResource(R.string.pref_player_custom_skip_duration_summary) +
-                        " (" + pluralStringResource(R.plurals.seconds, customSkipDuration, customSkipDuration) + ")",
-                      style = MaterialTheme.typography.bodyMedium,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      text = pluralStringResource(R.plurals.pref_player_custom_skip_summary, customSkipDuration, customSkipDuration),
                     )
                   },
                   onSliderValueChange = { preferences.customSkipDuration.set(it.roundToInt()) },
@@ -308,6 +335,11 @@ object PlayerPreferencesScreen : Screen {
                         text = stringResource(R.string.swap_the_volume_and_brightness_slider),
                       )
                     },
+                    summary = {
+                      Text(
+                        text = stringResource(if (swapVolumeAndBrightness) R.string.pref_player_swap_sliders_summary_on else R.string.pref_player_swap_sliders_summary_off),
+                      )
+                    },
                   )
                 }
 
@@ -334,7 +366,6 @@ object PlayerPreferencesScreen : Screen {
                   summary = {
                     Text(
                       text = stringResource(R.string.pref_player_gestures_horizontal_swipe_to_seek_summary),
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   },
                 )
@@ -352,7 +383,7 @@ object PlayerPreferencesScreen : Screen {
                     },
                     valueRange = 0.020f..0.1f,
                     summary = {
-                      // Scale is x/100, matching the "Current: %1$d/100" string.
+                      // Scale is x/100, matching the "%1$d/100" string.
                       val sensitivityValue = (horizontalSwipeSensitivity * 1000).toInt()
                       Text(
                         text = stringResource(
@@ -366,8 +397,6 @@ object PlayerPreferencesScreen : Screen {
                             },
                           ),
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                       )
                     },
                     onSliderValueChange = { preferences.horizontalSwipeSensitivity.set(it.toFixed(3)) },
@@ -388,12 +417,10 @@ object PlayerPreferencesScreen : Screen {
                   summary = {
                     Text(
                       text = if (holdForMultipleSpeed == 0F) {
-                        stringResource(R.string.generic_disabled)
+                        stringResource(R.string.pref_player_hold_speed_off)
                       } else {
-                        stringResource(R.string.pref_player_speed_value, holdForMultipleSpeed)
+                        stringResource(R.string.pref_player_hold_speed_summary, holdForMultipleSpeed)
                       },
-                      style = MaterialTheme.typography.bodyMedium,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   },
                   onSliderValueChange = { preferences.holdForMultipleSpeed.set(it.toFixed(2)) },
@@ -412,7 +439,6 @@ object PlayerPreferencesScreen : Screen {
                   summary = {
                     Text(
                       text = stringResource(R.string.pref_dynamic_speed_overlay_summary),
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   },
                 )
@@ -439,7 +465,6 @@ object PlayerPreferencesScreen : Screen {
                   summary = {
                     Text(
                       text = stringResource(R.string.pref_auto_pip_summary),
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   },
                 )
