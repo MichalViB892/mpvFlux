@@ -36,7 +36,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
@@ -79,17 +79,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import app.marlboroadvance.mpvex.R
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -130,6 +133,7 @@ internal fun MediaInfoScreen(
 ) {
   val state by viewModel.state.collectAsState()
   val context = LocalContext.current
+  val resources = LocalResources.current
   val scope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
   val copyActions = remember(context) { CopyActions(context, scope, snackbarHostState) }
@@ -153,7 +157,7 @@ internal fun MediaInfoScreen(
       } else {
         R.string.media_info_share_failed_generic
       }
-    copyActions.showMessage(context.getString(message))
+    copyActions.showMessage(resources.getString(message))
   }
 
   Scaffold(
@@ -202,14 +206,14 @@ internal fun MediaInfoScreen(
                       copyActions.copy(
                         details.title,
                         details.summaryText,
-                        context.getString(R.string.media_info_copied_summary),
+                        resources.getString(R.string.media_info_copied_summary),
                       )
                     },
                     MenuEntry(stringResource(R.string.media_info_copy_report), Icons.Filled.ContentCopy) {
                       copyActions.copy(
                         details.title,
                         details.reportText,
-                        context.getString(R.string.media_info_copied_report),
+                        resources.getString(R.string.media_info_copied_report),
                       )
                     },
                   ),
@@ -342,6 +346,14 @@ private fun OverflowMenu(
 
 // ── Loading and error ──────────────────────────────────────────────────────
 
+// Placeholder sizes, approximating the loaded content.
+private val SkeletonChipWidth = 72.dp
+private val SkeletonChipHeight = 32.dp
+private val SkeletonSummaryHeight = 96.dp
+private val SkeletonTitleWidth = 120.dp
+private val SkeletonTitleHeight = 16.dp
+private val SkeletonRowHeight = 56.dp
+
 @Composable
 private fun MediaInfoLoading() {
   // One animation drives every block, so the shimmer sweeps in sync. It's only read while
@@ -360,9 +372,9 @@ private fun MediaInfoLoading() {
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
   ) {
     Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
-      repeat(4) { SkeletonBlock(Modifier.width(72.dp).height(32.dp), 16.dp, progress) }
+      repeat(4) { SkeletonBlock(Modifier.width(SkeletonChipWidth).height(SkeletonChipHeight), CircleShape, progress) }
     }
-    SkeletonBlock(Modifier.fillMaxWidth().height(96.dp), 28.dp, progress)
+    SkeletonBlock(Modifier.fillMaxWidth().height(SkeletonSummaryHeight), MaterialTheme.shapes.extraLarge, progress)
     repeat(2) { SkeletonSection(progress) }
   }
 }
@@ -370,18 +382,18 @@ private fun MediaInfoLoading() {
 @Composable
 private fun SkeletonSection(progress: State<Float>) {
   Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
-    SkeletonBlock(Modifier.width(120.dp).height(16.dp), 8.dp, progress)
-    repeat(3) { SkeletonBlock(Modifier.fillMaxWidth().height(56.dp), 20.dp, progress) }
+    SkeletonBlock(Modifier.width(SkeletonTitleWidth).height(SkeletonTitleHeight), MaterialTheme.shapes.small, progress)
+    repeat(3) { SkeletonBlock(Modifier.fillMaxWidth().height(SkeletonRowHeight), MaterialTheme.shapes.large, progress) }
   }
 }
 
 @Composable
-private fun SkeletonBlock(modifier: Modifier, radius: Dp, progress: State<Float>) {
+private fun SkeletonBlock(modifier: Modifier, shape: Shape, progress: State<Float>) {
   val base = MaterialTheme.colorScheme.surfaceContainerHigh
   val highlight = MaterialTheme.colorScheme.surfaceContainerHighest
   Box(
     modifier
-      .clip(RoundedCornerShape(radius))
+      .clip(shape)
       .drawBehind {
         val width = size.width
         val shift = (progress.value * 2f - 0.5f) * width
@@ -406,7 +418,7 @@ private fun MediaInfoError(message: String?, onRetry: () -> Unit) {
     Box(
       modifier =
         Modifier
-          .size(96.dp)
+          .size(ComponentSize.illustration)
           .clip(MaterialShapes.Cookie9Sided.toShape())
           .background(MaterialTheme.colorScheme.errorContainer),
       contentAlignment = Alignment.Center,
@@ -414,7 +426,7 @@ private fun MediaInfoError(message: String?, onRetry: () -> Unit) {
       Icon(
         Icons.Filled.ErrorOutline,
         contentDescription = null,
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(IconSize.hero),
         tint = MaterialTheme.colorScheme.onErrorContainer,
       )
     }

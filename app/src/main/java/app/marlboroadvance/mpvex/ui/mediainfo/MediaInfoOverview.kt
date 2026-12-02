@@ -37,7 +37,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.Description
@@ -66,15 +66,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
+import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.IconSize
 
-private val CardShape = RoundedCornerShape(28.dp)
+private val TwoPaneBreakpoint = 720.dp
 private const val COLLAPSED_TRACK_COUNT = 5
 
 @Composable
@@ -82,10 +83,10 @@ internal fun MediaInfoOverview(
   details: MediaInfoDetails,
   copyActions: CopyActions,
 ) {
-  val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp
+  val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + MaterialTheme.spacing.large
 
   BoxWithConstraints(Modifier.fillMaxSize()) {
-    if (maxWidth >= 720.dp) {
+    if (maxWidth >= TwoPaneBreakpoint) {
       // Landscape / tablet: badges and the phone card on the left, details on the right.
       Row(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -134,7 +135,6 @@ private fun LazyListScope.sectionItems(details: MediaInfoDetails, copyActions: C
         tracks = details.audioTracks,
         accent = MaterialTheme.colorScheme.tertiaryContainer,
         onAccent = MaterialTheme.colorScheme.onTertiaryContainer,
-        shapeFor = { MaterialShapes.Cookie7Sided.toShape() },
         copyActions = copyActions,
       )
     }
@@ -147,7 +147,6 @@ private fun LazyListScope.sectionItems(details: MediaInfoDetails, copyActions: C
         tracks = details.subtitleTracks,
         accent = MaterialTheme.colorScheme.primaryContainer,
         onAccent = MaterialTheme.colorScheme.onPrimaryContainer,
-        shapeFor = { MaterialShapes.Cookie4Sided.toShape() },
         copyActions = copyActions,
       )
     }
@@ -169,7 +168,7 @@ private fun BadgeRow(badges: List<InfoBadge>) {
   ) {
     badges.forEach { badge ->
       Surface(
-        shape = MaterialTheme.shapes.medium,
+        shape = CircleShape,
         color =
           if (badge.highlighted) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer,
         contentColor =
@@ -178,7 +177,7 @@ private fun BadgeRow(badges: List<InfoBadge>) {
         Text(
           text = badge.label,
           style = MaterialTheme.typography.labelLargeEmphasized,
-          modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = 6.dp),
+          modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.smaller),
         )
       }
     }
@@ -195,18 +194,18 @@ private fun DecoderCard(verdict: DecoderVerdict) {
 
   Card(
     modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.smaller),
-    shape = CardShape,
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    shape = MaterialTheme.shapes.extraLarge,
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
   ) {
-    Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(MaterialTheme.spacing.medium), verticalAlignment = Alignment.CenterVertically) {
       Box(
-        modifier = Modifier.size(52.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(accent),
+        modifier = Modifier.size(ComponentSize.containerLarge).clip(MaterialShapes.Cookie9Sided.toShape()).background(accent),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
           imageVector = if (hardware) Icons.Filled.Memory else Icons.Filled.BatteryAlert,
           contentDescription = null,
-          modifier = Modifier.size(24.dp),
+          modifier = Modifier.size(IconSize.medium),
           tint = onAccent,
         )
       }
@@ -217,7 +216,7 @@ private fun DecoderCard(verdict: DecoderVerdict) {
           style = MaterialTheme.typography.labelMedium,
           color = MaterialTheme.colorScheme.primary,
         )
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(MaterialTheme.spacing.extraSmall))
         Text(
           text =
             stringResource(if (hardware) R.string.media_info_hw_title else R.string.media_info_sw_title),
@@ -245,7 +244,6 @@ private fun DecoderCard(verdict: DecoderVerdict) {
 private fun SectionCard(
   title: String,
   icon: ImageVector,
-  shape: Shape,
   accent: Color,
   onAccent: Color,
   trailing: String? = null,
@@ -253,16 +251,16 @@ private fun SectionCard(
 ) {
   Card(
     modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.smaller),
-    shape = CardShape,
+    shape = MaterialTheme.shapes.large,
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
   ) {
     Column(Modifier.padding(MaterialTheme.spacing.medium)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-          modifier = Modifier.size(40.dp).clip(shape).background(accent),
+          modifier = Modifier.size(ComponentSize.container).clip(CircleShape).background(accent),
           contentAlignment = Alignment.Center,
         ) {
-          Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = onAccent)
+          Icon(icon, contentDescription = null, modifier = Modifier.size(IconSize.small), tint = onAccent)
         }
         Spacer(Modifier.width(MaterialTheme.spacing.small))
         Text(
@@ -278,7 +276,7 @@ private fun SectionCard(
           )
         }
       }
-      Spacer(Modifier.height(14.dp))
+      Spacer(Modifier.height(MaterialTheme.spacing.small))
       content()
     }
   }
@@ -290,7 +288,6 @@ private fun VideoSection(block: VideoBlock, copyActions: CopyActions) {
   SectionCard(
     title = block.title,
     icon = Icons.Filled.Movie,
-    shape = MaterialShapes.Sunny.toShape(),
     accent = MaterialTheme.colorScheme.secondaryContainer,
     onAccent = MaterialTheme.colorScheme.onSecondaryContainer,
   ) {
@@ -322,7 +319,7 @@ private fun ValueTile(field: InfoField, copyActions: CopyActions, modifier: Modi
     shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
   ) {
-    Column(Modifier.padding(horizontal = 14.dp, vertical = MaterialTheme.spacing.small)) {
+    Column(Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.small)) {
       Text(
         text = field.label,
         style = MaterialTheme.typography.labelMedium,
@@ -347,7 +344,6 @@ private fun TrackSection(
   tracks: List<TrackRow>,
   accent: Color,
   onAccent: Color,
-  shapeFor: @Composable () -> Shape,
   copyActions: CopyActions,
 ) {
   var expanded by rememberSaveable(title) { mutableStateOf(false) }
@@ -359,7 +355,6 @@ private fun TrackSection(
   SectionCard(
     title = title,
     icon = icon,
-    shape = shapeFor(),
     accent = accent,
     onAccent = onAccent,
     trailing = pluralStringResource(R.plurals.media_info_tracks, tracks.size, tracks.size),
@@ -399,11 +394,7 @@ private fun TrackSection(
 
 @Composable
 private fun TrackDivider() {
-  HorizontalDivider(
-    modifier = Modifier.padding(vertical = 2.dp),
-    thickness = 0.5.dp,
-    color = MaterialTheme.colorScheme.outlineVariant,
-  )
+  HorizontalDivider(modifier = Modifier.padding(vertical = MaterialTheme.spacing.extraSmall))
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -418,7 +409,7 @@ private fun TrackRowItem(track: TrackRow, copyActions: CopyActions) {
           onClick = {},
           onLongClick = { copyActions.copyValue(track.headline, track.copyText) },
         )
-        .padding(horizontal = MaterialTheme.spacing.extraSmall, vertical = 10.dp),
+        .padding(horizontal = MaterialTheme.spacing.extraSmall, vertical = MaterialTheme.spacing.small),
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Text(
@@ -429,7 +420,7 @@ private fun TrackRowItem(track: TrackRow, copyActions: CopyActions) {
         overflow = TextOverflow.Ellipsis,
       )
       track.tags.forEach { tag ->
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(MaterialTheme.spacing.smaller))
         TrackTagChip(tag)
       }
     }
@@ -475,11 +466,11 @@ private fun TrackTagChip(tag: TrackTag) {
           MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-  Surface(shape = MaterialTheme.shapes.small, color = container, contentColor = content) {
+  Surface(shape = MaterialTheme.shapes.extraSmall, color = container, contentColor = content) {
     Text(
       text = label,
       style = MaterialTheme.typography.labelSmall,
-      modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller, vertical = 3.dp),
+      modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller, vertical = MaterialTheme.spacing.extraSmall),
     )
   }
 }
@@ -490,7 +481,6 @@ private fun FileSection(fields: List<InfoField>, copyActions: CopyActions) {
   SectionCard(
     title = stringResource(R.string.media_info_section_file),
     icon = Icons.Filled.Description,
-    shape = MaterialShapes.Pentagon.toShape(),
     accent = MaterialTheme.colorScheme.surfaceContainerHighest,
     onAccent = MaterialTheme.colorScheme.onSurfaceVariant,
   ) {
@@ -506,7 +496,7 @@ private fun FileSection(fields: List<InfoField>, copyActions: CopyActions) {
               onClick = { copyActions.copyValue(field.label, field.value) },
               onLongClick = { copyActions.copyValue(field.label, field.value) },
             )
-            .padding(horizontal = MaterialTheme.spacing.extraSmall, vertical = 10.dp),
+            .padding(horizontal = MaterialTheme.spacing.extraSmall, vertical = MaterialTheme.spacing.small),
       ) {
         Text(
           text = field.label,

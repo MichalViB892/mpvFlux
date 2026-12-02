@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ExpandMore
@@ -60,7 +59,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.utils.readableContentWidth
 
@@ -95,7 +93,7 @@ internal fun MediaInfoReport(sections: List<ReportSection>, copyActions: CopyAct
     }
   val searching = trimmedQuery.isNotEmpty()
   val allExpanded = sections.isNotEmpty() && sections.all { it.name in expanded }
-  val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp
+  val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + MaterialTheme.spacing.large
 
   LazyColumn(
     modifier = Modifier.fillMaxSize().readableContentWidth(),
@@ -194,11 +192,11 @@ private fun ReportSectionCard(
 
   Card(
     modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
-    shape = RoundedCornerShape(24.dp),
+    shape = MaterialTheme.shapes.large,
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
   ) {
     Row(
-      modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 20.dp, vertical = MaterialTheme.spacing.medium),
+      modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.medium),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
@@ -228,11 +226,7 @@ private fun ReportSectionCard(
       Column(Modifier.padding(start = MaterialTheme.spacing.small, end = MaterialTheme.spacing.small, bottom = MaterialTheme.spacing.small)) {
         section.properties.forEachIndexed { index, field ->
           if (index > 0) {
-            HorizontalDivider(
-              modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller),
-              thickness = 0.5.dp,
-              color = MaterialTheme.colorScheme.outlineVariant,
-            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller))
           }
           ReportRow(field, copyActions)
         }
@@ -252,7 +246,7 @@ private fun ReportRow(field: InfoField, copyActions: CopyActions) {
           onClick = {},
           onLongClick = { copyActions.copyValue(field.label, field.value) },
         )
-        .padding(horizontal = MaterialTheme.spacing.smaller, vertical = 10.dp),
+        .padding(horizontal = MaterialTheme.spacing.smaller, vertical = MaterialTheme.spacing.small),
     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
   ) {
     Text(
