@@ -1,10 +1,9 @@
 package app.marlboroadvance.mpvex.ui.preferences
 
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,11 +43,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.ui.theme.Alpha
 import app.marlboroadvance.mpvex.ui.theme.ComponentSize
+import app.marlboroadvance.mpvex.ui.theme.Elevation
 import app.marlboroadvance.mpvex.ui.theme.IconSize
 import app.marlboroadvance.mpvex.ui.theme.Stroke
 import app.marlboroadvance.mpvex.ui.theme.spacing
@@ -224,12 +222,12 @@ data class ControlLayoutEditorScreen(
                                Icon(
                                    imageVector = Icons.Outlined.AddCircle,
                                    contentDescription = null,
-                                   modifier = Modifier.size(IconSize.hero).padding(bottom = MaterialTheme.spacing.small),
+                                   modifier = Modifier.padding(bottom = MaterialTheme.spacing.small).size(IconSize.hero),
                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                )
                                Text(
                                     text = stringResource(R.string.region_empty),
-                                    style = MaterialTheme.typography.titleMediumEmphasized,
+                                    style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                )
                                Text(
@@ -251,8 +249,8 @@ data class ControlLayoutEditorScreen(
                   ) { index ->
                       val button = selectedButtons[index]
                       ReorderableItem(reorderableState, key = button) { isDragging ->
-                         val elevation by animateFloatAsState(
-                             targetValue = if (isDragging) 12f else 0f,
+                         val elevation by animateDpAsState(
+                             targetValue = if (isDragging) Elevation.dragged else 0.dp,
                              animationSpec = spring(stiffness = Spring.StiffnessLow),
                              label = "drag_elevation"
                          )
@@ -271,15 +269,11 @@ data class ControlLayoutEditorScreen(
                                   onClick = { selectedButtons = selectedButtons - button },
                                   badgeIcon = Icons.Outlined.RemoveCircle,
                                   badgeColor = MaterialTheme.colorScheme.error,
-                                  elevation = elevation.dp,
+                                  elevation = elevation,
                               )
                          }
                       }
                   }
-              }
-
-              item(span = { GridItemSpan(maxLineSpan) }) {
-                  Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
               }
 
               item(span = { GridItemSpan(maxLineSpan) }) {
@@ -320,7 +314,6 @@ data class ControlLayoutEditorScreen(
               
               item(span = { GridItemSpan(maxLineSpan) }) {
                   IconsLegend()
-                  Spacer(Modifier.height(MaterialTheme.spacing.larger))
               }
           }
         }
@@ -331,10 +324,9 @@ data class ControlLayoutEditorScreen(
 @Composable
 private fun IconsLegend() {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.larger),
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.medium),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = preferenceCardColor()),
-        border = BorderStroke(Stroke.thin,MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
@@ -342,7 +334,7 @@ private fun IconsLegend() {
         ) {
             Text(
                 text = stringResource(R.string.icons_legend),
-                style = MaterialTheme.typography.titleLargeEmphasized,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
 
@@ -361,7 +353,7 @@ private fun IconsLegend() {
                         
                         Surface(
                             shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
                             modifier = Modifier.size(IconSize.extraLarge)
                         ) {
                             Icon(
@@ -374,7 +366,7 @@ private fun IconsLegend() {
                         
                         Text(
                             text = app.marlboroadvance.mpvex.preferences.getPlayerButtonLabel(button),
-                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }

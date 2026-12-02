@@ -42,6 +42,12 @@ object ComponentSize {
   val sideLabelBreakpoint = 600.dp
 }
 
+/** Shadow elevations. */
+object Elevation {
+  /** Lift of a tile while it is being dragged. */
+  val dragged = 12.dp
+}
+
 /** Border and outline widths. */
 object Stroke {
   val thin = 1.dp
