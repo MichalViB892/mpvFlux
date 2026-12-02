@@ -86,7 +86,7 @@ fun PlaybackSpeedSheet(
       modifier
         .verticalScroll(rememberScrollState())
         .padding(vertical = MaterialTheme.spacing.smaller),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)
     ) {
       
       // Slider and +/- Buttons
@@ -123,7 +123,7 @@ fun PlaybackSpeedSheet(
            onClick = { onSpeedChange((speed - 0.05f).coerceAtLeast(0.05f)) },
            modifier = Modifier.size(40.dp)
         ) {
-           Icon(Icons.Default.Remove, stringResource(R.string.cd_decrease_speed), modifier = Modifier.size(24.dp))
+           Icon(Icons.Default.Remove, stringResource(R.string.cd_decrease_speed), modifier = Modifier.size(MaterialTheme.spacing.large))
         }
 
           Slider(
@@ -141,7 +141,7 @@ fun PlaybackSpeedSheet(
            onClick = { onSpeedChange((speed + 0.05f).coerceAtMost(4.0f)) },
            modifier = Modifier.size(40.dp)
         ) {
-           Icon(Icons.Default.Add, stringResource(R.string.cd_increase_speed), modifier = Modifier.size(24.dp))
+           Icon(Icons.Default.Add, stringResource(R.string.cd_increase_speed), modifier = Modifier.size(MaterialTheme.spacing.large))
         }
       }
 
@@ -192,7 +192,7 @@ fun PlaybackSpeedSheet(
                         contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.smaller, vertical = 0.dp),
                         modifier = buttonModifier
                     ) {
-                       Icon(Icons.Default.Remove, null, modifier = Modifier.size(16.dp).padding(end = MaterialTheme.spacing.extraSmall))
+                       Icon(Icons.Default.Remove, null, modifier = Modifier.size(MaterialTheme.spacing.medium).padding(end = MaterialTheme.spacing.extraSmall))
                        Text(stringResource(R.string.remove))
                     }
                 }
@@ -202,7 +202,7 @@ fun PlaybackSpeedSheet(
                     contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.smaller, vertical = 0.dp),
                     modifier = buttonModifier
                 ) {
-                  Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp).padding(end = MaterialTheme.spacing.extraSmall))
+                  Icon(Icons.Default.Add, null, modifier = Modifier.size(MaterialTheme.spacing.medium).padding(end = MaterialTheme.spacing.extraSmall))
                   Text(stringResource(R.string.add))
                 }
             }
@@ -222,7 +222,7 @@ fun PlaybackSpeedSheet(
                     audioPreferences.audioPitchCorrection.set(newValue)
                     MPVLib.setPropertyBoolean("audio-pitch-correction", newValue)
                 }
-                .padding(horizontal = MaterialTheme.spacing.medium, vertical = 2.dp),
+                .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {

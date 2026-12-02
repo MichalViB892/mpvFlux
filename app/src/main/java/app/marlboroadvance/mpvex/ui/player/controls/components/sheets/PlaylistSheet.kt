@@ -11,6 +11,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import app.marlboroadvance.mpvex.ui.theme.Spacing
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,15 +36,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -90,54 +93,55 @@ import java.nio.charset.StandardCharsets
  * Every size, alpha and timing used by the playlist sheet, in one place.
  * Tweak a value here and the whole sheet follows.
  */
+private val Grid = Spacing()
+
 private object PlaylistDimens {
   // --- Sheet frame --------------------------------------------------------
   val SheetMaxWidth = 560.dp
   const val SheetMaxHeightFraction = 0.75f
   val SideSheetMaxWidth = 400.dp
   const val SideSheetWidthFraction = 0.45f
-  val SideSheetCorner = 24.dp
-  val SideSheetTopPadding = 8.dp
+  val SideSheetTopPadding = Grid.smaller
   const val SideSheetScrimAlpha = 0.4f
   const val SideSheetExitMillis = 200
 
   // --- Drag handle --------------------------------------------------------
-  val HandlePaddingTop = 8.dp
+  val HandlePaddingTop = Grid.smaller
   val HandlePaddingBottom = 2.dp
   val HandleWidth = 32.dp
   val HandleHeight = 4.dp
   const val HandleAlpha = 0.4f
 
   // --- Header -------------------------------------------------------------
-  val HeaderPaddingHorizontal = 16.dp
-  val HeaderPaddingTop = 4.dp
-  val HeaderGap = 8.dp
-  val CountPillPaddingHorizontal = 8.dp
+  val HeaderPaddingHorizontal = Grid.medium
+  val HeaderPaddingTop = Grid.extraSmall
+  val HeaderGap = Grid.smaller
+  val CountPillPaddingHorizontal = Grid.smaller
   val CountPillPaddingVertical = 1.dp
 
   // --- Filter row ---------------------------------------------------------
-  val FilterPaddingHorizontal = 12.dp
-  val FilterPaddingVertical = 6.dp
+  val FilterPaddingHorizontal = Grid.small
+  val FilterPaddingVertical = Grid.smaller
 
   // --- Now playing card ---------------------------------------------------
-  val CardPaddingHorizontal = 12.dp
+  val CardPaddingHorizontal = Grid.small
   val CardPaddingVertical = 2.dp
-  val CardContentPadding = 8.dp
-  val CardContentGap = 10.dp
+  val CardContentPadding = Grid.smaller
+  val CardContentGap = Grid.smaller
   val CardThumbnailWidth = 104.dp
   val TextGap = 2.dp
   const val CardDetailsAlpha = 0.75f
 
   // --- List ---------------------------------------------------------------
-  val ListPaddingHorizontal = 12.dp
+  val ListPaddingHorizontal = Grid.small
   val ListPaddingTop = 2.dp
-  val ListPaddingBottom = 12.dp
+  val ListPaddingBottom = Grid.small
   val ListItemSpacing = 2.dp
 
   // --- Episode row --------------------------------------------------------
-  val RowPaddingHorizontal = 4.dp
-  val RowPaddingVertical = 4.dp
-  val RowContentGap = 10.dp
+  val RowPaddingHorizontal = Grid.extraSmall
+  val RowPaddingVertical = Grid.extraSmall
+  val RowContentGap = Grid.smaller
   val RowThumbnailWidth = 96.dp
   val RowStatusIconSize = 18.dp
   val RowLoadingSize = 20.dp
@@ -146,12 +150,12 @@ private object PlaylistDimens {
   const val ThumbnailAspectRatio = 16f / 9f
   val ThumbnailPlaceholderIconSize = 20.dp
   const val ThumbnailDimmedAlpha = 0.6f
-  val DurationPillInset = 4.dp
+  val DurationPillInset = Grid.extraSmall
   val DurationPillLift = 12.dp
   val DurationPillPaddingHorizontal = 5.dp
   val DurationPillPaddingVertical = 1.dp
   const val DurationPillAlpha = 0.72f
-  val ProgressInset = 4.dp
+  val ProgressInset = Grid.extraSmall
   val ProgressHeight = 3.dp
   const val ProgressTrackAlpha = 0.4f
   const val ProgressPercentMax = 100f
@@ -161,8 +165,8 @@ private object PlaylistDimens {
   val ThumbnailRequestHeight = 90.dp
 
   // --- Empty state --------------------------------------------------------
-  val EmptyPaddingVertical = 28.dp
-  val EmptyPaddingHorizontal = 20.dp
+  val EmptyPaddingVertical = Grid.large
+  val EmptyPaddingHorizontal = Grid.medium
 }
 
 // ---------------------------------------------------------------------------
@@ -282,21 +286,31 @@ private fun PlaylistContent(
   Column(modifier = modifier.fillMaxWidth()) {
     PlaylistHeader(count = playlist.size)
 
-    SingleChoiceSegmentedButtonRow(
+    Row(
       modifier = Modifier
         .fillMaxWidth()
         .padding(
           horizontal = PlaylistDimens.FilterPaddingHorizontal,
           vertical = PlaylistDimens.FilterPaddingVertical,
         ),
+      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
     ) {
-      PlaylistFilter.entries.forEachIndexed { i, option ->
-        SegmentedButton(
-          selected = filter == option,
-          onClick = { filter = option },
-          shape = SegmentedButtonDefaults.itemShape(index = i, count = PlaylistFilter.entries.size),
-          label = { Text(stringResource(option.labelRes), maxLines = 1) },
-        )
+      PlaylistFilter.entries.forEach { option ->
+        ToggleButton(
+          checked = filter == option,
+          onCheckedChange = { filter = option },
+          shapes = ToggleButtonShapes(
+            shape = MaterialTheme.shapes.large,
+            pressedShape = MaterialTheme.shapes.medium,
+            checkedShape = CircleShape,
+          ),
+          colors = ToggleButtonDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+          ),
+          modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
+        ) {
+          Text(stringResource(option.labelRes), maxLines = 1)
+        }
       }
     }
 
@@ -673,9 +687,9 @@ private fun PlaylistSideSheet(
           indication = null,
           onClick = {},
         ),
-      shape = RoundedCornerShape(
-        topStart = PlaylistDimens.SideSheetCorner,
-        bottomStart = PlaylistDimens.SideSheetCorner,
+      shape = MaterialTheme.shapes.extraLarge.copy(
+        topEnd = CornerSize(0.dp),
+        bottomEnd = CornerSize(0.dp),
       ),
       color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {

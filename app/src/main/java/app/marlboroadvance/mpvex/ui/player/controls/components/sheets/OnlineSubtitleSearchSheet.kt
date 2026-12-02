@@ -2,10 +2,12 @@ package app.marlboroadvance.mpvex.ui.player.controls.components.sheets
 
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -165,7 +167,7 @@ fun OnlineSubtitleSearchSheet(
                 }
               }
               if (isSearching || isDownloading || isSearchingMedia) {
-                LoadingIndicator(modifier = Modifier.size(24.dp))
+                LoadingIndicator(modifier = Modifier.size(MaterialTheme.spacing.large))
                 Spacer(Modifier.width(MaterialTheme.spacing.smaller))
               }
 
@@ -216,7 +218,7 @@ fun OnlineSubtitleSearchSheet(
               .fillMaxWidth()
               .padding(horizontal = MaterialTheme.spacing.medium)
               .heightIn(max = 200.dp),
-            shape = RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp),
+            shape = MaterialTheme.shapes.medium.copy(topStart = CornerSize(0.dp), topEnd = CornerSize(0.dp)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
           ) {
             androidx.compose.foundation.lazy.LazyColumn {
@@ -266,7 +268,7 @@ fun OnlineSubtitleSearchSheet(
             WyzieSubtitleRow(
                 subtitle = item.subtitle,
                 onDownload = { onDownloadOnline(item.subtitle) },
-                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = 2.dp)
+                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.extraSmall)
             )
         }
         is OnlineSubtitleItem.Header -> {
@@ -333,9 +335,9 @@ fun WyzieSubtitleRow(
                             imageVector = Icons.Default.Verified,
                             contentDescription = stringResource(R.string.verified_sync),
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(MaterialTheme.spacing.medium)
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(MaterialTheme.spacing.smaller))
                     }
                     Text(
                         text = subtitle.displayName,
@@ -450,9 +452,11 @@ fun SeriesDetailsSection(
                       shape = MaterialTheme.shapes.medium,
                       containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                   ) {
-                      tvShow.seasons.forEach { season ->
-                          DropdownMenuItem(
-                              text = { 
+                      tvShow.seasons.forEachIndexed { index, season ->
+                          SelectableDropdownMenuItem(
+                              selected = selectedSeason?.season_number == season.season_number,
+                              shapes = MenuDefaults.itemShape(index, tvShow.seasons.size),
+                              text = {
                                 Text(
                                   "Season ${season.season_number}",
                                   style = MaterialTheme.typography.bodyLarge
@@ -482,7 +486,7 @@ fun SeriesDetailsSection(
                             modifier = Modifier.size(20.dp),
                             color = MaterialTheme.colorScheme.primary
                           )
-                          Spacer(Modifier.width(6.dp))
+                          Spacer(Modifier.width(MaterialTheme.spacing.smaller))
                       }
                       Text(
                           text = selectedEpisode?.let { "E${it.episode_number}" } ?: stringResource(R.string.episode_short),
@@ -498,9 +502,11 @@ fun SeriesDetailsSection(
                       shape = MaterialTheme.shapes.medium,
                       containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                   ) {
-                      episodes.forEach { episode ->
-                          DropdownMenuItem(
-                              text = { 
+                      episodes.forEachIndexed { index, episode ->
+                          SelectableDropdownMenuItem(
+                              selected = selectedEpisode?.episode_number == episode.episode_number,
+                              shapes = MenuDefaults.itemShape(index, episodes.size),
+                              text = {
                                 Column(modifier = Modifier.padding(vertical = MaterialTheme.spacing.extraSmall)) {
                                   Text(
                                     "Ep ${episode.episode_number}", 
@@ -528,9 +534,9 @@ fun SeriesDetailsSection(
 
                 IconButton(
                     onClick = onClose,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(MaterialTheme.spacing.large)
                 ) {
-                    Icon(Icons.Default.Close, stringResource(R.string.close), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Close, stringResource(R.string.close), modifier = Modifier.size(MaterialTheme.spacing.medium))
                 }
             }
         }

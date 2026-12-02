@@ -132,7 +132,14 @@ private fun AudioTracksSheetContent(
           FilledTonalIconButton(
             onClick  = { isChannelSelectionMode = false },
             shapes   = IconButtonDefaults.shapes(),
-            colors   = glassIconButtonColors(hideBackground = false),
+            colors   = if (LocalSheetAmoled.current) {
+              IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor   = MaterialTheme.colorScheme.onSurface,
+              )
+            } else {
+              glassIconButtonColors(hideBackground = false)
+            },
             modifier = Modifier.size(SheetDimens.ActionButtonSize),
           ) {
             Icon(

@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -254,6 +256,12 @@ private fun FrameNavigationCard(
     targetValue = seekbarProgress,
     label = "seekbar",
   )
+  val sliderState = remember { SliderState(value = 0f, trackRange = 0f..1f) }
+  val currentAnimatedProgress by rememberUpdatedState(animatedProgress)
+  LaunchedEffect(Unit) {
+    snapshotFlow { currentAnimatedProgress.coerceIn(0f, 1f) }
+      .collect { if (sliderState.value != it) sliderState.value = it }
+  }
 
   Card(
     modifier =
@@ -279,7 +287,7 @@ private fun FrameNavigationCard(
         modifier = Modifier.fillMaxWidth(),
       ) {
         Slider(
-          value = animatedProgress.coerceIn(0f, 1f),
+          state = sliderState,
           onValueChange = { newValue ->
             if (!isSeeking) isSeeking = true
             userSliderPosition = newValue.coerceIn(0f, 1f)
@@ -484,7 +492,7 @@ private fun ControlButtons(
       Icon(
         Icons.Default.FastRewind,
         contentDescription = null,
-        modifier = Modifier.size(32.dp),
+        modifier = Modifier.size(MaterialTheme.spacing.larger),
       )
     }
 
@@ -498,7 +506,7 @@ private fun ControlButtons(
       Icon(
         if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
         contentDescription = null,
-        modifier = Modifier.size(32.dp),
+        modifier = Modifier.size(MaterialTheme.spacing.larger),
       )
     }
 
@@ -512,7 +520,7 @@ private fun ControlButtons(
       Icon(
         Icons.Default.FastForward,
         contentDescription = null,
-        modifier = Modifier.size(32.dp),
+        modifier = Modifier.size(MaterialTheme.spacing.larger),
       )
     }
 
@@ -525,14 +533,14 @@ private fun ControlButtons(
     ) {
       if (isSnapshotLoading) {
         LoadingIndicator(
-          modifier = Modifier.size(32.dp),
+          modifier = Modifier.size(MaterialTheme.spacing.larger),
           color = MaterialTheme.colorScheme.onPrimary,
         )
       } else {
         Icon(
           Icons.Default.CameraAlt,
           contentDescription = null,
-          modifier = Modifier.size(32.dp),
+          modifier = Modifier.size(MaterialTheme.spacing.larger),
         )
       }
     }
@@ -557,7 +565,7 @@ private fun FrameNavigationCardTitle(
       Icon(
         Icons.Default.Close,
         stringResource(R.string.close),
-        modifier = Modifier.size(32.dp),
+        modifier = Modifier.size(MaterialTheme.spacing.larger),
       )
     }
   }

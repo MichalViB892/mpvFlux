@@ -10,7 +10,8 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.SubtitlesOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -150,15 +151,18 @@ fun SubtitlesSheet(
             metadata = metadata,
             trailingContent = if (track.external == true) {
               {
-                IconButton(
+                FilledTonalIconButton(
                   onClick = { onRemoveSubtitle(track.id) },
-                  modifier = Modifier.size(SheetDimens.TrailingActionSize)
+                  modifier = Modifier.size(SheetDimens.TrailingActionSize),
+                  colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                  ),
                 ) {
                   Icon(
                     Icons.Default.Delete,
                     contentDescription = stringResource(R.string.cd_remove_subtitle),
                     modifier = Modifier.size(SheetDimens.TrailingIconSize),
-                    tint = MaterialTheme.colorScheme.error.copy(alpha = SheetDimens.TrailingIconAlpha)
                   )
                 }
               }
