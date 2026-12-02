@@ -9,7 +9,12 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.heightIn
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.sheetTonalButtonColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +38,7 @@ import me.zhanghai.compose.preference.ProvidePreferenceLocals
 import org.koin.compose.koinInject
 
 @Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun VideoSettingsFiltersCard(modifier: Modifier = Modifier) {
   val decoderPreferences = koinInject<DecoderPreferences>()
   var isExpanded by remember { mutableStateOf(true) }
@@ -53,7 +59,10 @@ fun VideoSettingsFiltersCard(modifier: Modifier = Modifier) {
   ) {
     ProvidePreferenceLocals {
       Column {
-        TextButton(
+        FilledTonalButton(
+          modifier = Modifier.heightIn(min = SheetDimens.MinTouchTarget),
+          shapes = ButtonDefaults.shapes(),
+          colors = sheetTonalButtonColors(),
           onClick = {
             VideoFilters.entries.forEach {
               MPVLib.setPropertyInt(it.mpvProperty, it.preference(decoderPreferences).deleteAndGet())

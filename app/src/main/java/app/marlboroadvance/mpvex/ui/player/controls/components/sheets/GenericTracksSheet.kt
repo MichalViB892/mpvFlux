@@ -172,6 +172,20 @@ internal object SheetDimens {
   val AddButtonIconSize = 18.dp
 
   // --- Trailing action inside a row (e.g. remove subtitle) ----------------
+  // --- Settings panels (delay, subtitle, video) ---------------------------
+  val PanelHeaderIconSize = 24.dp
+  val PanelSectionIconSize = 18.dp
+  val PanelRowPaddingVertical = 14.dp
+  val PanelToggleIconSize = 32.dp
+  val PanelCardsEndInset = 32.dp
+  val PanelPreferenceIconWidth = 64.dp
+  val ZeroMarkWidth = 2.dp
+  val ZeroMarkHeight = 10.dp
+  val PreviewMinHeight = 88.dp
+  val PreviewTextPaddingHorizontal = 6.dp
+  val PreviewTextPaddingVertical = 2.dp
+  const val PreviewScrimAlpha = 0.85f
+
   val TrailingActionSize = MinTouchTarget
   val TrailingIconSize = 20.dp
 }
@@ -213,6 +227,28 @@ internal val LocalOverlayDismiss = staticCompositionLocalOf<() -> Unit> { {} }
 
 /** True when the hosting sheet is drawn on pure black (AMOLED mode). */
 internal val LocalSheetAmoled = staticCompositionLocalOf { false }
+
+/** Tonal fill for rows, sections and buttons that sit on the sheet: steps off black / grey. */
+@Composable
+internal fun sheetTonalContainerColor(): Color =
+  if (LocalSheetAmoled.current) {
+    MaterialTheme.colorScheme.surfaceContainerHigh
+  } else {
+    MaterialTheme.colorScheme.surfaceContainerHighest
+  }
+
+/** Tonal button colors shared by every sheet and panel button. */
+@Composable
+internal fun sheetTonalButtonColors() = ButtonDefaults.filledTonalButtonColors(
+  containerColor = sheetTonalContainerColor(),
+  contentColor   = MaterialTheme.colorScheme.onSurface,
+)
+
+@Composable
+internal fun sheetTonalIconButtonColors() = IconButtonDefaults.filledTonalIconButtonColors(
+  containerColor = sheetTonalContainerColor(),
+  contentColor   = MaterialTheme.colorScheme.onSurface,
+)
 
 /** Plain holder (not snapshot state) recording the orientation the overlay opened in. */
 private class OrientationTracker(val opened: Boolean) {
@@ -814,15 +850,28 @@ fun TrackActionsRow(
 ) {
   if (leadingActions.isEmpty() && trailingActions.isEmpty()) return
 
-  // One evenly-spaced row of equal-weight tonal buttons (no uneven wrapping).
-  Row(
-    modifier              = modifier
+  // Up to two actions fit on one row; three or more use a 2-column grid so each
+  // button keeps enough width for its icon and full label.
+  val actions = leadingActions + trailingActions
+  val columns = if (actions.size <= 2) actions.size else 2
+
+  Column(
+    modifier            = modifier
       .fillMaxWidth()
       .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
-    horizontalArrangement = Arrangement.spacedBy(SheetDimens.ActionGroupGap),
-    verticalAlignment     = Alignment.CenterVertically,
+    verticalArrangement = Arrangement.spacedBy(SheetDimens.ActionGroupGap),
   ) {
-    (leadingActions + trailingActions).forEach { ActionChip(it, Modifier.weight(1f)) }
+    actions.chunked(columns).forEach { rowActions ->
+      Row(
+        modifier              = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(SheetDimens.ActionGroupGap),
+        verticalAlignment     = Alignment.CenterVertically,
+      ) {
+        rowActions.forEach { ActionChip(it, Modifier.weight(1f)) }
+        // Keep the last row's buttons the same width as the rest.
+        repeat(columns - rowActions.size) { Spacer(Modifier.weight(1f)) }
+      }
+    }
   }
 }
 
@@ -838,14 +887,7 @@ private fun ActionChip(action: TrackAction, modifier: Modifier = Modifier) {
     modifier = modifier.heightIn(min = SheetDimens.MinTouchTarget),
     // Expressive press morph (rounded square -> rounder) on the pressed state.
     shapes = ButtonDefaults.shapes(),
-    colors = ButtonDefaults.filledTonalButtonColors(
-      containerColor = if (LocalSheetAmoled.current) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-      } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest
-      },
-      contentColor = MaterialTheme.colorScheme.onSurface,
-    ),
+    colors = sheetTonalButtonColors(),
     contentPadding = PaddingValues(
       horizontal = MaterialTheme.spacing.small,
       vertical   = MaterialTheme.spacing.smaller,

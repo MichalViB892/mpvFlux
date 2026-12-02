@@ -17,7 +17,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.heightIn
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.sheetTonalButtonColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +48,7 @@ import me.zhanghai.compose.preference.ProvidePreferenceLocals
 import org.koin.compose.koinInject
 
 @Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun VideoSettingsDebandCard(modifier: Modifier = Modifier) {
   val decoderPreferences = koinInject<DecoderPreferences>()
   val deband by decoderPreferences.debanding.collectAsState()
@@ -101,7 +107,10 @@ fun VideoSettingsDebandCard(modifier: Modifier = Modifier) {
           Text(stringResource(deband.titleRes))
 
           Spacer(Modifier.weight(1f))
-          TextButton(
+          FilledTonalButton(
+            modifier = Modifier.heightIn(min = SheetDimens.MinTouchTarget),
+            shapes = ButtonDefaults.shapes(),
+            colors = sheetTonalButtonColors(),
             onClick = {
               decoderPreferences.debanding.set(Debanding.None)
               MPVLib.setOptionString("deband", "no")

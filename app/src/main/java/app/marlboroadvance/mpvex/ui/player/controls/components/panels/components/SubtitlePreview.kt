@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
 import androidx.compose.ui.unit.sp
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.SubtitlesPreferences
@@ -98,8 +99,8 @@ fun SubtitlePreview(modifier: Modifier = Modifier) {
         .fillMaxWidth()
         .padding(horizontal = MaterialTheme.spacing.small)
         .clip(MaterialTheme.shapes.largeIncreased)
-        .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.85f))
-        .heightIn(min = 88.dp)
+        .background(MaterialTheme.colorScheme.scrim.copy(alpha = SheetDimens.PreviewScrimAlpha))
+        .heightIn(min = SheetDimens.PreviewMinHeight)
         .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.medium),
     contentAlignment = Alignment.Center,
   ) {
@@ -107,7 +108,10 @@ fun SubtitlePreview(modifier: Modifier = Modifier) {
       Text(
         text = sample,
         style = baseStyle.copy(color = Color(textColor)),
-        modifier = Modifier.background(Color(backgroundColor)).padding(horizontal = 6.dp, vertical = 2.dp),
+        modifier = Modifier.background(Color(backgroundColor)).padding(
+          horizontal = SheetDimens.PreviewTextPaddingHorizontal,
+          vertical = SheetDimens.PreviewTextPaddingVertical,
+        ),
       )
     } else {
       if (outlinePx > 0f) {

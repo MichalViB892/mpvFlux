@@ -48,9 +48,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.sheetTonalButtonColors
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -140,6 +144,7 @@ private fun SubtitleDelayCardContent(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Suppress("LambdaParameterInRestartableEffect")
 @Composable
 fun DelayCardContent(
@@ -218,9 +223,9 @@ fun DelayCardContent(
           Box(
             modifier =
               Modifier
-                .width(2.dp)
-                .height(10.dp)
-                .background(MaterialTheme.colorScheme.onSurface, RoundedCornerShape(1.dp)),
+                .width(SheetDimens.ZeroMarkWidth)
+                .height(SheetDimens.ZeroMarkHeight)
+                .background(MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.extraSmall),
           )
         }
         Row(
@@ -234,7 +239,9 @@ fun DelayCardContent(
                 onDelayChange(((delay + step) * 1000).roundToInt() / 1000f)
               },
               enabled = !isMeasuring,
-              modifier = Modifier.weight(1f),
+              modifier = Modifier.weight(1f).heightIn(min = SheetDimens.MinTouchTarget),
+              shapes = ButtonDefaults.shapes(),
+              colors = sheetTonalButtonColors(),
               contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.extraSmall),
             ) {
               Text("%+.2f".format(step), maxLines = 1)
@@ -262,7 +269,9 @@ fun DelayCardContent(
           onClick = {
             isDirectionPositive = if (isDirectionPositive == null) delayType == DelayType.Audio else null
           },
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).heightIn(min = SheetDimens.MinTouchTarget),
+          shapes = ButtonDefaults.shapes(),
+          colors = sheetTonalButtonColors(),
           enabled = isDirectionPositive != (delayType == DelayType.Audio),
         ) {
           Text(
@@ -279,7 +288,9 @@ fun DelayCardContent(
           onClick = {
             isDirectionPositive = if (isDirectionPositive == null) delayType != DelayType.Audio else null
           },
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).heightIn(min = SheetDimens.MinTouchTarget),
+          shapes = ButtonDefaults.shapes(),
+          colors = sheetTonalButtonColors(),
           enabled = isDirectionPositive != (delayType == DelayType.Subtitle),
         ) {
           Text(
@@ -301,17 +312,20 @@ fun DelayCardContent(
     ) {
       Button(
         onClick = onApply,
-        modifier = Modifier.weight(1.5f),
+        modifier = Modifier.weight(1.5f).heightIn(min = SheetDimens.MinTouchTarget),
+        shapes = ButtonDefaults.shapes(),
         enabled = !isMeasuring,
       ) {
         Text(stringResource(R.string.player_sheets_delay_set_as_default))
       }
       FilledTonalButton(
         onClick = onReset,
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.weight(1f).heightIn(min = SheetDimens.MinTouchTarget),
+        shapes = ButtonDefaults.shapes(),
+        colors = sheetTonalButtonColors(),
         enabled = !isMeasuring,
       ) {
-        Icon(Icons.Default.Refresh, null, modifier = Modifier.size(18.dp))
+        Icon(Icons.Default.Refresh, null, modifier = Modifier.size(SheetDimens.ActionIconSize))
         Spacer(Modifier.width(MaterialTheme.spacing.smaller))
         Text(stringResource(R.string.generic_reset))
       }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -15,7 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.sheetTonalContainerColor
 import app.marlboroadvance.mpvex.ui.theme.spacing
 
 /**
@@ -49,7 +49,7 @@ fun PanelSection(
             contentDescription = null,
             modifier = Modifier
               .padding(end = MaterialTheme.spacing.smaller)
-              .size(18.dp),
+              .size(SheetDimens.PanelSectionIconSize),
             tint = MaterialTheme.colorScheme.primary,
           )
         }
@@ -61,8 +61,8 @@ fun PanelSection(
       }
     }
     Surface(
-      shape = RoundedCornerShape(24.dp),
-      color = MaterialTheme.colorScheme.surfaceContainerHigh,
+      shape = MaterialTheme.shapes.extraLarge,
+      color = sheetTonalContainerColor(),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Column(content = content)

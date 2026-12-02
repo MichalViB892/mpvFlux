@@ -32,7 +32,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.heightIn
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.sheetTonalButtonColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,6 +71,7 @@ import me.zhanghai.compose.preference.preferenceTheme
 import org.koin.compose.koinInject
 
 @Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
   val context = LocalContext.current
   val preferences = koinInject<SubtitlesPreferences>()
@@ -107,7 +113,7 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
           Icon(
             Icons.Default.FormatBold,
             null,
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(SheetDimens.PanelToggleIconSize),
           )
         }
         IconToggleButton(
@@ -121,7 +127,7 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
           Icon(
             Icons.Default.FormatItalic,
             null,
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(SheetDimens.PanelToggleIconSize),
           )
         }
         SubtitleJustification.entries.minus(SubtitleJustification.Auto).forEach { justification ->
@@ -142,8 +148,11 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
           }
         }
         Spacer(Modifier.weight(1f))
-        TextButton(
+        FilledTonalButton(
           onClick = { resetTypography(preferences) },
+          modifier = Modifier.heightIn(min = SheetDimens.MinTouchTarget),
+          shapes = ButtonDefaults.shapes(),
+          colors = sheetTonalButtonColors(),
         ) {
           Row(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
@@ -174,7 +183,7 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
           modifier = Modifier
             .fillMaxWidth()
             .clickable { dropdownExpanded = true }
-            .padding(horizontal = MaterialTheme.spacing.medium, vertical = 14.dp),
+            .padding(horizontal = MaterialTheme.spacing.medium, vertical = SheetDimens.PanelRowPaddingVertical),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Icon(
@@ -182,7 +191,7 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
             contentDescription = null,
             modifier = Modifier
               .padding(end = MaterialTheme.spacing.medium)
-              .size(24.dp),
+              .size(SheetDimens.PanelHeaderIconSize),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Column(modifier = Modifier.weight(1f)) {
@@ -242,7 +251,7 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
         Icon(Icons.Default.FormatSize, null)
       }
       ProvidePreferenceLocals(
-        theme = preferenceTheme(iconContainerMinWidth = 64.dp),
+        theme = preferenceTheme(iconContainerMinWidth = SheetDimens.PanelPreferenceIconWidth),
       ) {
         val borderStyleNames = SubtitlesBorderStyle.entries.associateWith { stringResource(it.titleRes) }
         ListPreference(

@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.player.controls.components.panels
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,17 +14,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetTitleText
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.sheetTonalIconButtonColors
 import app.marlboroadvance.mpvex.ui.theme.spacing
 
 /**
@@ -41,6 +44,7 @@ import app.marlboroadvance.mpvex.ui.theme.spacing
  * (e.g. a live preview)
  * @param content The scrollable content of the panel
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OverlayPanelContent(
   title: String,
@@ -57,32 +61,39 @@ fun OverlayPanelContent(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = MaterialTheme.spacing.small),
+        .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
+      horizontalArrangement = Arrangement.spacedBy(SheetDimens.HeaderBackGap),
     ) {
       if (onBack != null) {
-        IconButton(onClick = onBack) {
+        FilledTonalIconButton(
+          onClick = onBack,
+          shapes = IconButtonDefaults.shapes(),
+          colors = sheetTonalIconButtonColors(),
+          modifier = Modifier.size(SheetDimens.ActionButtonSize),
+        ) {
           Icon(
             Icons.AutoMirrored.Default.ArrowBack,
             stringResource(R.string.back),
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(SheetDimens.PanelHeaderIconSize),
           )
         }
       }
-      Text(
+      // Same title style as the track sheets' SheetHeader.
+      SheetTitleText(
         text = title,
-        style = MaterialTheme.typography.titleMedium,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-          .weight(1f)
-          .padding(start = if (onBack != null) 0.dp else MaterialTheme.spacing.smaller),
+        modifier = Modifier.weight(1f),
       )
       if (onBack == null) {
-        IconButton(onClick = onClose) {
+        FilledTonalIconButton(
+          onClick = onClose,
+          shapes = IconButtonDefaults.shapes(),
+          colors = sheetTonalIconButtonColors(),
+          modifier = Modifier.size(SheetDimens.ActionButtonSize),
+        ) {
           Icon(
             Icons.Default.Close,
             stringResource(R.string.close),
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(SheetDimens.PanelHeaderIconSize),
           )
         }
       }

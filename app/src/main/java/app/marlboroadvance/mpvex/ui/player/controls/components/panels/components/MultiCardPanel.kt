@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.player.controls.CARDS_MAX_WIDTH
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
 import app.marlboroadvance.mpvex.ui.theme.spacing
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
@@ -102,7 +103,7 @@ fun MultiCardPanel(
           Modifier
             .constrainAs(settingsCards) {
               top.linkTo(parent.top)
-              end.linkTo(parent.end, 32.dp)
+              end.linkTo(parent.end, SheetDimens.PanelCardsEndInset)
             }
             .verticalScroll(rememberScrollState()),
       ) {

@@ -15,7 +15,12 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.heightIn
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.sheetTonalButtonColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,10 +38,11 @@ import app.marlboroadvance.mpvex.ui.player.controls.components.panels.components
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import `is`.xyz.mpv.MPVLib
 import me.zhanghai.compose.preference.ProvidePreferenceLocals
-import me.zhanghai.compose.preference.SwitchPreference
+import app.marlboroadvance.mpvex.ui.preferences.components.SwitchPreference
 import org.koin.compose.koinInject
 
 @Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun SubtitlesMiscellaneousCard(modifier: Modifier = Modifier) {
   val preferences = koinInject<SubtitlesPreferences>()
   PanelSection(
@@ -122,7 +128,10 @@ fun SubtitlesMiscellaneousCard(modifier: Modifier = Modifier) {
               .padding(end = MaterialTheme.spacing.medium, bottom = MaterialTheme.spacing.medium),
           horizontalArrangement = Arrangement.End,
         ) {
-          TextButton(
+          FilledTonalButton(
+            modifier = Modifier.heightIn(min = SheetDimens.MinTouchTarget),
+            shapes = ButtonDefaults.shapes(),
+            colors = sheetTonalButtonColors(),
             onClick = {
               preferences.subPos.deleteAndGet().let {
                 MPVLib.setPropertyInt("sub-pos", it)

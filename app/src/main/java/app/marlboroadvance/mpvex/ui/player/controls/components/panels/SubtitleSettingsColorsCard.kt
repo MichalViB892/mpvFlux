@@ -44,16 +44,19 @@ import app.marlboroadvance.mpvex.preferences.preference.deleteAndGet
 import app.marlboroadvance.mpvex.presentation.components.TintedSliderItem
 import app.marlboroadvance.mpvex.ui.player.controls.components.panels.components.PanelSection
 import app.marlboroadvance.mpvex.ui.theme.spacing
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SheetDimens
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.sheetTonalButtonColors
+import app.marlboroadvance.mpvex.ui.preferences.components.PreferenceChoice
 import `is`.xyz.mpv.MPVLib
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SubtitleSettingsColorsCard(modifier: Modifier = Modifier) {
   val preferences = koinInject<SubtitlesPreferences>()
@@ -68,38 +71,35 @@ fun SubtitleSettingsColorsCard(modifier: Modifier = Modifier) {
       LaunchedEffect(currentColorType) {
         currentColor = getCurrentMPVColor(currentColorType)
       }
+      PreferenceChoice(
+        options = SubColorType.entries,
+        selected = currentColorType,
+        onSelect = { currentColorType = it },
+        label = { stringResource(it.titleRes) },
+      )
       Row(
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
-        verticalAlignment = Alignment.CenterVertically,
         modifier =
           Modifier
             .fillMaxWidth()
-            .padding(horizontal = MaterialTheme.spacing.small),
+            .padding(horizontal = MaterialTheme.spacing.medium),
+        horizontalArrangement = Arrangement.End,
       ) {
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.weight(1f)) {
-          SubColorType.entries.forEachIndexed { index, type ->
-            SegmentedButton(
-              selected = currentColorType == type,
-              onClick = { currentColorType = type },
-              shape = SegmentedButtonDefaults.itemShape(index = index, count = SubColorType.entries.size),
-              icon = {},
-              label = {
-                Text(
-                  stringResource(type.titleRes),
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-              },
-            )
-          }
-        }
-        IconButton(
+        FilledTonalButton(
           onClick = {
             resetColors(preferences, currentColorType)
             currentColor = getCurrentMPVColor(currentColorType)
           },
+          modifier = Modifier.heightIn(min = SheetDimens.MinTouchTarget),
+          shapes = ButtonDefaults.shapes(),
+          colors = sheetTonalButtonColors(),
         ) {
-          Icon(Icons.Default.FormatColorReset, stringResource(R.string.generic_reset))
+          Icon(
+            Icons.Default.FormatColorReset,
+            contentDescription = null,
+            modifier = Modifier.size(SheetDimens.ActionIconSize),
+          )
+          Spacer(Modifier.width(MaterialTheme.spacing.extraSmall))
+          Text(stringResource(R.string.generic_reset), maxLines = 1)
         }
       }
       SubtitlesColorPicker(
