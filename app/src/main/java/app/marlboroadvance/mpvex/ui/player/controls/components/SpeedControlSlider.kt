@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.player.controls.PlayerChrome
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -87,12 +88,12 @@ fun SpeedControlSlider(
   // Use a Surface with less rounded corners instead of CircleShape
   Surface(
     shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = PlayerChrome.StandardFillAlpha),
     contentColor = MaterialTheme.colorScheme.onSurface,
     tonalElevation = 0.dp,
     shadowElevation = 0.dp,
     border = BorderStroke(
-      1.dp,
+      PlayerChrome.RimWidth,
       MaterialTheme.colorScheme.outlineVariant,
     ),
     modifier = modifier.animateContentSize(),
@@ -207,11 +208,11 @@ fun CompactSpeedIndicator(
     horizontalArrangement = Arrangement.Center,
     modifier = modifier
       .background(
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = PlayerChrome.StandardFillAlpha),
         shape = CircleShape
       )
       .border(
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        BorderStroke(PlayerChrome.RimWidth, MaterialTheme.colorScheme.outlineVariant),
         shape = CircleShape
       )
       .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small)

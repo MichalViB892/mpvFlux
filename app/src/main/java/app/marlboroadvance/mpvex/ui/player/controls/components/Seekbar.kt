@@ -62,6 +62,7 @@ import app.marlboroadvance.mpvex.preferences.SeekbarStyle
 import app.marlboroadvance.mpvex.ui.player.controls.LocalPlayerButtonsClickEvent
 import app.marlboroadvance.mpvex.ui.player.controls.playerChromeContentColor
 import app.marlboroadvance.mpvex.ui.player.controls.playerGlass
+import app.marlboroadvance.mpvex.ui.player.controls.PlayerChrome
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import dev.vivvvek.seeker.Segment
 import `is`.xyz.mpv.Utils
@@ -279,7 +280,7 @@ fun VideoTimer(
                 .wrapContentHeight()
                 .playerGlass(shape, hideBackground)
                 .then(if (onClick != null) Modifier.indication(interactionSource, ripple()) else Modifier)
-                .padding(horizontal = MaterialTheme.spacing.small, vertical = 6.dp),
+                .padding(horizontal = MaterialTheme.spacing.small, vertical = PlayerChrome.PillVerticalPadding),
             contentAlignment = Alignment.Center,
         ) {
             // Clean M3 label type with tabular numerals so digits don't jitter as they tick.
@@ -687,7 +688,7 @@ internal fun SeekBubble(
         }.then(popModifier),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = PlayerChrome.PillVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
         ) {

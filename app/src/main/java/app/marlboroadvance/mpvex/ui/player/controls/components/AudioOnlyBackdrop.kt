@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.player.controls.PlayerChrome
 import app.marlboroadvance.mpvex.preferences.AppearancePreferences
 import app.marlboroadvance.mpvex.preferences.preference.collectAsState
 import app.marlboroadvance.mpvex.ui.player.TrackNode
@@ -109,13 +110,13 @@ fun AudioOnlyBackdrop(
           pills.forEach { label ->
             Surface(
               shape = CircleShape,
-              color = Color.White.copy(alpha = 0.12f),
+              color = Color.White.copy(alpha = PlayerChrome.SubtleOverlayAlpha),
               contentColor = Color.White,
             ) {
               Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = PlayerChrome.PillVerticalPadding),
               )
             }
           }

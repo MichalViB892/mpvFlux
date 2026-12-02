@@ -42,6 +42,15 @@ object PlayerChrome {
   /** M3 disabled-content alpha. */
   const val DisabledAlpha = 0.38f
 
+  /** Black scrim behind white text over video (>= 4.5:1). */
+  const val ScrimAlpha = 0.6f
+
+  /** Faint white fill for pills sitting on the black audio-only backdrop. */
+  const val SubtleOverlayAlpha = 0.12f
+
+  /** Vertical padding for small pills/chips (no 6dp spacing token exists). */
+  val PillVerticalPadding: Dp = 6.dp
+
   val RimWidth: Dp = 1.dp
 
   /** Vertical rim light: brighter at the top edge, fading towards the bottom. */

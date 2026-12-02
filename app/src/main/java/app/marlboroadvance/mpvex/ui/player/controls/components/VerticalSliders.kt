@@ -124,7 +124,7 @@ fun VerticalSlider(
           .padding(bottom = MaterialTheme.spacing.smaller)
           .clip(CircleShape)
           .background(capsuleColor)
-          .padding(horizontal = 10.dp, vertical = MaterialTheme.spacing.extraSmall),
+          .padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.extraSmall),
         contentAlignment = Alignment.Center,
       ) {
         Text(

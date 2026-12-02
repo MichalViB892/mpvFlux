@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material3.Icon
@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.preferences.AppearancePreferences
 import app.marlboroadvance.mpvex.preferences.preference.collectAsState
+import app.marlboroadvance.mpvex.ui.player.controls.PlayerChrome
 import app.marlboroadvance.mpvex.ui.theme.controlColor
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import dev.vivvvek.seeker.Segment
@@ -55,18 +56,18 @@ fun CurrentChapter(
       modifier
         .height(45.dp)
         .widthIn(max = 220.dp)
-        .clip(RoundedCornerShape(50))
+        .clip(CircleShape)
         .clickable(onClick = onClick),
-    shape = RoundedCornerShape(50),
+    shape = CircleShape,
     color =
         MaterialTheme.colorScheme.surfaceContainer.copy(
-          alpha = 0.55f,
+          alpha = PlayerChrome.StandardFillAlpha,
         ),
     contentColor = MaterialTheme.colorScheme.onSurface,
     tonalElevation = 0.dp,
     border =
         BorderStroke(
-          1.dp,
+          PlayerChrome.RimWidth,
           MaterialTheme.colorScheme.outlineVariant,
         ),
   ) {

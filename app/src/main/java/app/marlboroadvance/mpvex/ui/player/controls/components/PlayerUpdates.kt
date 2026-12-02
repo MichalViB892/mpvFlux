@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.player.controls.PlayerChrome
 import app.marlboroadvance.mpvex.ui.theme.spacing
 
 @Composable
@@ -28,7 +29,7 @@ fun PlayerUpdate(
 ) {
   Surface(
     shape = CircleShape,
-    color = Color.Black.copy(alpha = 0.5f),
+    color = Color.Black.copy(alpha = PlayerChrome.ScrimAlpha),
     contentColor = Color.White,
     tonalElevation = 0.dp,
     shadowElevation = 0.dp,

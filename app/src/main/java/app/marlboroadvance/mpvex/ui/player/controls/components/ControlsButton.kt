@@ -138,7 +138,7 @@ fun ControlsButton(
                 interactionSource = interactionSource,
                 indication = ripple(color = Color.White),
             ),
-        shape = RoundedCornerShape(24.dp), // Static shape for shadow/surface identity
+        shape = CircleShape, // Static shape for shadow/surface identity
         color = Color.Transparent, // Draw background manually to avoid recomposition
         contentColor = contentColor,
     ) {
