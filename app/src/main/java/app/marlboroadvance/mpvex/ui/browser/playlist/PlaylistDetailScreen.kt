@@ -302,7 +302,7 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
           listState = listState,
           modifier = Modifier.fillMaxSize(),
           bottomPadding =
-            if (selectionManager.isInSelectionMode) SelectionToolbarDefaults.contentBottomPadding() else 32.dp,
+            if (selectionManager.isInSelectionMode) SelectionToolbarDefaults.contentBottomPadding() else MaterialTheme.spacing.larger,
         )
       }
 
@@ -427,7 +427,7 @@ private fun PlaylistVideoListContent(
 
   if (isLoading) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-      LoadingIndicator(modifier = Modifier.size(64.dp), color = MaterialTheme.colorScheme.primary)
+      LoadingIndicator(modifier = Modifier.size(LoadingIndicatorSize), color = MaterialTheme.colorScheme.primary)
     }
   } else if (videoItems.isEmpty()) {
     EmptyState(icon = Icons.AutoMirrored.Outlined.PlaylistAdd, title = stringResource(R.string.empty_playlist), message = stringResource(R.string.empty_playlist_message), modifier = modifier.fillMaxSize())
@@ -487,7 +487,7 @@ private fun PlaylistVideoListContent(
                   )
 
                   if (isReorderMode) {
-                    IconButton(onClick = { }, modifier = Modifier.size(48.dp).draggableHandle()) {
+                    IconButton(onClick = { }, modifier = Modifier.size(MaterialTheme.spacing.extraLarge).draggableHandle()) {
                       Icon(Icons.Filled.DragHandle, contentDescription = stringResource(R.string.cd_drag_to_reorder), tint = MaterialTheme.colorScheme.primary)
                     }
                   }
@@ -517,3 +517,6 @@ private fun StreamUrlDialog(url: String, onDismiss: () -> Unit, onCopy: () -> Un
     shape = MaterialTheme.shapes.extraLarge
   )
 }
+
+// Loading indicator size; no matching spacing token.
+private val LoadingIndicatorSize = 64.dp

@@ -22,13 +22,15 @@ import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,7 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -68,6 +69,7 @@ import java.util.Date
 
 /** Audio tab: the files in the folder chosen for Extract audio. */
 object ExtractedAudioScreen {
+  @OptIn(ExperimentalMaterial3ExpressiveApi::class)
   @Composable
   fun Content() {
     val context = LocalContext.current
@@ -111,7 +113,9 @@ object ExtractedAudioScreen {
     ) { padding ->
       Box(modifier = Modifier.padding(padding).fillMaxSize()) {
         when {
-          state.isLoading && state.files.isEmpty() -> Unit
+          state.isLoading && state.files.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            LoadingIndicator()
+          }
 
           state.folderUri == null || !state.hasAccess -> EmptyState(
             icon = Icons.Rounded.FolderOpen,
@@ -121,7 +125,7 @@ object ExtractedAudioScreen {
             message = stringResource(R.string.audio_no_folder_message),
             modifier = Modifier.fillMaxSize(),
             action = {
-              Button(onClick = pickFolder) { Text(stringResource(R.string.extract_audio_choose_folder)) }
+              FilledTonalButton(onClick = pickFolder) { Text(stringResource(R.string.extract_audio_choose_folder)) }
             },
           )
 
@@ -210,14 +214,18 @@ private fun AudioFileRow(
 
   ListItem(
     modifier = Modifier
-      .clip(MaterialTheme.shapes.large)
+      .clip(MaterialTheme.shapes.medium)
       .combinedClickable(onClick = onPlay, onLongClick = { showMenu = true }),
-    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    colors = ListItemDefaults.colors(
+      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+      headlineColor = MaterialTheme.colorScheme.onSurface,
+      supportingColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    ),
     leadingContent = {
       Box(
         modifier = Modifier
-          .size(48.dp)
-          .clip(MaterialTheme.shapes.medium)
+          .size(MaterialTheme.spacing.extraLarge)
+          .clip(MaterialTheme.shapes.small)
           .background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
       ) {
@@ -227,7 +235,7 @@ private fun AudioFileRow(
     headlineContent = {
       Text(file.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
     },
-    supportingContent = { Text(supporting, maxLines = 1) },
+    supportingContent = { Text(supporting, maxLines = 1, style = MaterialTheme.typography.bodySmall) },
     trailingContent = {
       Box {
         IconButton(onClick = { showMenu = true }) {

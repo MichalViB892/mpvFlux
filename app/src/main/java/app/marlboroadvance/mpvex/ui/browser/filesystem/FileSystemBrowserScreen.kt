@@ -947,11 +947,11 @@ private fun FileSystemBrowserContent(
       Box(
         modifier = modifier
           .fillMaxSize()
-          .padding(bottom = 80.dp), // Account for bottom navigation bar
+          .padding(bottom = navigationBarHeight + MaterialTheme.spacing.larger),
         contentAlignment = Alignment.Center,
       ) {
         LoadingIndicator(
-          modifier = Modifier.size(96.dp),
+          modifier = Modifier.size(LoadingIndicatorSize),
           color = MaterialTheme.colorScheme.primary,
         )
       }
@@ -1028,7 +1028,7 @@ private fun FileSystemBrowserContent(
             // Breadcrumb navigation (if not at root)
             if (!isAtRoot && breadcrumbs.isNotEmpty()) {
               item {
-                Box(modifier = Modifier.padding(bottom = 6.dp)) {
+                Box(modifier = Modifier.padding(bottom = MaterialTheme.spacing.extraSmall)) {
                   BreadcrumbNavigation(
                     breadcrumbs = breadcrumbs,
                     onBreadcrumbClick = onBreadcrumbClick,
@@ -1058,7 +1058,7 @@ private fun FileSystemBrowserContent(
               FolderCard(
                 folder = folderModel,
                 settings = folderCardSettings,
-                modifier = if (folderIndex == folderEntries.lastIndex) Modifier.padding(bottom = 6.dp) else Modifier,
+                modifier = if (folderIndex == folderEntries.lastIndex) Modifier.padding(bottom = MaterialTheme.spacing.extraSmall) else Modifier,
                 isSelected = isSelected,
                 groupIndex = folderIndex,
                 groupCount = folderEntries.size,
@@ -1305,10 +1305,13 @@ private fun BreadcrumbNavigation(
         Icon(
           imageVector = Icons.Default.PlayArrow, // Using PlayArrow as a simple chevron
           contentDescription = null,
-          modifier = Modifier.size(12.dp),
+          modifier = Modifier.size(MaterialTheme.spacing.small),
           tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
       }
     }
   }
 }
+
+// Hero loading indicator size; no matching spacing token.
+private val LoadingIndicatorSize = 96.dp

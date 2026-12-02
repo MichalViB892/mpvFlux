@@ -36,7 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.marlboroadvance.mpvex.database.repository.PlaylistRepository
 import app.marlboroadvance.mpvex.preferences.AppearancePreferences
@@ -169,12 +169,12 @@ object PlaylistScreen : Screen {
             state = listState,
             modifier = Modifier.fillMaxSize().readableContentWidth(),
             contentPadding = PaddingValues(
-              start = 8.dp,
-              top = 8.dp,
-              end = 8.dp,
-              bottom = if (showFloatingBottomBar) SelectionToolbarDefaults.contentBottomPadding() else navBarHeight + 32.dp
+              start = MaterialTheme.spacing.smaller,
+              top = MaterialTheme.spacing.smaller,
+              end = MaterialTheme.spacing.smaller,
+              bottom = if (showFloatingBottomBar) SelectionToolbarDefaults.contentBottomPadding() else navBarHeight + MaterialTheme.spacing.larger
             ),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)
           ) {
             items(items = playlistsWithCount, key = { it.playlist.id }) { item ->
               val isSelected by remember(selectionManager, item.playlist.id) {

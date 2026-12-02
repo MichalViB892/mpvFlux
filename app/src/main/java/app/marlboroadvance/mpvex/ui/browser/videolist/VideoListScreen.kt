@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -744,7 +745,7 @@ private fun VideoListContent(
   when {
     isLoading && videosWithInfo.isEmpty() -> {
       Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        LoadingIndicator(modifier = Modifier.size(64.dp), color = MaterialTheme.colorScheme.primary)
+        LoadingIndicator(modifier = Modifier.size(LoadingIndicatorSize), color = MaterialTheme.colorScheme.primary)
       }
     }
     videosWithInfo.isEmpty() && !isLoading && !noSearchResults -> {
@@ -814,7 +815,7 @@ private fun VideoListContent(
             LazyColumn(
               state = listState,
               modifier = Modifier.fillMaxSize().readableContentWidth(),
-              contentPadding = PaddingValues(top = 8.dp, start = 8.dp, end = 8.dp, bottom = if (showFloatingBottomBar) SelectionToolbarDefaults.contentBottomPadding() else 16.dp),
+              contentPadding = PaddingValues(top = MaterialTheme.spacing.smaller, start = MaterialTheme.spacing.smaller, end = MaterialTheme.spacing.smaller, bottom = if (showFloatingBottomBar) SelectionToolbarDefaults.contentBottomPadding() else MaterialTheme.spacing.medium),
               // Video rows carry their own 8dp padding, so only a small gap is needed.
               verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
@@ -946,3 +947,6 @@ private fun VideoSortBottomSheet(
     ),
   )
 }
+
+// Loading indicator size; no matching spacing token.
+private val LoadingIndicatorSize = 64.dp

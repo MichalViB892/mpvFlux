@@ -17,7 +17,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.domain.browser.PathComponent
 
 @Composable
@@ -55,7 +54,7 @@ fun BreadcrumbNavigation(
 
       TextButton(
         onClick = { onBreadcrumbClick(component) },
-        modifier = Modifier.padding(horizontal = 2.dp),
+        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.extraSmall),
       ) {
         Text(
           text = component.name,

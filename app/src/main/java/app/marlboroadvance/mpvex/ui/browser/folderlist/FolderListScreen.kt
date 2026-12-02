@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Search
@@ -339,7 +338,7 @@ object FolderListScreen : Screen {
                 if (selectionManager.isInSelectionMode) {
                   SelectionToolbarDefaults.contentBottomPadding()
                 } else {
-                  navigationBarHeight + 12.dp
+                  navigationBarHeight + MaterialTheme.spacing.small
                 },
               navigationBarHeight = navigationBarHeight,
               listState = listState,

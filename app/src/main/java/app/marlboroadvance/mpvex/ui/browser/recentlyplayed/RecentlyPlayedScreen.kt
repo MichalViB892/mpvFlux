@@ -260,7 +260,7 @@ object RecentlyPlayedScreen : Screen {
 
         isLoading && recentItems.isEmpty() -> {
           Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-            LoadingIndicator(modifier = Modifier.size(64.dp), color = MaterialTheme.colorScheme.primary)
+            LoadingIndicator(modifier = Modifier.size(LoadingIndicatorSize), color = MaterialTheme.colorScheme.primary)
           }
         }
 
@@ -285,7 +285,7 @@ object RecentlyPlayedScreen : Screen {
             isInSelectionMode = selectionManager.isInSelectionMode,
             listState = listState,
             bottomPadding =
-              if (selectionManager.isInSelectionMode) SelectionToolbarDefaults.contentBottomPadding() else 16.dp,
+              if (selectionManager.isInSelectionMode) SelectionToolbarDefaults.contentBottomPadding() else MaterialTheme.spacing.medium,
           )
         }
       }
@@ -513,3 +513,6 @@ private fun RecentItemsContent(
     }
   }
 }
+
+// Loading indicator size; no matching spacing token.
+private val LoadingIndicatorSize = 64.dp
