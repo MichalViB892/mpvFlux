@@ -627,6 +627,8 @@
   <string name="dialog_custom_hide_time">Ingresa un tiempo de ocultación personalizado en milisegundos</string>
   <string name="pref_sub_phone_font_title">Usar la fuente del teléfono para los subtítulos de texto</string>
   <string name="pref_sub_phone_font_summary">SRT y VTT usan la fuente del teléfono, incluidas las de la tienda de temas · ASS conserva su estilo</string>
+  <string name="player_sheets_sub_using_system_font">Usando la fuente del sistema</string>
+  <string name="player_sheets_sub_default_font">%1$s (predeterminada)</string>
   <string name="decoder_sheet_title">Decodificador</string>
   <string name="decoder_supported">Compatible</string>
   <string name="decoder_not_supported">No compatible con este teléfono</string>

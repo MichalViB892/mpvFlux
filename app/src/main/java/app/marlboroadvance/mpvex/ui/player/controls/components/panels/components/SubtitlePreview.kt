@@ -37,6 +37,7 @@ import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.SubtitlesPreferences
 import app.marlboroadvance.mpvex.preferences.preference.collectAsState
 import app.marlboroadvance.mpvex.ui.player.controls.components.panels.SubtitlesBorderStyle
+import app.marlboroadvance.mpvex.ui.theme.RobotoFontFamily
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.utils.media.loadCustomFontEntries
 import `is`.xyz.mpv.MPVLib
@@ -66,6 +67,7 @@ fun SubtitlePreview(modifier: Modifier = Modifier) {
   val shadowOffset by MPVLib.propInt["sub-shadow-offset"].collectAsState()
   val mpvBorderStyle by MPVLib.propString["sub-border-style"].collectAsState()
   val fontName by preferences.font.collectAsState()
+  val useSystemFont by preferences.usePhoneFontForTextSubs.collectAsState()
   val textColor by preferences.textColor.collectAsState()
   val borderColor by preferences.borderColor.collectAsState()
   val backgroundColor by preferences.backgroundColor.collectAsState()
@@ -88,7 +90,11 @@ fun SubtitlePreview(modifier: Modifier = Modifier) {
       fontSize = ((fontSize ?: preferences.fontSize.get()) * FONT_SIZE_FACTOR).coerceIn(12f, 40f).sp,
       fontWeight = if (isBold == true) FontWeight.Bold else FontWeight.Normal,
       fontStyle = if (isItalic == true) FontStyle.Italic else FontStyle.Normal,
-      fontFamily = fontFamilies[fontName],
+      fontFamily = when {
+        useSystemFont -> FontFamily.Default
+        fontName.isEmpty() -> RobotoFontFamily
+        else -> fontFamilies[fontName] ?: RobotoFontFamily
+      },
       textAlign = TextAlign.Center,
     )
   val sample = stringResource(R.string.font_preview_sample)

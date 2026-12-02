@@ -1,5 +1,6 @@
 package app.marlboroadvance.mpvex.ui.player
 
+import app.marlboroadvance.mpvex.preferences.DEFAULT_SUBTITLE_FONT
 import app.marlboroadvance.mpvex.ui.player.subtitles.TextSubtitleLayer
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -1806,7 +1807,7 @@ class PlayerActivity :
   }
 
   private fun applySubtitlePreferences() {
-    val font = subtitlesPreferences.font.get()
+    val font = subtitlesPreferences.font.get().ifBlank { DEFAULT_SUBTITLE_FONT }
     MPVLib.setPropertyString("sub-font", font)
     MPVLib.setPropertyString("secondary-sub-font", font)
     MPVLib.setPropertyInt("sub-font-size", subtitlesPreferences.fontSize.get())

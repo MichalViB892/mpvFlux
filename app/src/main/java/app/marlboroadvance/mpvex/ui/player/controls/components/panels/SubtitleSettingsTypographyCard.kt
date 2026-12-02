@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import app.marlboroadvance.mpvex.utils.media.loadCustomFontEntries
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,12 +57,14 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import app.marlboroadvance.mpvex.R
+import app.marlboroadvance.mpvex.preferences.DEFAULT_SUBTITLE_FONT
 import app.marlboroadvance.mpvex.preferences.SubtitleJustification
 import app.marlboroadvance.mpvex.preferences.SubtitlesPreferences
 import app.marlboroadvance.mpvex.preferences.preference.collectAsState
 import app.marlboroadvance.mpvex.preferences.preference.deleteAndGet
 import app.marlboroadvance.mpvex.presentation.components.SliderItem
 import app.marlboroadvance.mpvex.ui.player.controls.components.panels.components.PanelSection
+import app.marlboroadvance.mpvex.ui.theme.RobotoFontFamily
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import `is`.xyz.mpv.MPVLib
 import me.zhanghai.compose.preference.ListPreference
@@ -95,6 +98,7 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
       val borderSize by MPVLib.propInt["sub-outline-size"].collectAsState()
       val shadowOffset by MPVLib.propInt["sub-shadow-offset"].collectAsState()
       val fontName by preferences.font.collectAsState()
+      val useSystemFont by preferences.usePhoneFontForTextSubs.collectAsState()
 
       Row(
         Modifier
@@ -178,11 +182,14 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
         fontTypefaces = map
       }
 
+      val defaultFontLabel = stringResource(R.string.player_sheets_sub_default_font, DEFAULT_SUBTITLE_FONT)
+
       Box {
         Row(
           modifier = Modifier
             .fillMaxWidth()
-            .clickable { dropdownExpanded = true }
+            .clickable(enabled = !useSystemFont) { dropdownExpanded = true }
+            .alpha(if (useSystemFont) SheetDimens.RowDisabledAlpha else 1f)
             .padding(horizontal = MaterialTheme.spacing.medium, vertical = SheetDimens.PanelRowPaddingVertical),
           verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -200,9 +207,17 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
-              text = fontName.ifEmpty { stringResource(R.string.theme_default) },
+              text = when {
+                useSystemFont -> stringResource(R.string.player_sheets_sub_using_system_font)
+                fontName.isEmpty() -> defaultFontLabel
+                else -> fontName
+              },
               style = MaterialTheme.typography.bodyMedium,
-              fontFamily = fontTypefaces[fontName],
+              fontFamily = when {
+                useSystemFont -> FontFamily.Default
+                fontName.isEmpty() -> RobotoFontFamily
+                else -> fontTypefaces[fontName]
+              },
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
@@ -217,15 +232,16 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
               selected = font == fontName,
               onClick = {
                 preferences.font.set(font)
-                MPVLib.setPropertyString("sub-font", font)
-                MPVLib.setPropertyString("secondary-sub-font", font)
+                val mpvFont = font.ifEmpty { DEFAULT_SUBTITLE_FONT }
+                MPVLib.setPropertyString("sub-font", mpvFont)
+                MPVLib.setPropertyString("secondary-sub-font", mpvFont)
                 dropdownExpanded = false
               },
               text = {
                 Text(
-                  text = font.ifEmpty { stringResource(R.string.theme_default) },
+                  text = font.ifEmpty { defaultFontLabel },
                   style = MaterialTheme.typography.bodyLarge,
-                  fontFamily = fontTypefaces[font],
+                  fontFamily = if (font.isEmpty()) RobotoFontFamily else fontTypefaces[font],
                 )
               },
               shapes = MenuDefaults.itemShape(index, availableFonts.size),
@@ -300,7 +316,7 @@ fun resetTypography(preferences: SubtitlesPreferences) {
   MPVLib.setPropertyBoolean("sub-ass-justify", false)
   MPVLib.setPropertyString("sub-justify", preferences.justification.deleteAndGet().value)
 
-  val font = preferences.font.deleteAndGet()
+  val font = preferences.font.deleteAndGet().ifEmpty { DEFAULT_SUBTITLE_FONT }
   MPVLib.setPropertyString("sub-font", font)
   MPVLib.setPropertyString("secondary-sub-font", font)
 

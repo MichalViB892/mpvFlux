@@ -6,6 +6,7 @@ import android.util.AttributeSet
 
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
+import app.marlboroadvance.mpvex.preferences.DEFAULT_SUBTITLE_FONT
 import app.marlboroadvance.mpvex.preferences.AdvancedPreferences
 import app.marlboroadvance.mpvex.preferences.AudioPreferences
 import app.marlboroadvance.mpvex.preferences.DecoderPreferences
@@ -271,7 +272,7 @@ class MPVView(
     val fontsDirPath = "${context.filesDir.path}/fonts/"
     MPVLib.setOptionString("sub-fonts-dir", fontsDirPath)
     
-    val font = subtitlesPreferences.font.get()
+    val font = subtitlesPreferences.font.get().ifBlank { DEFAULT_SUBTITLE_FONT }
     MPVLib.setOptionString("sub-font", font)
     MPVLib.setOptionString("secondary-sub-font", font)
 

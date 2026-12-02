@@ -23,7 +23,7 @@ val AppTypography = Typography()
  * Bundled Roboto, so the "off" state of the system-font switch is not affected by device or
  * theme-store fonts that replace the system sans-serif.
  */
-private val RobotoFontFamily = FontFamily(
+internal val RobotoFontFamily = FontFamily(
     Font(R.font.roboto_regular, FontWeight.Normal),
     Font(R.font.roboto_medium, FontWeight.Medium),
     Font(R.font.roboto_bold, FontWeight.Bold),

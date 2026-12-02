@@ -654,6 +654,8 @@
   <string name="dialog_custom_hide_time">Enter custom hide time in milliseconds</string>
   <string name="pref_sub_phone_font_title">Use phone font for text subtitles</string>
   <string name="pref_sub_phone_font_summary">SRT and VTT use your phone\'s font, including theme store fonts · ASS keeps its own style</string>
+  <string name="player_sheets_sub_using_system_font">Using system font</string>
+  <string name="player_sheets_sub_default_font">%1$s (default)</string>
   <string name="decoder_sheet_title">Decoder</string>
   <string name="decoder_supported">Supported</string>
   <string name="decoder_not_supported">Not supported on this phone</string>

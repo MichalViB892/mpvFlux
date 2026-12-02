@@ -12,6 +12,9 @@ import app.marlboroadvance.mpvex.preferences.preference.PreferenceStore
 import app.marlboroadvance.mpvex.preferences.preference.getEnum
 import app.marlboroadvance.mpvex.ui.player.controls.components.panels.SubtitlesBorderStyle
 
+/** Font mpv uses when no custom subtitle font is picked (stored as a blank preference). */
+const val DEFAULT_SUBTITLE_FONT = "Roboto"
+
 class SubtitlesPreferences(
   preferenceStore: PreferenceStore,
 ) {

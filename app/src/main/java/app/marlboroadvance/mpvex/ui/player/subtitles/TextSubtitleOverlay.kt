@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,11 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +34,6 @@ import app.marlboroadvance.mpvex.preferences.preference.collectAsState
 import app.marlboroadvance.mpvex.ui.player.PlayerViewModel
 import app.marlboroadvance.mpvex.ui.player.TrackNode
 import app.marlboroadvance.mpvex.ui.player.controls.components.panels.SubtitlesBorderStyle
-import app.marlboroadvance.mpvex.utils.media.loadCustomFontEntries
 import `is`.xyz.mpv.MPVLib
 import org.koin.compose.koinInject
 import kotlin.math.max
@@ -61,8 +56,8 @@ import androidx.compose.runtime.collectAsState as collectStateFlowAsState
  *   typesetting, signs and karaoke render exactly as authored.
  *
  * Styling follows the existing subtitle settings (size, scale, colors, outline, shadow,
- * box, bold/italic, justification, position, scale-by-window). A custom font chosen in the
- * subtitle settings is used if its file is available; otherwise the phone font is used.
+ * box, bold/italic, justification, position, scale-by-window). The custom subtitle font is
+ * not applied here: this layer always uses the phone font.
  *
  * This view sits between the video and the player controls in player_layout.xml so it
  * stays visible in picture-in-picture, where the controls layer is hidden.
@@ -306,11 +301,8 @@ private data class SubtitleMetrics(
   val marginY: Dp,
 )
 
-@OptIn(ExperimentalTextApi::class)
 @Composable
 private fun rememberTextSubtitleStyle(preferences: SubtitlesPreferences): TextSubtitleStyle {
-  val context = LocalContext.current
-  val fontName by preferences.font.collectAsState()
   val fontSize by preferences.fontSize.collectAsState()
   val scale by preferences.subScale.collectAsState()
   val borderSize by preferences.borderSize.collectAsState()
@@ -325,22 +317,9 @@ private fun rememberTextSubtitleStyle(preferences: SubtitlesPreferences): TextSu
   val subPos by preferences.subPos.collectAsState()
   val scaleByWindow by preferences.scaleByWindow.collectAsState()
 
-  // A custom font picked in the subtitle settings still applies; otherwise use the
-  // phone's default font (FontFamily.Default follows the system / theme-store font).
-  val customFamily by produceState<FontFamily?>(initialValue = null, fontName) {
-    value = if (fontName.isBlank()) {
-      null
-    } else {
-      runCatching {
-        loadCustomFontEntries(context)
-          .firstOrNull { it.familyName.equals(fontName, ignoreCase = true) }
-          ?.let { FontFamily(Font(it.file)) }
-      }.getOrNull()
-    }
-  }
-
   return TextSubtitleStyle(
-    fontFamily = customFamily ?: FontFamily.Default,
+    // FontFamily.Default follows the system / theme-store font.
+    fontFamily = FontFamily.Default,
     fontSize = fontSize,
     scale = scale,
     borderSize = borderSize,
