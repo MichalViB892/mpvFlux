@@ -315,6 +315,11 @@ fun WyzieSubtitleRow(
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // A hash match sits on secondaryContainer, so everything on it uses that container's content color.
+    val onMatch = MaterialTheme.colorScheme.onSecondaryContainer
+    val titleColor = if (subtitle.isHashMatch) onMatch else MaterialTheme.colorScheme.onSurface
+    val accentColor = if (subtitle.isHashMatch) onMatch else MaterialTheme.colorScheme.primary
+    val detailColor = if (subtitle.isHashMatch) onMatch else MaterialTheme.colorScheme.outline
     Surface(
         modifier = modifier.fillMaxWidth().clickable { onDownload() },
         shape = MaterialTheme.shapes.medium,
@@ -334,7 +339,7 @@ fun WyzieSubtitleRow(
                         Icon(
                             imageVector = Icons.Default.Verified,
                             contentDescription = stringResource(R.string.verified_sync),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = accentColor,
                             modifier = Modifier.size(MaterialTheme.spacing.medium)
                         )
                         Spacer(Modifier.width(MaterialTheme.spacing.smaller))
@@ -342,27 +347,27 @@ fun WyzieSubtitleRow(
                     Text(
                         text = subtitle.displayName,
                         style = MaterialTheme.typography.bodyMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = titleColor,
                         maxLines = 1,
                         modifier = Modifier.basicMarquee()
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = subtitle.displayLanguage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                    subtitle.source?.let { Text(text = " • $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline) }
-                    subtitle.format?.let { Text(text = " • ${it.uppercase()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline) }
+                    Text(text = subtitle.displayLanguage, style = MaterialTheme.typography.bodySmall, color = accentColor)
+                    subtitle.source?.let { Text(text = " • $it", style = MaterialTheme.typography.bodySmall, color = detailColor) }
+                    subtitle.format?.let { Text(text = " • ${it.uppercase()}", style = MaterialTheme.typography.bodySmall, color = detailColor) }
                     if (subtitle.isHashMatch) {
                         Text(
                             text = " • PERFECT SYNC",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = accentColor,
                             fontWeight = FontWeight.Bold
                         )
                     }
                 }
             }
             IconButton(onClick = onDownload) {
-                Icon(imageVector = Icons.Default.Download, contentDescription = stringResource(R.string.download), tint = MaterialTheme.colorScheme.primary)
+                Icon(imageVector = Icons.Default.Download, contentDescription = stringResource(R.string.download), tint = accentColor)
             }
         }
     }

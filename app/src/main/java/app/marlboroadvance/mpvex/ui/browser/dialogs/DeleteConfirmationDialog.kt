@@ -88,6 +88,7 @@ fun DeleteConfirmationDialog(
           colors =
             CardDefaults.cardColors(
               containerColor = MaterialTheme.colorScheme.primaryContainer,
+              contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ),
           shape = MaterialTheme.shapes.extraLarge,
           modifier = Modifier.fillMaxWidth(),
@@ -112,12 +113,10 @@ fun DeleteConfirmationDialog(
                   Text(
                     text = "${index + 1}. ",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
                   )
                   Text(
                     text = name,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                   )
                 }

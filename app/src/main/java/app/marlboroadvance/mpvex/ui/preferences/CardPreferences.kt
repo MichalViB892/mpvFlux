@@ -33,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -68,6 +67,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import app.marlboroadvance.mpvex.R
+import app.marlboroadvance.mpvex.ui.theme.LocalAmoledMode
 import app.marlboroadvance.mpvex.ui.theme.Alpha
 import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.IconSize
@@ -106,13 +106,6 @@ private val PreferenceHeaderStartInset = ComponentSize.container
 /** Start inset of section headers above rows without icons: the left edge of the row text (card margin + row padding). */
 val PreferenceHeaderStartInsetNoIcon = IconSize.extraLarge
 
-/**
- * Whether the theme is in AMOLED mode. Provide this from the theme so [PreferenceCard] does not
- * have to guess. When it is not provided (null), the card falls back to checking whether
- * `surface` is pure black.
- */
-val LocalPreferenceAmoled = compositionLocalOf<Boolean?> { null }
-
 /** Union of one rounded rectangle per tile, so background and ripple clip follow the tiles. */
 private class SegmentedTilesShape(
     private val tiles: List<IntRect>,
@@ -147,22 +140,21 @@ private class TileBoundsHolder {
 }
 
 /**
- * Fill color for settings cards: pure black in AMOLED mode (see [LocalPreferenceAmoled]), the
+ * Fill color for settings cards: pure black in AMOLED mode (see [LocalAmoledMode]), the
  * given tonal [color] otherwise. Cards outside [PreferenceCard] use this so they follow the same
  * AMOLED rule as the tiles.
  */
 @Composable
 fun preferenceCardColor(color: Color = MaterialTheme.colorScheme.surfaceContainer): Color {
-    val amoled = LocalPreferenceAmoled.current ?: (MaterialTheme.colorScheme.surface == Color.Black)
-    return if (amoled) Color.Black else color
+    return if (LocalAmoledMode.current) Color.Black else color
 }
 
 /**
  * Section container: every direct child becomes its own rounded `surfaceContainer` tile, inset
  * from the screen edges. Outer corners (`shapes.extraLarge`) are large, corners between tiles
  * (`shapes.extraSmall`) are small. Rows are
- * clipped to the tiles so ripples follow the corners. In AMOLED mode (see [LocalPreferenceAmoled];
- * the theme sets `surface` to pure black) the tiles are pure black, with no outline.
+ * clipped to the tiles so ripples follow the corners. In AMOLED mode (see [LocalAmoledMode])
+ * the tiles are pure black, with no outline.
  *
  * The tile bounds are measured in the layout pass and read only in the graphics layer, so a
  * change in the rows never triggers a recomposition and the corners are right on the first frame.

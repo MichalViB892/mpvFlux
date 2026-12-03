@@ -16,11 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.preferences.AppearancePreferences
 import app.marlboroadvance.mpvex.preferences.preference.collectAsState
 import org.koin.compose.koinInject
+
+/** True while the pure black (AMOLED) variant is applied: the setting is on and the theme is dark. */
+val LocalAmoledMode = staticCompositionLocalOf { false }
 
 // ============================================================================
 // Main Theme
@@ -66,13 +70,16 @@ fun MpvexTheme(
                 else -> dynamicLightColorScheme(context)
             }
         }
-        useDarkTheme && amoledMode -> appTheme.getAmoledColorScheme()
-        useDarkTheme -> appTheme.getDarkColorScheme()
-        else -> appTheme.getLightColorScheme()
+        else -> {
+            // Dynamic needs Android 12+; older devices get Default, which the theme picker shows as selected.
+            val staticTheme = if (appTheme.isDynamic) AppTheme.Default else appTheme
+            staticTheme.getColorScheme(dark = useDarkTheme, amoled = amoledMode)
+        }
     }
 
     CompositionLocalProvider(
         LocalSpacing provides Spacing(),
+        LocalAmoledMode provides (useDarkTheme && amoledMode),
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,

@@ -357,25 +357,31 @@ enum class AppTheme(
   ),
   Monochrome(
     titleRes = R.string.theme_monochrome,
-    primaryLight = Color(0xFF212121),
-    primaryDark = Color(0xFFE0E0E0),
-    secondaryLight = Color(0xFF424242),
-    secondaryDark = Color(0xFFBDBDBD),
-    tertiaryLight = Color(0xFF616161),
-    tertiaryDark = Color(0xFF9E9E9E),
-    backgroundLight = Color(0xFFFFFFFF),
-    backgroundDark = Color(0xFF0A0A0A),
+    primaryLight = Color.Black,
+    primaryDark = Color.White,
+    secondaryLight = Color.Black,
+    secondaryDark = Color.White,
+    tertiaryLight = Color.Black,
+    tertiaryDark = Color.White,
+    backgroundLight = Color.White,
+    backgroundDark = Color.Black,
   );
 
+  /** The static scheme for this theme. [amoled] only applies in dark mode. */
+  fun getColorScheme(dark: Boolean, amoled: Boolean): ColorScheme = when {
+    dark && amoled -> getAmoledColorScheme()
+    dark -> getDarkColorScheme()
+    else -> getLightColorScheme()
+  }
+
   /**
-   * Light color scheme. Accent and neutral roles come from [lightRoles] (generated with
-   * HCT so every pair meets WCAG AA); the background and the tinted surface containers
-   * keep this theme's own colors.
+   * Light color scheme. Accent and neutral roles come from [lightRoles]; the background and
+   * the tinted surface containers keep this theme's own colors.
    */
   fun getLightColorScheme(): ColorScheme {
     val r = lightRoles()
-    val surfaceTint = primaryLight.copy(alpha = 0.05f).compositeOver(backgroundLight)
-    return lightColorScheme(
+    fun tint(alpha: Float) = primaryLight.copy(alpha = alpha).compositeOver(backgroundLight)
+    val scheme = lightColorScheme(
       primary = r.primary,
       onPrimary = r.onPrimary,
       primaryContainer = r.primaryContainer,
@@ -388,29 +394,32 @@ enum class AppTheme(
       onTertiary = r.onTertiary,
       tertiaryContainer = r.tertiaryContainer,
       onTertiaryContainer = r.onTertiaryContainer,
-      error = Color(0xFFBA1A1A),
-      onError = Color.White,
-      errorContainer = Color(0xFFFFDAD6),
-      onErrorContainer = Color(0xFF93000A),
+      error = errorLight,
+      onError = onErrorLight,
+      errorContainer = errorContainerLight,
+      onErrorContainer = onErrorContainerLight,
       background = backgroundLight,
       onBackground = r.onSurface,
       surface = backgroundLight,
       onSurface = r.onSurface,
       surfaceVariant = r.surfaceVariant,
       onSurfaceVariant = r.onSurfaceVariant,
+      surfaceTint = r.primary,
       outline = r.outline,
       outlineVariant = r.outlineVariant,
+      scrim = Color.Black,
       inverseSurface = r.inverseSurface,
       inverseOnSurface = r.inverseOnSurface,
       inversePrimary = r.inversePrimary,
       surfaceDim = r.surfaceDim,
       surfaceBright = r.surfaceBright,
       surfaceContainerLowest = backgroundLight,
-      surfaceContainerLow = surfaceTint,
-      surfaceContainer = primaryLight.copy(alpha = 0.06f).compositeOver(backgroundLight),
-      surfaceContainerHigh = primaryLight.copy(alpha = 0.08f).compositeOver(backgroundLight),
-      surfaceContainerHighest = primaryLight.copy(alpha = 0.11f).compositeOver(backgroundLight),
-    )
+      surfaceContainerLow = tint(0.05f),
+      surfaceContainer = tint(0.06f),
+      surfaceContainerHigh = tint(0.08f),
+      surfaceContainerHighest = tint(0.11f),
+    ).withFixedRoles()
+    return if (this == Monochrome) scheme.asStrictMonochrome(ink = Color.Black, paper = Color.White) else scheme
   }
 
   /**
@@ -419,8 +428,8 @@ enum class AppTheme(
    */
   fun getDarkColorScheme(): ColorScheme {
     val r = darkRoles()
-    val surfaceTint = primaryDark.copy(alpha = 0.05f).compositeOver(backgroundDark)
-    return darkColorScheme(
+    fun tint(alpha: Float) = primaryDark.copy(alpha = alpha).compositeOver(backgroundDark)
+    val scheme = darkColorScheme(
       primary = r.primary,
       onPrimary = r.onPrimary,
       primaryContainer = r.primaryContainer,
@@ -433,47 +442,112 @@ enum class AppTheme(
       onTertiary = r.onTertiary,
       tertiaryContainer = r.tertiaryContainer,
       onTertiaryContainer = r.onTertiaryContainer,
-      error = Color(0xFFFFB4AB),
-      onError = Color(0xFF690005),
-      errorContainer = Color(0xFF93000A),
-      onErrorContainer = Color(0xFFFFDAD6),
+      error = errorDark,
+      onError = onErrorDark,
+      errorContainer = errorContainerDark,
+      onErrorContainer = onErrorContainerDark,
       background = backgroundDark,
       onBackground = r.onSurface,
       surface = backgroundDark,
       onSurface = r.onSurface,
       surfaceVariant = r.surfaceVariant,
       onSurfaceVariant = r.onSurfaceVariant,
+      surfaceTint = r.primary,
       outline = r.outline,
       outlineVariant = r.outlineVariant,
+      scrim = Color.Black,
       inverseSurface = r.inverseSurface,
       inverseOnSurface = r.inverseOnSurface,
       inversePrimary = r.inversePrimary,
       surfaceDim = r.surfaceDim,
       surfaceBright = r.surfaceBright,
       surfaceContainerLowest = backgroundDark.darken(0.2f),
-      surfaceContainerLow = surfaceTint,
-      surfaceContainer = primaryDark.copy(alpha = 0.05f).compositeOver(backgroundDark),
-      surfaceContainerHigh = primaryDark.copy(alpha = 0.08f).compositeOver(backgroundDark),
-      surfaceContainerHighest = primaryDark.copy(alpha = 0.11f).compositeOver(backgroundDark),
+      surfaceContainerLow = tint(0.05f),
+      surfaceContainer = tint(0.06f),
+      surfaceContainerHigh = tint(0.08f),
+      surfaceContainerHighest = tint(0.11f),
+    ).withFixedRoles()
+    return if (this == Monochrome) scheme.asStrictMonochrome(ink = Color.White, paper = Color.Black) else scheme
+  }
+
+  /** The AMOLED (pure black) scheme. Monochrome's dark scheme is already pure black. */
+  fun getAmoledColorScheme(): ColorScheme {
+    val dark = getDarkColorScheme()
+    if (this == Monochrome) return dark
+    fun tint(alpha: Float, base: Color) = primaryDark.copy(alpha = alpha).compositeOver(base)
+    return dark.copy(
+      background = Color.Black,
+      surface = Color.Black,
+      surfaceVariant = tint(0.08f, amoledSurfaceVariantBase),
+      surfaceContainerLowest = Color.Black,
+      surfaceContainerLow = tint(0.04f, amoledContainerLowBase),
+      surfaceContainer = tint(0.05f, amoledContainerBase),
+      surfaceContainerHigh = tint(0.05f, amoledContainerHighBase),
+      surfaceContainerHighest = tint(0.08f, amoledContainerHighestBase),
+      surfaceDim = Color.Black,
+      surfaceBright = tint(0.06f, amoledSurfaceBrightBase),
     )
   }
 
   /**
-   * Get the AMOLED (pure black) color scheme for this theme
+   * The "fixed" accent roles, identical in light and dark. Built from existing tones so
+   * they never fall back to the Material baseline purple.
    */
-  fun getAmoledColorScheme(): ColorScheme = getDarkColorScheme().copy(
-    background = Color.Black,
-    surface = Color.Black,
-    surfaceVariant = primaryDark.copy(alpha = 0.08f).compositeOver(Color(0xFF1A1A1A)),
-    surfaceContainer = Color(0xFF0A0A0A),
-    surfaceContainerLow = Color(0xFF050505),
-    surfaceContainerLowest = Color.Black,
-    surfaceContainerHigh = primaryDark.copy(alpha = 0.05f).compositeOver(Color(0xFF151515)),
-    surfaceContainerHighest = primaryDark.copy(alpha = 0.08f).compositeOver(Color(0xFF1F1F1F)),
-    surfaceDim = Color.Black,
-    surfaceBright = primaryDark.copy(alpha = 0.06f).compositeOver(Color(0xFF2A2A2A)),
-  )
+  private fun ColorScheme.withFixedRoles(): ColorScheme {
+    val light = lightRoles()
+    val dark = darkRoles()
+    return copy(
+      primaryFixed = light.primaryContainer,
+      primaryFixedDim = dark.primary,
+      onPrimaryFixed = light.onPrimaryContainer,
+      onPrimaryFixedVariant = dark.primaryContainer,
+      secondaryFixed = light.secondaryContainer,
+      secondaryFixedDim = dark.secondary,
+      onSecondaryFixed = light.onSecondaryContainer,
+      onSecondaryFixedVariant = dark.secondaryContainer,
+      tertiaryFixed = light.tertiaryContainer,
+      tertiaryFixedDim = dark.tertiary,
+      onTertiaryFixed = light.onTertiaryContainer,
+      onTertiaryFixedVariant = dark.tertiaryContainer,
+    )
+  }
 }
+
+/**
+ * Monochrome allows only pure black and pure white. The accent and neutral roles already
+ * come that way from [ThemeRoles]; this covers the roles built outside that table.
+ * Every surface is [paper], including the tint, so tonal elevation cannot produce gray.
+ */
+private fun ColorScheme.asStrictMonochrome(ink: Color, paper: Color): ColorScheme = copy(
+  background = paper,
+  onBackground = ink,
+  surface = paper,
+  surfaceVariant = paper,
+  surfaceTint = paper,
+  surfaceDim = paper,
+  surfaceBright = paper,
+  surfaceContainerLowest = paper,
+  surfaceContainerLow = paper,
+  surfaceContainer = paper,
+  surfaceContainerHigh = paper,
+  surfaceContainerHighest = paper,
+  error = ink,
+  onError = paper,
+  errorContainer = ink,
+  onErrorContainer = paper,
+  primaryFixed = Color.Black,
+  primaryFixedDim = Color.Black,
+  onPrimaryFixed = Color.White,
+  onPrimaryFixedVariant = Color.White,
+  secondaryFixed = Color.Black,
+  secondaryFixedDim = Color.Black,
+  onSecondaryFixed = Color.White,
+  onSecondaryFixedVariant = Color.White,
+  tertiaryFixed = Color.Black,
+  tertiaryFixedDim = Color.Black,
+  onTertiaryFixed = Color.White,
+  onTertiaryFixedVariant = Color.White,
+)
 
 // Extension functions for color manipulation
 private fun Color.darken(factor: Float): Color {

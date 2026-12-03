@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -49,12 +48,14 @@ import app.marlboroadvance.mpvex.ui.theme.spacing
 import app.marlboroadvance.mpvex.ui.theme.AppTheme
 import app.marlboroadvance.mpvex.ui.theme.ComponentSize
 import app.marlboroadvance.mpvex.ui.theme.IconSize
+import app.marlboroadvance.mpvex.ui.theme.LocalAmoledMode
 import app.marlboroadvance.mpvex.ui.theme.Stroke
+import app.marlboroadvance.mpvex.ui.theme.surfacePureBlack
 
 /**
- * Horizontal carousel of theme swatches. Every card is painted with the theme's own colors
- * (light or dark set, following [isDarkMode]). The Dynamic theme is only offered on Android 12+,
- * where it previews the device's wallpaper colors.
+ * Horizontal carousel of theme swatches. Every card is painted with the colors the theme
+ * actually applies (light, dark or AMOLED). The Dynamic theme is only offered on Android 12+,
+ * where it previews the device's wallpaper colors; older devices show Default as selected.
  */
 @Composable
 fun ThemePicker(
@@ -67,12 +68,13 @@ fun ThemePicker(
   val themes = remember(dynamicSupported) {
     AppTheme.entries.filter { dynamicSupported || !it.isDynamic }
   }
+  val selectedTheme = if (currentTheme.isDynamic && !dynamicSupported) AppTheme.Default else currentTheme
   val listState = rememberLazyListState()
 
   // Runs once: jump to the saved theme (no animation, so tapping a swatch never moves the row).
   // A saved Dynamic choice on a device that cannot show it is left untouched in storage.
   LaunchedEffect(Unit) {
-    val index = themes.indexOf(currentTheme)
+    val index = themes.indexOf(selectedTheme)
     if (index > 1) listState.scrollToItem(index - 1)
   }
 
@@ -93,7 +95,7 @@ fun ThemePicker(
       items(themes, key = { it.name }) { theme ->
         ThemeSwatchCard(
           theme = theme,
-          isSelected = theme == currentTheme,
+          isSelected = theme == selectedTheme,
           isDarkMode = isDarkMode,
           onClick = { onThemeSelected(theme) },
         )
@@ -107,26 +109,31 @@ private class SwatchColors(
   val primary: Color,
   val secondary: Color,
   val tertiary: Color,
+  val onBackground: Color,
+  val onPrimary: Color,
 )
 
 @Composable
 private fun rememberSwatchColors(theme: AppTheme, isDarkMode: Boolean): SwatchColors {
   val context = LocalContext.current
-  return remember(theme, isDarkMode) {
-    if (theme.isDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      val scheme = if (isDarkMode) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-      SwatchColors(scheme.surface, scheme.primary, scheme.secondary, scheme.tertiary)
-    } else if (isDarkMode) {
-      SwatchColors(theme.backgroundDark, theme.primaryDark, theme.secondaryDark, theme.tertiaryDark)
+  val amoled = LocalAmoledMode.current && isDarkMode
+  return remember(theme, isDarkMode, amoled) {
+    val scheme = if (theme.isDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val dynamic = if (isDarkMode) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+      if (amoled) dynamic.copy(surface = surfacePureBlack) else dynamic
     } else {
-      SwatchColors(theme.backgroundLight, theme.primaryLight, theme.secondaryLight, theme.tertiaryLight)
+      theme.getColorScheme(dark = isDarkMode, amoled = amoled)
     }
+    SwatchColors(
+      background = scheme.surface,
+      primary = scheme.primary,
+      secondary = scheme.secondary,
+      tertiary = scheme.tertiary,
+      onBackground = scheme.onSurface,
+      onPrimary = scheme.onPrimary,
+    )
   }
 }
-
-/** Readable foreground for text or icons drawn on [this] color. */
-private fun Color.readableOn(): Color =
-  if (luminance() > 0.5f) Color(0xFF1B1B1F) else Color.White
 
 @Composable
 private fun ThemeSwatchCard(
@@ -176,7 +183,7 @@ private fun ThemeSwatchCard(
         Icon(
           imageVector = Icons.Filled.Check,
           contentDescription = null,
-          tint = colors.primary.readableOn(),
+          tint = colors.onPrimary,
           modifier = Modifier
             .size(IconSize.small)
             .graphicsLayer {
@@ -194,7 +201,7 @@ private fun ThemeSwatchCard(
       Text(
         text = stringResource(theme.titleRes),
         style = MaterialTheme.typography.labelMedium,
-        color = colors.background.readableOn(),
+        color = colors.onBackground,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )

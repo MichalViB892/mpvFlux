@@ -441,7 +441,7 @@ private fun NowPlayingCard(
         Text(
           text = stringResource(R.string.playlist_now_playing).uppercase(),
           style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.primary,
+          color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         Text(
           text = item.title,

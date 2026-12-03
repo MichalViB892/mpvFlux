@@ -2,20 +2,15 @@ package app.marlboroadvance.mpvex.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// GENERATED FILE: do not edit by hand.
-//
-// Accent and neutral color roles for every [AppTheme], generated offline (Material 3
-// audit, phase 2) with Material's HCT color model from each theme's own seed and
-// background colors:
-//  - Seeds are kept exactly when they already meet WCAG AA (4.5:1) against the surface
-//    and their on-color. Otherwise the nearest passing tone of the seed's own palette
-//    (same hue and chroma) is used.
-//  - Containers are tone 90 (light) / 30 (dark); on-container colors reach 7:1.
-//  - Neutral roles (onSurface, outline, ...) use the background's own hue.
-// Every pair checked: primary/secondary/tertiary vs on-colors, surface and
-// surfaceContainerHighest; containers vs on-containers; onSurface(Variant) and outline
-// vs surface, in light, dark and AMOLED.
-// To change a theme, edit its seeds in AppTheme and regenerate this file.
+// Accent and neutral color roles for every [AppTheme]. First generated offline with
+// Material's HCT color model from each theme's seed and background colors; the generator
+// is not part of this repository, so the table is now maintained by hand:
+//  - Seeds are kept when they meet WCAG AA (4.5:1) against the surface and their on-color
+//    (primary also against surfaceContainerHighest).
+//    Otherwise a passing tone of the same hue is used.
+//  - Containers are tone 90 (light) / 30 (dark).
+//  - YinYang is pure grayscale. Monochrome is strictly #000000 and #FFFFFF.
+// There are no automated palette tests, so check contrast by hand after changing a value.
 
 internal class ThemeRoles(
   val primary: Color,
@@ -92,7 +87,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFFFBFF),
   )
   AppTheme.Catppuccin -> ThemeRoles(
-    primary = Color(0xFF4C6B9A),
+    primary = Color(0xFF476594),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD4E3FF),
     onPrimaryContainer = Color(0xFF001B3C),
@@ -116,7 +111,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFEFF1F5),
   )
   AppTheme.Cloudflare -> ThemeRoles(
-    primary = Color(0xFFB85A00),
+    primary = Color(0xFFAD5501),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDBC4),
     onPrimaryContainer = Color(0xFF311300),
@@ -140,7 +135,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFFFBF7),
   )
   AppTheme.CottonCandy -> ThemeRoles(
-    primary = Color(0xFFA55984),
+    primary = Color(0xFFA05580),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFD8EB),
     onPrimaryContainer = Color(0xFF3C0029),
@@ -188,7 +183,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFFF8F7),
   )
   AppTheme.GreenApple -> ThemeRoles(
-    primary = Color(0xFF2E7D32),
+    primary = Color(0xFF2B7A2F),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFA2F69B),
     onPrimaryContainer = Color(0xFF002202),
@@ -212,7 +207,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFF6FFF6),
   )
   AppTheme.Gruvbox -> ThemeRoles(
-    primary = Color(0xFF9D5B3F),
+    primary = Color(0xFF945337),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDBCC),
     onPrimaryContainer = Color(0xFF370E00),
@@ -236,7 +231,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFBF1C7),
   )
   AppTheme.Kanagawa -> ThemeRoles(
-    primary = Color(0xFF506D7B),
+    primary = Color(0xFF486573),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFC8E7F7),
     onPrimaryContainer = Color(0xFF001F2A),
@@ -260,7 +255,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFF2ECBC),
   )
   AppTheme.Lavender -> ThemeRoles(
-    primary = Color(0xFF7C5AB8),
+    primary = Color(0xFF7957B5),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFECDCFF),
     onPrimaryContainer = Color(0xFF26005A),
@@ -332,7 +327,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFFF9F5),
   )
   AppTheme.Strawberry -> ThemeRoles(
-    primary = Color(0xFFD81B60),
+    primary = Color(0xFFCA0256),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFD9E0),
     onPrimaryContainer = Color(0xFF400015),
@@ -356,7 +351,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFFF5F8),
   )
   AppTheme.Tidal -> ThemeRoles(
-    primary = Color(0xFF00796B),
+    primary = Color(0xFF00776A),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFF96F3E1),
     onPrimaryContainer = Color(0xFF00201B),
@@ -380,7 +375,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFF2FFFD),
   )
   AppTheme.Nord -> ThemeRoles(
-    primary = Color(0xFF4C6F99),
+    primary = Color(0xFF446790),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD1E4FF),
     onPrimaryContainer = Color(0xFF101C2B),
@@ -404,7 +399,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFECEFF4),
   )
   AppTheme.RosePine -> ThemeRoles(
-    primary = Color(0xFF7B6693),
+    primary = Color(0xFF745F8C),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFEFDBFF),
     onPrimaryContainer = Color(0xFF24123A),
@@ -428,7 +423,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFAF4ED),
   )
   AppTheme.TakoGreen -> ThemeRoles(
-    primary = Color(0xFF30853B),
+    primary = Color(0xFF297F35),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFF9FF79F),
     onPrimaryContainer = Color(0xFF002106),
@@ -478,29 +473,29 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
   AppTheme.YinYang -> ThemeRoles(
     primary = Color(0xFF424242),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFE4E2E1),
-    onPrimaryContainer = Color(0xFF1B1C1C),
+    primaryContainer = Color(0xFFE2E2E2),
+    onPrimaryContainer = Color(0xFF1C1C1C),
     secondary = Color(0xFF616161),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE4E2E2),
-    onSecondaryContainer = Color(0xFF1B1C1C),
+    secondaryContainer = Color(0xFFE2E2E2),
+    onSecondaryContainer = Color(0xFF1C1C1C),
     tertiary = Color(0xFF727272),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFE3E2E2),
-    onTertiaryContainer = Color(0xFF1B1C1C),
-    onSurface = Color(0xFF1A1C1C),
-    surfaceVariant = Color(0xFFE0E3E3),
-    onSurfaceVariant = Color(0xFF434748),
-    outline = Color(0xFF747778),
-    outlineVariant = Color(0xFFC4C7C7),
-    inverseSurface = Color(0xFF2F3131),
+    tertiaryContainer = Color(0xFFE2E2E2),
+    onTertiaryContainer = Color(0xFF1C1C1C),
+    onSurface = Color(0xFF1C1C1C),
+    surfaceVariant = Color(0xFFE2E2E2),
+    onSurfaceVariant = Color(0xFF464646),
+    outline = Color(0xFF767676),
+    outlineVariant = Color(0xFFC6C6C6),
+    inverseSurface = Color(0xFF313131),
     inverseOnSurface = Color(0xFFF1F1F1),
     inversePrimary = Color(0xFFBDBDBD),
-    surfaceDim = Color(0xFFDADBDB),
+    surfaceDim = Color(0xFFDBDBDB),
     surfaceBright = Color(0xFFFAFAFA),
   )
   AppTheme.Yotsuba -> ThemeRoles(
-    primary = Color(0xFFB85434),
+    primary = Color(0xFFB24F2F),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDBCF),
     onPrimaryContainer = Color(0xFF3B0A00),
@@ -524,7 +519,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFFF8F5),
   )
   AppTheme.Sapphire -> ThemeRoles(
-    primary = Color(0xFF0073CB),
+    primary = Color(0xFF016BBE),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD2E4FF),
     onPrimaryContainer = Color(0xFF001C39),
@@ -548,7 +543,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFF3F8FF),
   )
   AppTheme.Sunset -> ThemeRoles(
-    primary = Color(0xFFCA4400),
+    primary = Color(0xFFBA3E01),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDBCD),
     onPrimaryContainer = Color(0xFF380C00),
@@ -620,7 +615,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFF1F8E9),
   )
   AppTheme.RoseGold -> ThemeRoles(
-    primary = Color(0xFFA35D68),
+    primary = Color(0xFF9A5560),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDADF),
     onPrimaryContainer = Color(0xFF3A0915),
@@ -668,7 +663,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFCF5FF),
   )
   AppTheme.Amber -> ThemeRoles(
-    primary = Color(0xFFAD5E00),
+    primary = Color(0xFFA65A01),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDCBF),
     onPrimaryContainer = Color(0xFF2F1500),
@@ -692,7 +687,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFFFFBF0),
   )
   AppTheme.Coral -> ThemeRoles(
-    primary = Color(0xFFD43237),
+    primary = Color(0xFFCA262F),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDAD6),
     onPrimaryContainer = Color(0xFF410004),
@@ -740,7 +735,7 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFF5F7F8),
   )
   AppTheme.Dracula -> ThemeRoles(
-    primary = Color(0xFF5F6FA1),
+    primary = Color(0xFF586799),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFDAE2FF),
     onPrimaryContainer = Color(0xFF041846),
@@ -764,27 +759,27 @@ internal fun AppTheme.lightRoles(): ThemeRoles = when (this) {
     surfaceBright = Color(0xFFF8F8F2),
   )
   AppTheme.Monochrome -> ThemeRoles(
-    primary = Color(0xFF212121),
+    primary = Color(0xFF000000),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFE2E2E2),
-    onPrimaryContainer = Color(0xFF1B1B1B),
-    secondary = Color(0xFF424242),
+    primaryContainer = Color(0xFF000000),
+    onPrimaryContainer = Color(0xFFFFFFFF),
+    secondary = Color(0xFF000000),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE4E2E1),
-    onSecondaryContainer = Color(0xFF1B1C1C),
-    tertiary = Color(0xFF616161),
+    secondaryContainer = Color(0xFF000000),
+    onSecondaryContainer = Color(0xFFFFFFFF),
+    tertiary = Color(0xFF000000),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFE4E2E2),
-    onTertiaryContainer = Color(0xFF1B1C1C),
-    onSurface = Color(0xFF1A1C1C),
-    surfaceVariant = Color(0xFFE0E3E3),
-    onSurfaceVariant = Color(0xFF434748),
-    outline = Color(0xFF747778),
-    outlineVariant = Color(0xFFC4C7C7),
-    inverseSurface = Color(0xFF2F3131),
-    inverseOnSurface = Color(0xFFF1F1F1),
-    inversePrimary = Color(0xFFE0E0E0),
-    surfaceDim = Color(0xFFDFDFDF),
+    tertiaryContainer = Color(0xFF000000),
+    onTertiaryContainer = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF000000),
+    surfaceVariant = Color(0xFFFFFFFF),
+    onSurfaceVariant = Color(0xFF000000),
+    outline = Color(0xFF000000),
+    outlineVariant = Color(0xFF000000),
+    inverseSurface = Color(0xFF000000),
+    inverseOnSurface = Color(0xFFFFFFFF),
+    inversePrimary = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFFFFFFF),
     surfaceBright = Color(0xFFFFFFFF),
   )
 }
@@ -858,7 +853,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF474651),
     inverseSurface = Color(0xFFE4E1E9),
     inverseOnSurface = Color(0xFF313036),
-    inversePrimary = Color(0xFF4C6B9A),
+    inversePrimary = Color(0xFF394668),
     surfaceDim = Color(0xFF1E1E2E),
     surfaceBright = Color(0xFF47464C),
   )
@@ -882,7 +877,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF4D453D),
     inverseSurface = Color(0xFFEBE1DA),
     inverseOnSurface = Color(0xFF34302B),
-    inversePrimary = Color(0xFFB85A00),
+    inversePrimary = Color(0xFF6B3B09),
     surfaceDim = Color(0xFF1A1612),
     surfaceBright = Color(0xFF413C37),
   )
@@ -906,7 +901,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF4F444B),
     inverseSurface = Color(0xFFECDFE5),
     inverseOnSurface = Color(0xFF362E33),
-    inversePrimary = Color(0xFFA55984),
+    inversePrimary = Color(0xFF6D3452),
     surfaceDim = Color(0xFF1A1418),
     surfaceBright = Color(0xFF413A3E),
   )
@@ -954,7 +949,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF40493F),
     inverseSurface = Color(0xFFE0E4DB),
     inverseOnSurface = Color(0xFF2D322C),
-    inversePrimary = Color(0xFF2E7D32),
+    inversePrimary = Color(0xFF06521D),
     surfaceDim = Color(0xFF0F1A0F),
     surfaceBright = Color(0xFF3A3F38),
   )
@@ -978,7 +973,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF474747),
     inverseSurface = Color(0xFFE2E2E2),
     inverseOnSurface = Color(0xFF303030),
-    inversePrimary = Color(0xFF9D5B3F),
+    inversePrimary = Color(0xFF683C13),
     surfaceDim = Color(0xFF282828),
     surfaceBright = Color(0xFF505050),
   )
@@ -1002,7 +997,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF464651),
     inverseSurface = Color(0xFFE4E1E9),
     inverseOnSurface = Color(0xFF303036),
-    inversePrimary = Color(0xFF506D7B),
+    inversePrimary = Color(0xFF26467C),
     surfaceDim = Color(0xFF1F1F28),
     surfaceBright = Color(0xFF47464C),
   )
@@ -1026,7 +1021,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF4B4450),
     inverseSurface = Color(0xFFE8E0E8),
     inverseOnSurface = Color(0xFF332F35),
-    inversePrimary = Color(0xFF7C5AB8),
+    inversePrimary = Color(0xFF4D3D77),
     surfaceDim = Color(0xFF16121A),
     surfaceBright = Color(0xFF3C383E),
   )
@@ -1098,7 +1093,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF52434A),
     inverseSurface = Color(0xFFEDDFE3),
     inverseOnSurface = Color(0xFF372E32),
-    inversePrimary = Color(0xFFD81B60),
+    inversePrimary = Color(0xFF792B4A),
     surfaceDim = Color(0xFF1A1015),
     surfaceBright = Color(0xFF3F363A),
   )
@@ -1122,7 +1117,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF3C4A47),
     inverseSurface = Color(0xFFDDE4E1),
     inverseOnSurface = Color(0xFF2B3230),
-    inversePrimary = Color(0xFF00796B),
+    inversePrimary = Color(0xFF00504B),
     surfaceDim = Color(0xFF0F1A18),
     surfaceBright = Color(0xFF393F3E),
   )
@@ -1146,7 +1141,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF424751),
     inverseSurface = Color(0xFFE2E2E9),
     inverseOnSurface = Color(0xFF2E3035),
-    inversePrimary = Color(0xFF4C6F99),
+    inversePrimary = Color(0xFF094E5C),
     surfaceDim = Color(0xFF2E3440),
     surfaceBright = Color(0xFF5B5D63),
   )
@@ -1170,7 +1165,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF474551),
     inverseSurface = Color(0xFFE5E1E9),
     inverseOnSurface = Color(0xFF313036),
-    inversePrimary = Color(0xFF7B6693),
+    inversePrimary = Color(0xFF543B73),
     surfaceDim = Color(0xFF232136),
     surfaceBright = Color(0xFF4C4A51),
   )
@@ -1194,7 +1189,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF40493F),
     inverseSurface = Color(0xFFDFE4DB),
     inverseOnSurface = Color(0xFF2D322C),
-    inversePrimary = Color(0xFF30853B),
+    inversePrimary = Color(0xFF24502C),
     surfaceDim = Color(0xFF121A12),
     surfaceBright = Color(0xFF3B3F3A),
   )
@@ -1224,21 +1219,21 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
   )
   AppTheme.YinYang -> ThemeRoles(
     primary = Color(0xFFBDBDBD),
-    onPrimary = Color(0xFF2F3131),
-    primaryContainer = Color(0xFF464747),
-    onPrimaryContainer = Color(0xFFE3E2E2),
+    onPrimary = Color(0xFF313131),
+    primaryContainer = Color(0xFF474747),
+    onPrimaryContainer = Color(0xFFE2E2E2),
     secondary = Color(0xFFE0E0E0),
-    onSecondary = Color(0xFF2F3131),
-    secondaryContainer = Color(0xFF464747),
+    onSecondary = Color(0xFF313131),
+    secondaryContainer = Color(0xFF474747),
     onSecondaryContainer = Color(0xFFE2E2E2),
     tertiary = Color(0xFFEEEEEE),
-    onTertiary = Color(0xFF2F3131),
-    tertiaryContainer = Color(0xFF454747),
+    onTertiary = Color(0xFF313131),
+    tertiaryContainer = Color(0xFF474747),
     onTertiaryContainer = Color(0xFFE2E2E2),
     onSurface = Color(0xFFE2E2E2),
     surfaceVariant = Color(0xFF474747),
-    onSurfaceVariant = Color(0xFFC8C6C5),
-    outline = Color(0xFF929090),
+    onSurfaceVariant = Color(0xFFC6C6C6),
+    outline = Color(0xFF909090),
     outlineVariant = Color(0xFF474747),
     inverseSurface = Color(0xFFE2E2E2),
     inverseOnSurface = Color(0xFF303030),
@@ -1266,7 +1261,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF504441),
     inverseSurface = Color(0xFFEDE0DC),
     inverseOnSurface = Color(0xFF362F2D),
-    inversePrimary = Color(0xFFB85434),
+    inversePrimary = Color(0xFF713623),
     surfaceDim = Color(0xFF1A1412),
     surfaceBright = Color(0xFF413937),
   )
@@ -1290,7 +1285,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF404750),
     inverseSurface = Color(0xFFE0E2E8),
     inverseOnSurface = Color(0xFF2E3135),
-    inversePrimary = Color(0xFF0073CB),
+    inversePrimary = Color(0xFF004A75),
     surfaceDim = Color(0xFF0D1620),
     surfaceBright = Color(0xFF383B40),
   )
@@ -1314,7 +1309,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF53433A),
     inverseSurface = Color(0xFFF0DFD7),
     inverseOnSurface = Color(0xFF382E28),
-    inversePrimary = Color(0xFFCA4400),
+    inversePrimary = Color(0xFF76321C),
     surfaceDim = Color(0xFF1A120D),
     surfaceBright = Color(0xFF413732),
   )
@@ -1386,7 +1381,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF514347),
     inverseSurface = Color(0xFFEEDFE2),
     inverseOnSurface = Color(0xFF372E30),
-    inversePrimary = Color(0xFFA35D68),
+    inversePrimary = Color(0xFF683940),
     surfaceDim = Color(0xFF1A1315),
     surfaceBright = Color(0xFF41393B),
   )
@@ -1434,7 +1429,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF4D4635),
     inverseSurface = Color(0xFFEAE1D4),
     inverseOnSurface = Color(0xFF343027),
-    inversePrimary = Color(0xFFAD5E00),
+    inversePrimary = Color(0xFF5A4400),
     surfaceDim = Color(0xFF1A1508),
     surfaceBright = Color(0xFF3F3B32),
   )
@@ -1458,7 +1453,7 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF554242),
     inverseSurface = Color(0xFFF0DFDE),
     inverseOnSurface = Color(0xFF382E2E),
-    inversePrimary = Color(0xFFD43237),
+    inversePrimary = Color(0xFF7F2824),
     surfaceDim = Color(0xFF1A1010),
     surfaceBright = Color(0xFF413636),
   )
@@ -1506,33 +1501,33 @@ internal fun AppTheme.darkRoles(): ThemeRoles = when (this) {
     outlineVariant = Color(0xFF454651),
     inverseSurface = Color(0xFFE3E1E9),
     inverseOnSurface = Color(0xFF303036),
-    inversePrimary = Color(0xFF5F6FA1),
+    inversePrimary = Color(0xFF58308F),
     surfaceDim = Color(0xFF282A36),
     surfaceBright = Color(0xFF535359),
   )
   AppTheme.Monochrome -> ThemeRoles(
-    primary = Color(0xFFE0E0E0),
-    onPrimary = Color(0xFF2F3131),
-    primaryContainer = Color(0xFF464747),
-    onPrimaryContainer = Color(0xFFE2E2E2),
-    secondary = Color(0xFFBDBDBD),
-    onSecondary = Color(0xFF2F3131),
-    secondaryContainer = Color(0xFF464747),
-    onSecondaryContainer = Color(0xFFE3E2E2),
-    tertiary = Color(0xFF9E9E9E),
-    onTertiary = Color(0xFF2F3131),
-    tertiaryContainer = Color(0xFF464747),
-    onTertiaryContainer = Color(0xFFE3E2E2),
-    onSurface = Color(0xFFE2E2E2),
-    surfaceVariant = Color(0xFF474747),
-    onSurfaceVariant = Color(0xFFC6C6C6),
-    outline = Color(0xFF919191),
-    outlineVariant = Color(0xFF474747),
-    inverseSurface = Color(0xFFE2E2E2),
-    inverseOnSurface = Color(0xFF303030),
-    inversePrimary = Color(0xFF212121),
-    surfaceDim = Color(0xFF0A0A0A),
-    surfaceBright = Color(0xFF323232),
+    primary = Color(0xFFFFFFFF),
+    onPrimary = Color(0xFF000000),
+    primaryContainer = Color(0xFFFFFFFF),
+    onPrimaryContainer = Color(0xFF000000),
+    secondary = Color(0xFFFFFFFF),
+    onSecondary = Color(0xFF000000),
+    secondaryContainer = Color(0xFFFFFFFF),
+    onSecondaryContainer = Color(0xFF000000),
+    tertiary = Color(0xFFFFFFFF),
+    onTertiary = Color(0xFF000000),
+    tertiaryContainer = Color(0xFFFFFFFF),
+    onTertiaryContainer = Color(0xFF000000),
+    onSurface = Color(0xFFFFFFFF),
+    surfaceVariant = Color(0xFF000000),
+    onSurfaceVariant = Color(0xFFFFFFFF),
+    outline = Color(0xFFFFFFFF),
+    outlineVariant = Color(0xFFFFFFFF),
+    inverseSurface = Color(0xFFFFFFFF),
+    inverseOnSurface = Color(0xFF000000),
+    inversePrimary = Color(0xFF000000),
+    surfaceDim = Color(0xFF000000),
+    surfaceBright = Color(0xFF000000),
   )
 }
 

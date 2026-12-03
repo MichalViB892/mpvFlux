@@ -33,6 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -295,7 +296,20 @@ private fun BlacklistedFolderItem(
       )
     },
     leadingContent = if (isInSelectionMode) {
-      { Checkbox(checked = isSelected, onCheckedChange = null) }
+      {
+        Checkbox(
+          checked = isSelected,
+          onCheckedChange = null,
+          colors = if (isSelected) {
+            CheckboxDefaults.colors(
+              checkedColor = MaterialTheme.colorScheme.onPrimaryContainer,
+              checkmarkColor = MaterialTheme.colorScheme.primaryContainer,
+            )
+          } else {
+            CheckboxDefaults.colors()
+          },
+        )
+      }
     } else {
       null
     },
@@ -312,9 +326,16 @@ private fun BlacklistedFolderItem(
     } else {
       null
     },
-    colors = ListItemDefaults.colors(
-      containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-    ),
+    colors = if (isSelected) {
+      ListItemDefaults.colors(
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        leadingContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        supportingContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+      )
+    } else {
+      ListItemDefaults.colors(containerColor = Color.Transparent)
+    },
     modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick),
   )
 }
@@ -433,6 +454,14 @@ private fun AddFolderBottomSheet(
                     onCheckedChange = {
                       selectionState = selectionState.toggle(folder.path)
                     },
+                    colors = if (selectionState.isSelected(folder.path)) {
+                      CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        checkmarkColor = MaterialTheme.colorScheme.secondaryContainer,
+                      )
+                    } else {
+                      CheckboxDefaults.colors()
+                    },
                   )
                   Column(modifier = Modifier.padding(start = MaterialTheme.spacing.small)) {
                     Text(
@@ -442,7 +471,11 @@ private fun AddFolderBottomSheet(
                     Text(
                       text = rememberDisplayPath(folder.path),
                       style = MaterialTheme.typography.bodySmall,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      color = if (selectionState.isSelected(folder.path)) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                      } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                      },
                       maxLines = 1,
                       overflow = TextOverflow.Ellipsis
                     )

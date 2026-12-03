@@ -36,12 +36,14 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -413,7 +415,9 @@ private fun SelectionTopBar(
   TopAppBar(
     colors = TopAppBarDefaults.topAppBarColors(
       containerColor = MaterialTheme.colorScheme.primaryContainer,
-      titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+      navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+      titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+      actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ),
     title = {
       val countText = stringResource(R.string.selected_items, selectedCount, totalCount)
@@ -509,11 +513,12 @@ private fun SelectionTopBar(
       // the top bar then offers the most-used selection command as a text button instead.
       if (actions.isEmpty()) {
         val allSelected = totalCount > 0 && selectedCount >= totalCount
+        val textColors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
         when {
           allSelected && onDeselectAll != null ->
-            TextButton(onClick = onDeselectAll) { Text(stringResource(R.string.deselect_all)) }
+            TextButton(onClick = onDeselectAll, colors = textColors) { Text(stringResource(R.string.deselect_all)) }
           !allSelected && onSelectAll != null ->
-            TextButton(onClick = onSelectAll) { Text(stringResource(R.string.select_all)) }
+            TextButton(onClick = onSelectAll, colors = textColors) { Text(stringResource(R.string.select_all)) }
         }
       }
 
@@ -521,12 +526,20 @@ private fun SelectionTopBar(
       val overflow = actions.drop(visible.size)
 
       visible.forEach { action ->
-        IconButton(onClick = action.onClick, enabled = action.enabled) {
-          Icon(
-            imageVector = action.icon,
-            contentDescription = action.label,
-            tint = if (action.destructive) MaterialTheme.colorScheme.error else LocalContentColor.current,
-          )
+        IconButton(
+          onClick = action.onClick,
+          enabled = action.enabled,
+          // Same errorContainer pill as SelectionToolbar: plain error red can vanish on this bar.
+          colors = if (action.destructive) {
+            IconButtonDefaults.iconButtonColors(
+              containerColor = MaterialTheme.colorScheme.errorContainer,
+              contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            )
+          } else {
+            IconButtonDefaults.iconButtonColors()
+          },
+        ) {
+          Icon(imageVector = action.icon, contentDescription = action.label)
         }
       }
       // Select all stays reachable even when the bar also shows actions (Info, Extract audio).

@@ -6,6 +6,7 @@
 
 package app.marlboroadvance.mpvex.ui.browser.sheets
 
+import app.marlboroadvance.mpvex.ui.theme.LocalAmoledMode
 import app.marlboroadvance.mpvex.ui.theme.spacing
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +60,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import app.marlboroadvance.mpvex.R
 import app.marlboroadvance.mpvex.ui.browser.dialogs.VisibilityToggle
-import app.marlboroadvance.mpvex.ui.preferences.LocalPreferenceAmoled
 
 // ── Layout constants ──
 private const val SortTypeColumns = 2
@@ -273,7 +273,7 @@ private fun SectionContainer(
   content: @Composable () -> Unit,
 ) {
   val surface = MaterialTheme.colorScheme.surface
-  val amoled = LocalPreferenceAmoled.current ?: (surface == Color.Black)
+  val amoled = LocalAmoledMode.current
   val cardColor = when {
     amoled -> Color.Black
     surface.luminance() < 0.5f -> MaterialTheme.colorScheme.surfaceContainerHigh
