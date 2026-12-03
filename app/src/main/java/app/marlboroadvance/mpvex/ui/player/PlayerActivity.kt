@@ -10,6 +10,7 @@ import android.content.IntentFilter
 import android.content.ServiceConnection
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -49,6 +50,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import app.marlboroadvance.mpvex.database.entities.PlaybackStateEntity
 import app.marlboroadvance.mpvex.databinding.PlayerLayoutBinding
+import app.marlboroadvance.mpvex.domain.media.model.Video
+import app.marlboroadvance.mpvex.domain.thumbnail.ThumbnailRepository
 import app.marlboroadvance.mpvex.domain.playbackstate.repository.PlaybackStateRepository
 import app.marlboroadvance.mpvex.preferences.AdvancedPreferences
 import app.marlboroadvance.mpvex.preferences.AudioPreferences
@@ -171,6 +174,11 @@ class PlayerActivity :
    * Manager for file operations.
    */
   private val fileManager: FileManager by inject()
+
+  /**
+   * Video card thumbnails, reused as media notification artwork.
+   */
+  private val thumbnailRepository: ThumbnailRepository by inject()
 
   /**
    * Track selector for automatic audio/subtitle selection
@@ -314,6 +322,9 @@ class PlayerActivity :
 
   /** Whether the first-frame work (notification artwork, AV1 hint) already ran for the current file. */
   private var firstFrameHandled = false
+
+  /** Bumped for every loaded file, so late notification artwork of an earlier one is dropped. */
+  private var artworkRequest = 0
 
   // System media controls (lock screen, Bluetooth, headset) are owned solely by
   // MediaPlaybackService's MediaSessionCompat. The Activity previously kept a second,
@@ -1528,9 +1539,77 @@ class PlayerActivity :
   }
 
   /**
-   * Grab a small frame of the current file for the media notification / lock screen.
-   * Done on the first playback restart (a frame has been decoded by then) rather than
-   * at file load.
+   * Set the media notification / lock-screen artwork for the current file: the same
+   * thumbnail its video card shows, or a frame grabbed from mpv when there is none
+   * (e.g. streams, or files without a readable path).
+   */
+  private fun refreshNotificationArtwork() {
+    val request = artworkRequest
+    val currentUri = playlist.getOrNull(playlistIndex) ?: extractUriFromIntent(intent)
+    val launchIntent = intent
+    val durationMs = runCatching { MPVLib.getPropertyDouble("duration") }.getOrNull()
+      ?.times(1000)?.toLong() ?: 0L
+
+    lifecycleScope.launch {
+      val cardThumbnail = withContext(Dispatchers.IO) {
+        runCatching {
+          currentUri
+            ?.let { artworkVideo(it, launchIntent, durationMs) }
+            ?.let { thumbnailRepository.getThumbnail(it, ARTWORK_WIDTH, ARTWORK_HEIGHT) }
+        }.getOrNull()
+      }
+      if (request != artworkRequest) return@launch
+      if (cardThumbnail != null) applyNotificationArtwork(cardThumbnail) else grabNotificationArtwork(request)
+    }
+  }
+
+  /**
+   * The [Video] identifying [uri] in the thumbnail cache. A launch from a video card carries
+   * the card's own path, size and date; otherwise they are read from the file, if it has one.
+   */
+  private fun artworkVideo(uri: Uri, launchIntent: Intent, durationMs: Long): Video? {
+    val fromCard = uri == launchIntent.data && launchIntent.hasExtra("absolute_path")
+    val path = (if (fromCard) launchIntent.getStringExtra("absolute_path") else uri.findFilePath(this))
+      ?: return null
+    val file = File(path)
+    if (!file.isFile) return null
+    val name = file.name
+
+    return Video(
+      id = if (fromCard) launchIntent.getLongExtra("video_id", 0L) else 0L,
+      title = name.substringBeforeLast("."),
+      displayName = name,
+      path = path,
+      uri = uri,
+      duration = durationMs,
+      durationFormatted = "",
+      size = if (fromCard) launchIntent.getLongExtra("size", file.length()) else file.length(),
+      sizeFormatted = "",
+      dateModified = (file.lastModified() / 1000).let {
+        if (fromCard) launchIntent.getLongExtra("date_modified", it) else it
+      },
+      dateAdded = 0L,
+      mimeType = "",
+      bucketId = "",
+      bucketDisplayName = "",
+      width = 0,
+      height = 0,
+      fps = 0f,
+      resolution = "",
+      subtitleCodec = "",
+      hasEmbeddedSubtitles = false,
+    )
+  }
+
+  private fun applyNotificationArtwork(artwork: Bitmap) {
+    if (isDestroyed || !mpvInitialized) return
+    MediaPlaybackService.thumbnail = artwork
+    mediaPlaybackService?.setArtwork(artwork)
+  }
+
+  /**
+   * Fallback artwork: a small frame of the current file, taken on the first playback
+   * restart (a frame has been decoded by then).
    *
    * The grab takes a full-resolution screenshot (about 33 MB for a 4K frame, read back from
    * the GPU) and scales it down, so it runs on the mpv worker thread instead of the main
@@ -1538,13 +1617,11 @@ class PlayerActivity :
    * also guarantees it can't overlap mpv's teardown. 256 px is plenty for notification and
    * lock-screen art.
    */
-  private fun refreshNotificationArtwork() {
+  private fun grabNotificationArtwork(request: Int) {
     MpvSession.runIfAlive {
       val artwork = MPVLib.grabThumbnail(NOTIFICATION_ARTWORK_SIZE) ?: return@runIfAlive
       runOnUiThread {
-        if (isDestroyed || !mpvInitialized) return@runOnUiThread
-        MediaPlaybackService.thumbnail = artwork
-        mediaPlaybackService?.setArtwork(artwork)
+        if (request == artworkRequest) applyNotificationArtwork(artwork)
       }
     }
   }
@@ -1585,6 +1662,9 @@ class PlayerActivity :
     }
     mediaIdentifier = getMediaIdentifier(intent, fileName)
     firstFrameHandled = false
+    // Drop the previous file's artwork and ignore any still being loaded for it.
+    artworkRequest++
+    MediaPlaybackService.thumbnail = null
 
     startBackgroundPlayback()
 
@@ -2389,9 +2469,6 @@ class PlayerActivity :
       putExtra("media_artist", artist)
     }
 
-    // Artwork arrives with the first decoded frame (refreshNotificationArtwork).
-    MediaPlaybackService.thumbnail = null
-
     try {
       startForegroundService(intent)
       bindService(intent, serviceConnection, BIND_AUTO_CREATE)
@@ -2864,6 +2941,10 @@ class PlayerActivity :
     private const val DEFAULT_PLAYBACK_SPEED = 1.0
     private const val DEFAULT_SUB_SPEED = 1.0
     private const val NOTIFICATION_ARTWORK_SIZE = 256
+
+    /** Size requested from the thumbnail repository if the card thumbnail has to be generated. */
+    private const val ARTWORK_WIDTH = 640
+    private const val ARTWORK_HEIGHT = 360
 
     // Longest a file is held paused while saved state and tracks are applied.
     private const val LOAD_WATCHDOG_MS = 3000L

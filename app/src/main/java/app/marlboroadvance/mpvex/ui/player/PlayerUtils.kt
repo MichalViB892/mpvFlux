@@ -63,6 +63,20 @@ internal fun Uri.openContentFd(context: Context): String? =
     ?: tryFileDescriptorFallback(context)
 
 /**
+ * The real filesystem path behind a file or content URI, or null if there is none.
+ * Unlike [openContentFd] it never falls back to a detached file descriptor.
+ */
+internal fun Uri.findFilePath(context: Context): String? =
+  when (scheme) {
+    null, "file" -> path
+    "content" ->
+      tryFileDescriptorPath(context)
+        ?: tryMediaStoreQuery(context)
+        ?: tryDocumentUriParsing(context)
+    else -> null
+  }
+
+/**
  * Method 1: Extract real filesystem path from file descriptor.
  * Works best for most content URIs on modern Android.
  */
